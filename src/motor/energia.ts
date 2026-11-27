@@ -1,13 +1,19 @@
 /**
  * Gasto energético: tasa metabólica basal y gasto diario estimado.
- * Fuentes y valores en docs/referencias.md.
+ * Fuentes y valores en docs/referencias.md (apartados 1 a 3).
+ * El resultado es una estimación: el error individual ronda el ±10 %.
  */
 import type { DatosFisicos, NivelActividad, Sexo } from './tipos';
 import { exigirDatosValidos } from './validacion';
 
-export type FormulaTmb = 'mifflin-st-jeor' | 'katch-mcardle';
+export type FormulaTmb = 'mifflin-st-jeor' | 'cunningham';
 
-/** Multiplicadores de la tasa metabólica basal según el nivel de actividad. */
+/**
+ * Multiplicadores de la tasa basal según el nivel de actividad. Son los de uso
+ * habitual, pero no se ha encontrado su fuente primaria ni una validación sobre
+ * Mifflin-St Jeor; los dos más bajos quedan por debajo del mínimo de la FAO (1,40),
+ * así que pueden infravalorar el gasto. La app lo corrige con el recálculo semanal.
+ */
 export const FACTOR_ACTIVIDAD: Record<NivelActividad, number> = {
   sedentario: 1.2,
   ligero: 1.375,
@@ -16,26 +22,32 @@ export const FACTOR_ACTIVIDAD: Record<NivelActividad, number> = {
   'muy-alto': 1.9,
 };
 
-/** Mifflin-St Jeor (1990): kcal al día en reposo. */
+/** Mifflin-St Jeor (1990): kcal al día en reposo. Obtenida con personas de 19 a 78 años. */
 export function tmbMifflinStJeor(datos: { sexo: Sexo; pesoKg: number; alturaCm: number; edad: number }): number {
   const base = 10 * datos.pesoKg + 6.25 * datos.alturaCm - 5 * datos.edad;
   return datos.sexo === 'hombre' ? base + 5 : base - 161;
 }
 
+/** A partir de esta edad Mifflin-St Jeor se usa fuera del rango en que se obtuvo. */
+export const EDAD_MAXIMA_VALIDADA = 78;
+
 export function masaMagraKg(pesoKg: number, grasaPct: number): number {
   return pesoKg * (1 - grasaPct / 100);
 }
 
-/** Katch-McArdle: kcal al día en reposo a partir de la masa magra. */
-export function tmbKatchMcArdle(pesoKg: number, grasaPct: number): number {
+/** Cunningham (1991): kcal al día en reposo a partir de la masa magra. Suele citarse como "Katch-McArdle". */
+export function tmbCunningham(pesoKg: number, grasaPct: number): number {
   return 370 + 21.6 * masaMagraKg(pesoKg, grasaPct);
 }
 
-/** Usa Katch-McArdle si se conoce el porcentaje de grasa; si no, Mifflin-St Jeor. */
+/**
+ * Mifflin-St Jeor por defecto. La ecuación de masa magra solo se usa si el porcentaje
+ * de grasa viene de una medición fiable: con un porcentaje aproximado es peor, no mejor.
+ */
 export function tasaMetabolicaBasal(datos: DatosFisicos): { kcal: number; formula: FormulaTmb } {
   exigirDatosValidos(datos);
-  if (datos.grasaPct !== undefined) {
-    return { kcal: tmbKatchMcArdle(datos.pesoKg, datos.grasaPct), formula: 'katch-mcardle' };
+  if (datos.grasaPct !== undefined && datos.grasaMedidaFiable === true) {
+    return { kcal: tmbCunningham(datos.pesoKg, datos.grasaPct), formula: 'cunningham' };
   }
   return { kcal: tmbMifflinStJeor(datos), formula: 'mifflin-st-jeor' };
 }

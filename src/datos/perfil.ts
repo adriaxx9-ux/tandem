@@ -59,9 +59,16 @@ export const esquemaPerfil = z.object({
   alturaCm: enRango('alturaCm'),
   pesoKg: enRango('pesoKg'),
   grasaPct: enRango('grasaPct').optional(),
+  /** El porcentaje de grasa viene de una medición fiable (DEXA, plicometría hecha por un profesional…). */
+  grasaFiable: z.boolean().optional(),
   actividad: z.enum(NIVELES_ACTIVIDAD),
-  /** Enfermedad, medicación o lesión seria: el motor trabaja en modo prudente y se recomienda un profesional. */
+  /** Enfermedad crónica, medicación o lesión seria: el motor trabaja en modo prudente y se recomienda un profesional. */
   saludDelicada: z.boolean(),
+  /**
+   * Embarazo, lactancia, enfermedad renal o trastorno de la conducta alimentaria:
+   * la app no da cifras de dieta y deriva a un profesional. Es obligatorio preguntarlo.
+   */
+  requiereProfesional: z.boolean(),
   objetivo: z.object({
     tipo: z.enum(OBJETIVOS),
     pesoDeseadoKg: enRango('pesoKg').optional(),
@@ -108,5 +115,6 @@ export function datosFisicosDe(perfil: Perfil, hoy: string): DatosFisicos {
     pesoKg: perfil.pesoKg,
     alturaCm: perfil.alturaCm,
     ...(perfil.grasaPct !== undefined ? { grasaPct: perfil.grasaPct } : {}),
+    ...(perfil.grasaFiable !== undefined ? { grasaMedidaFiable: perfil.grasaFiable } : {}),
   };
 }

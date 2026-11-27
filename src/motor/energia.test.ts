@@ -5,11 +5,12 @@ import {
   imc,
   masaMagraKg,
   tasaMetabolicaBasal,
-  tmbKatchMcArdle,
+  tmbCunningham,
   tmbMifflinStJeor,
 } from './energia';
 
-// Los valores esperados están calculados a mano a partir de las ecuaciones publicadas.
+// Los valores esperados están calculados a mano a partir de las ecuaciones publicadas
+// y recalculados de forma independiente por el revisor científico (docs/referencias.md, apartado 12).
 
 describe('Mifflin-St Jeor', () => {
   it('hombre de 80 kg, 180 cm y 30 años: 800 + 1125 − 150 + 5', () => {
@@ -27,13 +28,13 @@ describe('Mifflin-St Jeor', () => {
   });
 });
 
-describe('Katch-McArdle', () => {
+describe('Cunningham (masa magra)', () => {
   it('masa magra de 80 kg con un 20 % de grasa: 64 kg', () => {
     expect(masaMagraKg(80, 20)).toBe(64);
   });
 
   it('80 kg con un 20 % de grasa: 370 + 21,6 × 64', () => {
-    expect(tmbKatchMcArdle(80, 20)).toBeCloseTo(1752.4, 6);
+    expect(tmbCunningham(80, 20)).toBeCloseTo(1752.4, 6);
   });
 });
 
@@ -44,10 +45,19 @@ describe('tasa metabólica basal', () => {
     expect(tasaMetabolicaBasal(base)).toEqual({ kcal: 1780, formula: 'mifflin-st-jeor' });
   });
 
-  it('con porcentaje de grasa usa Katch-McArdle', () => {
-    const resultado = tasaMetabolicaBasal({ ...base, grasaPct: 20 });
-    expect(resultado.formula).toBe('katch-mcardle');
+  it('un porcentaje de grasa sin medición fiable NO cambia de ecuación', () => {
+    expect(tasaMetabolicaBasal({ ...base, grasaPct: 20 })).toEqual({ kcal: 1780, formula: 'mifflin-st-jeor' });
+    expect(tasaMetabolicaBasal({ ...base, grasaPct: 20, grasaMedidaFiable: false }).formula).toBe('mifflin-st-jeor');
+  });
+
+  it('solo con una medición fiable usa la ecuación de masa magra', () => {
+    const resultado = tasaMetabolicaBasal({ ...base, grasaPct: 20, grasaMedidaFiable: true });
+    expect(resultado.formula).toBe('cunningham');
     expect(resultado.kcal).toBeCloseTo(1752.4, 6);
+  });
+
+  it('marcar la medición como fiable sin dar el porcentaje no cambia nada', () => {
+    expect(tasaMetabolicaBasal({ ...base, grasaMedidaFiable: true }).formula).toBe('mifflin-st-jeor');
   });
 
   it('no calcula con datos fuera de rango', () => {
@@ -57,7 +67,7 @@ describe('tasa metabólica basal', () => {
 });
 
 describe('gasto diario', () => {
-  it('los factores de actividad son los cinco publicados', () => {
+  it('los factores de actividad son los cinco de uso habitual', () => {
     expect(FACTOR_ACTIVIDAD).toEqual({
       sedentario: 1.2,
       ligero: 1.375,

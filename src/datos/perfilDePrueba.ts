@@ -9,6 +9,7 @@ export const PERFIL_DE_PRUEBA: Perfil = {
   pesoKg: 80,
   actividad: 'moderado',
   saludDelicada: false,
+  requiereProfesional: false,
   objetivo: { tipo: 'perder-grasa', pesoDeseadoKg: 75, fechaLimite: '2027-03-01' },
   comida: {
     alergias: ['frutos-secos'],

@@ -1,18 +1,21 @@
 /**
  * Evalúa si un peso deseado y un plazo son saludables, con los mismos límites
- * de ritmo que el objetivo calórico. Fuentes y valores en docs/referencias.md.
+ * de ritmo que el objetivo calórico y los umbrales de peso bajo de la OMS.
+ * Fuentes y valores en docs/referencias.md (apartados 5 y 11).
  */
-import { imc } from './energia';
-import { RITMO_SEMANAL_PCT } from './objetivo';
+import { RITMO_SEMANAL_PCT, ritmoMaximoPct } from './objetivo';
+import { estadoDePeso, IMC_PESO_BAJO, pesoParaImc } from './seguridad';
 import type { Objetivo } from './tipos';
-
-/** Por debajo de este IMC el peso deseado se considera bajo y se avisa. */
-export const IMC_MINIMO_SALUDABLE = 18.5;
 
 /** Margen para que los decimales del ordenador (5,000000000000001) no cambien un resultado exacto. */
 const TOLERANCIA = 1e-9;
 
-export type AvisoDePlazo = 'ritmo-por-encima-del-maximo' | 'peso-deseado-bajo';
+export type AvisoDePlazo =
+  | 'ritmo-por-encima-del-maximo'
+  /** El peso deseado deja el IMC por debajo de 18,5. */
+  | 'peso-deseado-bajo'
+  /** El peso actual ya es bajo: no se planifica una pérdida. */
+  | 'peso-actual-bajo';
 
 export interface EvaluacionDePlazo {
   /** Objetivo que se deduce de la diferencia entre el peso actual y el deseado. */
@@ -26,6 +29,8 @@ export interface EvaluacionDePlazo {
   semanasMinimas: number;
   /** Semanas al ritmo recomendado. */
   semanasRecomendadas: number;
+  /** Peso más bajo que la app acepta como objetivo para esta altura (IMC 18,5), en kg. */
+  pesoMinimoKg: number;
   avisos: AvisoDePlazo[];
 }
 
@@ -40,43 +45,51 @@ export function evaluarPlazo(peticion: {
   pesoKg: number;
   pesoDeseadoKg: number;
   semanas: number;
-  alturaCm?: number;
+  alturaCm: number;
 }): EvaluacionDePlazo {
   const { pesoKg, pesoDeseadoKg, semanas, alturaCm } = peticion;
-  if (!(pesoKg > 0) || !(pesoDeseadoKg > 0)) throw new RangeError('Los pesos deben ser positivos');
+  if (!(pesoKg > 0) || !(pesoDeseadoKg > 0) || !(alturaCm > 0)) {
+    throw new RangeError('Los pesos y la altura deben ser positivos');
+  }
   if (!(semanas > 0)) throw new RangeError('El plazo debe ser de al menos un día');
 
+  const pesoMinimoKg = pesoParaImc(IMC_PESO_BAJO, alturaCm);
+  const kgTotales = pesoDeseadoKg - pesoKg;
   const avisos: AvisoDePlazo[] = [];
-  if (alturaCm !== undefined && imc(pesoDeseadoKg, alturaCm) < IMC_MINIMO_SALUDABLE) {
-    avisos.push('peso-deseado-bajo');
+
+  if (kgTotales < 0) {
+    if (estadoDePeso(pesoKg, alturaCm) !== 'sin-peso-bajo') avisos.push('peso-actual-bajo');
+    else if (estadoDePeso(pesoDeseadoKg, alturaCm) !== 'sin-peso-bajo') avisos.push('peso-deseado-bajo');
   }
 
-  const kgTotales = pesoDeseadoKg - pesoKg;
   if (kgTotales === 0) {
     return {
       objetivo: 'mantener',
       kgTotales: 0,
       ritmoPctSemana: 0,
-      saludable: avisos.length === 0,
+      saludable: true,
       semanasMinimas: 0,
       semanasRecomendadas: 0,
+      pesoMinimoKg,
       avisos,
     };
   }
 
-  const objetivo: Objetivo = kgTotales < 0 ? 'perder-grasa' : 'ganar-musculo';
-  const limites = RITMO_SEMANAL_PCT[objetivo];
+  const objetivo: Exclude<Objetivo, 'mantener'> = kgTotales < 0 ? 'perder-grasa' : 'ganar-musculo';
+  const maximo = ritmoMaximoPct(objetivo, pesoKg);
+  const recomendado = Math.min(RITMO_SEMANAL_PCT[objetivo].porDefecto, maximo);
   const kg = Math.abs(kgTotales);
   const ritmoPctSemana = ((kg / pesoKg) * 100) / semanas;
-  if (ritmoPctSemana > limites.maximo + TOLERANCIA) avisos.push('ritmo-por-encima-del-maximo');
+  if (ritmoPctSemana > maximo + TOLERANCIA) avisos.push('ritmo-por-encima-del-maximo');
 
   return {
     objetivo,
     kgTotales,
     ritmoPctSemana,
     saludable: avisos.length === 0,
-    semanasMinimas: Math.ceil(kg / (pesoKg * (limites.maximo / 100)) - TOLERANCIA),
-    semanasRecomendadas: Math.ceil(kg / (pesoKg * (limites.porDefecto / 100)) - TOLERANCIA),
+    semanasMinimas: Math.ceil(kg / (pesoKg * (maximo / 100)) - TOLERANCIA),
+    semanasRecomendadas: Math.ceil(kg / (pesoKg * (recomendado / 100)) - TOLERANCIA),
+    pesoMinimoKg,
     avisos,
   };
 }

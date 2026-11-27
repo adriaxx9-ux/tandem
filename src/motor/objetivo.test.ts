@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { caloriasObjetivo, KCAL_POR_KG_DE_PESO, MINIMO_KCAL, RITMO_SEMANAL_PCT } from './objetivo';
+import {
+  caloriasObjetivo,
+  conCaloriasSubidas,
+  KCAL_POR_KG_DE_PESO,
+  MAXIMO_KG_POR_SEMANA_AL_PERDER,
+  MINIMO_KCAL,
+  RITMO_SEMANAL_PCT,
+  ritmoMaximoPct,
+} from './objetivo';
 
 // Los valores esperados están calculados a mano.
 
@@ -70,6 +78,56 @@ describe('perder grasa', () => {
     // Sin límite serían 1900 − 660 = 1240 kcal.
     expect(plan.kcalObjetivo).toBe(1500);
     expect(plan.avisos).toEqual(['minimo-aplicado']);
+  });
+});
+
+describe('tope de 1 kg por semana al perder', () => {
+  it('el ritmo máximo es el menor entre el 1 % y 1 kg por semana', () => {
+    expect(MAXIMO_KG_POR_SEMANA_AL_PERDER).toBe(1);
+    expect(ritmoMaximoPct('perder-grasa', 80)).toBe(1);
+    expect(ritmoMaximoPct('perder-grasa', 100)).toBeCloseTo(1, 9);
+    // Con 125 kg, 1 kg es el 0,8 %.
+    expect(ritmoMaximoPct('perder-grasa', 125)).toBeCloseTo(0.8, 9);
+    expect(ritmoMaximoPct('ganar-musculo', 150)).toBe(0.5);
+  });
+
+  it('con 150 kg, pedir el 1 % se recorta a 1 kg por semana: 7700 / 7 = 1100 kcal de déficit', () => {
+    const plan = caloriasObjetivo({
+      gastoKcal: 3500,
+      pesoKg: 150,
+      sexo: 'hombre',
+      objetivo: 'perder-grasa',
+      ritmoPctSemana: 1,
+    });
+    // Sin el tope serían 1,5 kg por semana y 1650 kcal de déficit.
+    expect(plan.kcalObjetivo).toBeCloseTo(2400, 6);
+    expect(plan.kgPorSemana).toBeCloseTo(-1, 6);
+    expect(plan.avisos).toEqual(['ritmo-recortado']);
+  });
+
+  it('con 250 kg, hasta el ritmo recomendado (0,5 % = 1,25 kg) se recorta a 1 kg', () => {
+    const plan = caloriasObjetivo({ gastoKcal: 4000, pesoKg: 250, sexo: 'hombre', objetivo: 'perder-grasa' });
+    expect(plan.kcalObjetivo).toBeCloseTo(2900, 6);
+    expect(plan.kgPorSemana).toBeCloseTo(-1, 6);
+    expect(plan.avisos).toEqual(['ritmo-recortado']);
+  });
+});
+
+describe('subir las calorías cuando los macros no caben', () => {
+  const plan = caloriasObjetivo({ gastoKcal: 2759, pesoKg: 80, sexo: 'hombre', objetivo: 'perder-grasa' });
+
+  it('rehace el ajuste y el ritmo, y deja constancia', () => {
+    const subido = conCaloriasSubidas(plan, 2759, 80, 2400);
+    expect(subido.kcalObjetivo).toBe(2400);
+    expect(subido.ajusteDiarioKcal).toBeCloseTo(-359, 6);
+    // 359 × 7 / 7700 = 0,3264 kg por semana.
+    expect(subido.kgPorSemana).toBeCloseTo(-0.32636, 4);
+    expect(subido.avisos).toEqual(['subidas-para-cuadrar-macros']);
+  });
+
+  it('nunca baja las calorías: si no hay subida, devuelve el plan tal cual', () => {
+    expect(conCaloriasSubidas(plan, 2759, 80, 2000)).toBe(plan);
+    expect(conCaloriasSubidas(plan, 2759, 80, plan.kcalObjetivo)).toBe(plan);
   });
 });
 

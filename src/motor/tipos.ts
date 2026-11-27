@@ -16,6 +16,8 @@ export interface DatosFisicos {
   edad: number;
   pesoKg: number;
   alturaCm: number;
-  /** Porcentaje de grasa corporal, si se conoce. Permite usar Katch-McArdle. */
+  /** Porcentaje de grasa corporal, si se conoce. */
   grasaPct?: number;
+  /** El porcentaje de grasa viene de una medición fiable (no de una estimación a ojo o de una báscula doméstica). */
+  grasaMedidaFiable?: boolean;
 }

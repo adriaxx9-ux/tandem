@@ -107,6 +107,44 @@ export async function restaurarCopia(base: BaseTandem, copia: Copia): Promise<vo
   });
 }
 
+export type ResultadoDeGuardado = 'guardada' | 'cancelada';
+
+/** Función que entrega el archivo al usuario (hoja de compartir o descarga). Se inyecta para poder probarla. */
+export type GuardarArchivo = (texto: string, nombre: string) => Promise<ResultadoDeGuardado>;
+
+/**
+ * Crea la copia, la entrega y, solo si el usuario la ha guardado, anota la fecha.
+ * `hoy` es la fecha local del dispositivo en formato AAAA-MM-DD.
+ */
+export async function exportarCopia(
+  base: BaseTandem,
+  ahora: Date,
+  hoy: string,
+  guardar: GuardarArchivo,
+): Promise<ResultadoDeGuardado> {
+  const copia = await crearCopia(base, ahora);
+  const resultado = await guardar(serializarCopia(copia), nombreDeArchivo(hoy));
+  if (resultado === 'guardada') {
+    await base.ajustes.put({ clave: AJUSTE_ULTIMA_COPIA, valor: hoy });
+  }
+  return resultado;
+}
+
+/**
+ * Valida el texto de un archivo y, solo si es una copia válida, sustituye el contenido de la base.
+ * Tras restaurar, la fecha de la última copia pasa a ser la del archivo importado.
+ */
+export async function importarCopia(base: BaseTandem, texto: string): Promise<LecturaDeCopia> {
+  const lectura = leerCopia(texto);
+  if (!lectura.ok) return lectura;
+  await restaurarCopia(base, lectura.copia);
+  const fechaDeLaCopia = lectura.copia.creada.slice(0, 10);
+  if (/^\d{4}-\d{2}-\d{2}$/.test(fechaDeLaCopia)) {
+    await base.ajustes.put({ clave: AJUSTE_ULTIMA_COPIA, valor: fechaDeLaCopia });
+  }
+  return lectura;
+}
+
 /** Días completos entre dos fechas AAAA-MM-DD. */
 function diasEntre(desde: string, hasta: string): number {
   const ms = Date.parse(`${hasta}T00:00:00Z`) - Date.parse(`${desde}T00:00:00Z`);

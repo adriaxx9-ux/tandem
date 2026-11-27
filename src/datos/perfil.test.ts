@@ -69,4 +69,23 @@ describe('datos para el motor', () => {
   it('pasa el porcentaje de grasa cuando existe', () => {
     expect(datosFisicosDe({ ...PERFIL_DE_PRUEBA, grasaPct: 18 }, '2026-11-27').grasaPct).toBe(18);
   });
+
+  it('pasa si la medición de grasa es fiable, y no lo da por hecho si no se ha dicho', () => {
+    const sinDecir = datosFisicosDe({ ...PERFIL_DE_PRUEBA, grasaPct: 18 }, '2026-11-27');
+    expect(sinDecir.grasaMedidaFiable).toBeUndefined();
+    const fiable = datosFisicosDe({ ...PERFIL_DE_PRUEBA, grasaPct: 18, grasaFiable: true }, '2026-11-27');
+    expect(fiable.grasaMedidaFiable).toBe(true);
+  });
+});
+
+describe('preguntas de seguridad', () => {
+  it('un perfil sin la respuesta sobre situaciones que requieren un profesional no es válido', () => {
+    const { requiereProfesional: _respuesta, ...sinRespuesta } = PERFIL_DE_PRUEBA;
+    expect(esquemaPerfil.safeParse(sinRespuesta).success).toBe(false);
+  });
+
+  it('un perfil sin la respuesta sobre salud delicada tampoco', () => {
+    const { saludDelicada: _respuesta, ...sinRespuesta } = PERFIL_DE_PRUEBA;
+    expect(esquemaPerfil.safeParse(sinRespuesta).success).toBe(false);
+  });
 });

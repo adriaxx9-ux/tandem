@@ -2,8 +2,11 @@ import 'fake-indexeddb/auto';
 import { describe, expect, it } from 'vitest';
 import { BaseTandem, guardarAjuste, guardarPerfil, leerAjuste, leerPerfil } from './bd';
 import {
+  AJUSTE_ULTIMA_COPIA,
   crearCopia,
+  exportarCopia,
   FORMATO_COPIA,
+  importarCopia,
   leerCopia,
   nombreDeArchivo,
   restaurarCopia,
@@ -142,6 +145,77 @@ describe('archivos que no son una copia válida', () => {
     // No hay copia que restaurar, así que la base sigue intacta.
     expect(await leerPerfil(base)).toEqual(PERFIL_DE_PRUEBA);
     expect(await base.ajustes.count()).toBe(2);
+  });
+});
+
+describe('exportar', () => {
+  it('entrega el archivo con su nombre y anota la fecha de la copia', async () => {
+    const base = await baseConDatos();
+    const entregas: Array<{ texto: string; nombre: string }> = [];
+
+    const resultado = await exportarCopia(base, AHORA, '2026-11-27', async (texto, nombre) => {
+      entregas.push({ texto, nombre });
+      return 'guardada';
+    });
+
+    expect(resultado).toBe('guardada');
+    expect(entregas).toHaveLength(1);
+    expect(entregas[0]?.nombre).toBe('tandem-2026-11-27.copia.json');
+    expect(leerCopia(entregas[0]?.texto ?? '').ok).toBe(true);
+    expect(await leerAjuste(AJUSTE_ULTIMA_COPIA, base)).toBe('2026-11-27');
+  });
+
+  it('si el usuario cancela, no se anota ninguna copia', async () => {
+    const base = await baseConDatos();
+    const resultado = await exportarCopia(base, AHORA, '2026-11-27', async () => 'cancelada');
+    expect(resultado).toBe('cancelada');
+    expect(await leerAjuste(AJUSTE_ULTIMA_COPIA, base)).toBeUndefined();
+  });
+
+  it('si la entrega falla, el error sale y no se anota ninguna copia', async () => {
+    const base = await baseConDatos();
+    const exportacion = exportarCopia(base, AHORA, '2026-11-27', async () => {
+      throw new Error('sin permiso');
+    });
+    await expect(exportacion).rejects.toThrow('sin permiso');
+    expect(await leerAjuste(AJUSTE_ULTIMA_COPIA, base)).toBeUndefined();
+  });
+});
+
+describe('importar', () => {
+  it('restaura una copia válida y anota su fecha como última copia', async () => {
+    const texto = serializarCopia(await crearCopia(await baseConDatos(), AHORA));
+    const destino = baseNueva();
+
+    const lectura = await importarCopia(destino, texto);
+
+    expect(lectura.ok).toBe(true);
+    expect(await leerPerfil(destino)).toEqual(PERFIL_DE_PRUEBA);
+    expect(await leerAjuste(AJUSTE_ULTIMA_COPIA, destino)).toBe('2026-11-27');
+  });
+
+  it('un archivo que no es una copia no cambia nada de lo guardado', async () => {
+    const base = await baseConDatos();
+    const antes = (await crearCopia(base, AHORA)).datos;
+
+    const lectura = await importarCopia(base, '{"formato":"otra-cosa"}');
+
+    expect(lectura).toEqual({ ok: false, motivo: 'no-es-una-copia' });
+    expect((await crearCopia(base, AHORA)).datos).toEqual(antes);
+  });
+
+  it('una copia con un dato imposible tampoco cambia nada', async () => {
+    const base = await baseConDatos();
+    const antes = (await crearCopia(base, AHORA)).datos;
+    const manipulada = JSON.parse(serializarCopia(await crearCopia(base, AHORA))) as {
+      datos: { perfil: { perfil: { alturaCm: number } } };
+    };
+    manipulada.datos.perfil.perfil.alturaCm = 5;
+
+    const lectura = await importarCopia(base, JSON.stringify(manipulada));
+
+    expect(lectura).toEqual({ ok: false, motivo: 'datos-no-validos' });
+    expect((await crearCopia(base, AHORA)).datos).toEqual(antes);
   });
 });
 
