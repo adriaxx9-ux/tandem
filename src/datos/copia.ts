@@ -151,9 +151,15 @@ function diasEntre(desde: string, hasta: string): number {
   return Math.floor(ms / 86_400_000);
 }
 
+/** Días desde la última copia, o `undefined` si nunca se ha hecho o la fecha guardada no se entiende. */
+export function diasDesdeUltimaCopia(ultimaCopia: string | undefined, hoy: string): number | undefined {
+  if (ultimaCopia === undefined) return undefined;
+  const dias = diasEntre(ultimaCopia, hoy);
+  return Number.isNaN(dias) ? undefined : Math.max(0, dias);
+}
+
 /** Indica si toca recordar la copia: nunca se ha hecho o han pasado demasiados días. */
 export function tocaHacerCopia(ultimaCopia: string | undefined, hoy: string): boolean {
-  if (ultimaCopia === undefined) return true;
-  const dias = diasEntre(ultimaCopia, hoy);
-  return Number.isNaN(dias) || dias >= DIAS_ENTRE_COPIAS;
+  const dias = diasDesdeUltimaCopia(ultimaCopia, hoy);
+  return dias === undefined || dias >= DIAS_ENTRE_COPIAS;
 }

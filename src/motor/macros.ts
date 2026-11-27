@@ -25,10 +25,13 @@ export const GRASA = {
 } as const;
 
 /**
- * Carbohidratos mínimos al día, en gramos. PROVISIONAL: es la ingesta recomendada
- * del IOM, vista solo por vía secundaria; pendiente de que el revisor científico la confirme.
+ * Carbohidratos mínimos al día, en gramos. Es la referencia mínima del Institute of
+ * Medicine (2002), por la glucosa que necesita el cerebro; no es un umbral de daño demostrado.
  */
 export const CARBOHIDRATOS_MIN_G = 130;
+
+/** Por encima de este porcentaje de la energía en proteína, la app debe explicarlo al mostrar el plan. */
+export const PROTEINA_PCT_KCAL_A_EXPLICAR = 35;
 
 /** Los gramos por kilo se calculan con el peso real, con el tope del peso que corresponde a este IMC. */
 export const IMC_TOPE_PESO_REFERENCIA = 30;
@@ -71,6 +74,11 @@ export interface PeticionDeMacros {
   pesoKg: number;
   alturaCm: number;
   objetivo: Objetivo;
+  /**
+   * Modo prudente (salud delicada): la proteína parte del mínimo de su rango en vez
+   * del valor por defecto. Ese mínimo ya basta para quien entrena.
+   */
+  proteinaPrudente?: boolean;
 }
 
 /** Margen para que los decimales del ordenador no cambien un redondeo exacto. */
@@ -98,8 +106,10 @@ export function repartoDeMacros(peticion: PeticionDeMacros): RepartoDeMacros {
 
   const pesoReferenciaKg = pesoDeReferenciaKg(pesoKg, alturaCm);
   const rango = PROTEINA_G_POR_KG[objetivo];
-  const proteinaDeseadaG = Math.round(rango.porDefecto * pesoReferenciaKg);
   const proteinaMinimaG = Math.round(rango.min * pesoReferenciaKg);
+  const proteinaDeseadaG = peticion.proteinaPrudente
+    ? proteinaMinimaG
+    : Math.round(rango.porDefecto * pesoReferenciaKg);
   const kcalDeCarbohidratosMin = CARBOHIDRATOS_MIN_G * KCAL_POR_GRAMO.carbohidratos;
   const avisos: AvisoMacros[] = [];
 

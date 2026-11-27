@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { calcularPlanBase, type EntradaDePlan, type PlanBase } from './plan';
+import { calcularPlanBase, ritmoPrudente, type EntradaDePlan, type PlanBase } from './plan';
 
 // Los valores esperados son los mismos casos calculados a mano en las pruebas de cada pieza.
 
@@ -100,6 +100,28 @@ describe('modo prudente', () => {
     expect(plan.calorias.kcalObjetivo).toBeCloseTo(2319, 6);
     expect(plan.calorias.ritmoPctSemana).toBeCloseTo(0.5, 6);
     expect(plan.avisos).toEqual(['modo-prudente']);
+  });
+
+  it('con salud delicada la proteína parte del mínimo de su rango, no del valor por defecto', () => {
+    const prudente = planDe({ ...base, saludDelicada: true });
+    // Mínimo al perder: 1,6 × 80 = 128 g (sin modo prudente serían 160 g). Grasa 64 g.
+    // Resto 2319 − 512 − 576 = 1231 kcal → 307,75 → 307 g de carbohidratos.
+    expect(prudente.macros.proteinaG).toBe(128);
+    expect(prudente.macros.grasaG).toBe(64);
+    expect(prudente.macros.carbohidratosG).toBe(307);
+    expect(prudente.macros.avisos).toEqual([]);
+    expect(planDe(base).macros.proteinaG).toBe(160);
+  });
+
+  it('la edad sola no baja la proteína: solo la salud delicada', () => {
+    const plan = planDe({ ...base, fisicos: { ...base.fisicos, edad: 70 } });
+    expect(plan.macros.proteinaG).toBe(160);
+  });
+
+  it('ritmo prudente: salud delicada o 65 años o más', () => {
+    expect(ritmoPrudente({ edad: 64, saludDelicada: false })).toBe(false);
+    expect(ritmoPrudente({ edad: 65, saludDelicada: false })).toBe(true);
+    expect(ritmoPrudente({ edad: 30, saludDelicada: true })).toBe(true);
   });
 
   it('un ritmo pedido más suave que el recomendado se respeta', () => {

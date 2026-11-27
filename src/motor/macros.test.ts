@@ -87,6 +87,45 @@ describe('reparto sin restricciones', () => {
   });
 });
 
+describe('proteína prudente', () => {
+  it('parte del mínimo del rango: mantener con 2759 kcal y 80 kg', () => {
+    const reparto = repartoDeMacros({
+      kcalObjetivo: 2759,
+      pesoKg: 80,
+      alturaCm: 180,
+      objetivo: 'mantener',
+      proteinaPrudente: true,
+    });
+    // Mínimo al mantener: 1,4 × 80 = 112 g. Grasa 77 g. Resto 2759 − 448 − 693 = 1618 kcal → 404,5 → 404 g.
+    expect(reparto.proteinaG).toBe(112);
+    expect(reparto.grasaG).toBe(77);
+    expect(reparto.carbohidratosG).toBe(404);
+    expect(reparto.avisos).toEqual([]);
+  });
+
+  it('usa el mínimo de cada objetivo', () => {
+    const comun = { kcalObjetivo: 2600, pesoKg: 80, alturaCm: 180, proteinaPrudente: true } as const;
+    expect(repartoDeMacros({ ...comun, objetivo: 'perder-grasa' }).proteinaG).toBe(128);
+    expect(repartoDeMacros({ ...comun, objetivo: 'mantener' }).proteinaG).toBe(112);
+    expect(repartoDeMacros({ ...comun, objetivo: 'ganar-musculo' }).proteinaG).toBe(128);
+  });
+
+  it('mantiene las garantías: carbohidratos mínimos y nunca más calorías que el objetivo', () => {
+    for (const kcalObjetivo of [1200, 1283, 1500, 2319]) {
+      const reparto = repartoDeMacros({
+        kcalObjetivo,
+        pesoKg: 85,
+        alturaCm: 170,
+        objetivo: 'perder-grasa',
+        proteinaPrudente: true,
+      });
+      expect(reparto.carbohidratosG).toBeGreaterThanOrEqual(CARBOHIDRATOS_MIN_G);
+      expect(reparto.kcal).toBeLessThanOrEqual(reparto.kcalObjetivo);
+      expect(reparto.proteinaG).toBe(136);
+    }
+  });
+});
+
 describe('grasa: suelo y techo', () => {
   it('nunca baja de 0,5 g por kilo', () => {
     const reparto = repartoDeMacros({ kcalObjetivo: 1600, pesoKg: 90, alturaCm: 185, objetivo: 'perder-grasa' });

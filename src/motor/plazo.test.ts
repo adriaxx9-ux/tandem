@@ -58,6 +58,33 @@ describe('tope de 1 kg por semana', () => {
   });
 });
 
+describe('ritmo prudente', () => {
+  it('un plazo al 1 % es saludable en general, pero no con ritmo prudente', () => {
+    const peticion = { pesoKg: 80, pesoDeseadoKg: 76, semanas: 5, alturaCm: 180 } as const;
+    expect(evaluarPlazo(peticion).saludable).toBe(true);
+
+    const prudente = evaluarPlazo({ ...peticion, prudente: true });
+    expect(prudente.saludable).toBe(false);
+    expect(prudente.avisos).toEqual(['ritmo-por-encima-del-maximo']);
+    // Al 0,5 %: 4 / 0,4 = 10 semanas.
+    expect(prudente.semanasMinimas).toBe(10);
+    expect(prudente.semanasRecomendadas).toBe(10);
+  });
+
+  it('con ritmo prudente, el plazo mínimo propuesto se evalúa como saludable', () => {
+    const peticion = { pesoKg: 80, pesoDeseadoKg: 76, alturaCm: 180, prudente: true } as const;
+    const { semanasMinimas } = evaluarPlazo({ ...peticion, semanas: 1000 });
+    expect(evaluarPlazo({ ...peticion, semanas: semanasMinimas }).saludable).toBe(true);
+  });
+
+  it('al ganar, el máximo prudente es el 0,25 %', () => {
+    // 2 kg de 80 en 8 semanas: 0,3125 % por semana.
+    const peticion = { pesoKg: 80, pesoDeseadoKg: 82, semanas: 8, alturaCm: 180 } as const;
+    expect(evaluarPlazo(peticion).saludable).toBe(true);
+    expect(evaluarPlazo({ ...peticion, prudente: true }).saludable).toBe(false);
+  });
+});
+
 describe('coherencia entre el plazo mínimo y su evaluación', () => {
   // De 100 a 93 kg, sin tolerancia, el ritmo al plazo mínimo sale 1,0000000000000002 % y se marcaba como excesivo.
   it('el plazo mínimo que propone el motor siempre se evalúa como saludable', () => {

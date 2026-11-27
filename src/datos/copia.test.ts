@@ -4,6 +4,7 @@ import { BaseTandem, guardarAjuste, guardarPerfil, leerAjuste, leerPerfil } from
 import {
   AJUSTE_ULTIMA_COPIA,
   crearCopia,
+  diasDesdeUltimaCopia,
   exportarCopia,
   FORMATO_COPIA,
   importarCopia,
@@ -232,5 +233,21 @@ describe('recordatorio de copia', () => {
 
   it('una fecha guardada ilegible cuenta como "toca"', () => {
     expect(tocaHacerCopia('ayer', '2026-11-27')).toBe(true);
+  });
+
+  it('cuenta los días desde la última copia', () => {
+    expect(diasDesdeUltimaCopia('2026-11-27', '2026-11-27')).toBe(0);
+    expect(diasDesdeUltimaCopia('2026-11-13', '2026-11-27')).toBe(14);
+    expect(diasDesdeUltimaCopia('2026-10-28', '2026-11-27')).toBe(30);
+  });
+
+  it('sin copia o con una fecha ilegible no hay días que contar', () => {
+    expect(diasDesdeUltimaCopia(undefined, '2026-11-27')).toBeUndefined();
+    expect(diasDesdeUltimaCopia('ayer', '2026-11-27')).toBeUndefined();
+  });
+
+  it('una copia con fecha posterior a hoy (reloj cambiado) cuenta como hecha hoy', () => {
+    expect(diasDesdeUltimaCopia('2026-12-05', '2026-11-27')).toBe(0);
+    expect(tocaHacerCopia('2026-12-05', '2026-11-27')).toBe(false);
   });
 });

@@ -74,6 +74,14 @@ function motivoParaNoPlanificar(entrada: EntradaDePlan): MotivoSinPlan | null {
 }
 
 /**
+ * Indica si a esta persona se le aplica el ritmo prudente (el recomendado como máximo):
+ * salud delicada o 65 años o más. Sirve también para evaluar un plazo con el mismo criterio que el plan.
+ */
+export function ritmoPrudente(persona: { edad: number; saludDelicada: boolean }): boolean {
+  return persona.saludDelicada || persona.edad >= EDAD_RITMO_PRUDENTE;
+}
+
+/**
  * Con salud delicada o a partir de 65 años, el ritmo nunca pasa del recomendado
  * aunque se pida más: no se generan planes agresivos.
  */
@@ -97,7 +105,7 @@ export function calcularPlanBase(entrada: EntradaDePlan): ResultadoDePlan {
   if (edad > EDAD_MAXIMA_VALIDADA && tmb.formula === 'mifflin-st-jeor') avisos.push('formula-extrapolada-por-edad');
 
   const gastoKcal = gastoEnergeticoDiario(tmb.kcal, entrada.actividad);
-  const ritmo = ritmoPermitido(entrada, entrada.saludDelicada || prudentePorEdad);
+  const ritmo = ritmoPermitido(entrada, ritmoPrudente({ edad, saludDelicada: entrada.saludDelicada }));
 
   const caloriasIniciales = caloriasObjetivo({
     gastoKcal,
@@ -112,6 +120,7 @@ export function calcularPlanBase(entrada: EntradaDePlan): ResultadoDePlan {
     pesoKg,
     alturaCm,
     objetivo: entrada.objetivo,
+    proteinaPrudente: entrada.saludDelicada,
   });
 
   // Si los macros no cabían, el reparto ha subido las calorías: el plan calórico se rehace con ellas.

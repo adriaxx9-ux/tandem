@@ -2,7 +2,8 @@
 
 Fuente de cada fórmula, constante y rango de `src/motor/`, con el valor que dice la fuente, el valor del código y el veredicto del revisor científico.
 
-- **Revisión:** 27 de noviembre de 2026. Alcance: `tipos.ts`, `validacion.ts`, `energia.ts`, `objetivo.ts`, `macros.ts`, `hidratacion.ts` y sus pruebas (commit `634fd3e`).
+- **Primera pasada:** 27 de noviembre de 2026. Alcance: `tipos.ts`, `validacion.ts`, `energia.ts`, `objetivo.ts`, `macros.ts`, `hidratacion.ts` y sus pruebas (commit `634fd3e`). Los apartados 1 a 14 describen el código de esa pasada.
+- **Segunda pasada:** 27 de noviembre de 2026, sobre el motor corregido, con `seguridad.ts`, `plan.ts` y `plazo.ts` nuevos. El estado actual de cada cambio exigido y los veredictos nuevos están en el **apartado 15**, que manda sobre lo anterior donde difieran.
 - **Veredictos:** *respaldado* (el valor coincide con la fuente y se usa para lo que la fuente lo propone), *aceptable con matices* (se puede usar, pero con las condiciones que se indican) y *no respaldado*.
 - **Regla:** una fuente que no se ha podido leer no cuenta como verificada. Lo que queda sin verificar está en el apartado 14.
 
@@ -132,7 +133,7 @@ Comprobación del rango de pérdida: 2,0 g por kg de peso equivalen a 2,35-2,67 
 | Suelo | 0,5 g/kg/día (extremo inferior de Iraki 2019) | 0,5 g/kg de peso de referencia |
 
 - **[S]** EFSA Panel on Dietetic Products, Nutrition and Allergies. Scientific Opinion on Dietary Reference Values for fats. *EFSA Journal* 2010;8(3):1461. Intervalo de referencia para adultos: 20-35 % de la energía. Visto solo en fragmentos que citan el dictamen; DOI no comprobado.
-- **[S]** Institute of Medicine. *Dietary Reference Intakes for Energy, Carbohydrate, Fiber, Fat, Fatty Acids, Cholesterol, Protein, and Amino Acids.* National Academies Press; 2002/2005. Grasa 20-35 %, carbohidratos 45-65 %, proteína 10-35 % de la energía.
+- Institute of Medicine. *Dietary Reference Intakes for Energy, Carbohydrate, Fiber, Fat, Fatty Acids, Cholesterol, Protein, and Amino Acids.* Washington, DC: The National Academies Press; 2005. Grasa 20-35 %, carbohidratos 45-65 %, proteína 10-35 % de la energía. El informe no se ha podido leer **[N]**; las cifras se han leído en la nota oficial de la propia institución **[C]** (segunda pasada, apartado 15).
 - **[P]** Iraki 2019: 0,5-1,5 g/kg/día, que el artículo equipara a un 20-35 % de la energía.
 - **[P]** Helms 2014: 15-30 % en preparación de competición; bajar del 20 % solo si hace falta para no recortar proteína o carbohidratos.
 
@@ -224,9 +225,78 @@ Todos los valores esperados de las pruebas se han recalculado de forma independi
 | Wishnofsky (1958), origen del 7700 | Sin resumen; conocido por Hall (2008) |
 | Parte del agua que aportan los alimentos (20-30 %) según la EFSA | Texto completo bloqueado; dato secundario |
 | Sudor de 0,5-2,0 L/h según el ACSM | Solo fragmento de una copia de terceros |
-| EFSA grasas (20-35 %), EFSA carbohidratos (45-60 %), IOM (rangos de macronutrientes y 130 g/día de carbohidratos) | Solo fragmentos de buscador |
+| EFSA grasas (20-35 %) y EFSA carbohidratos (45-60 %) | Solo fragmentos de buscador |
+| Informe completo del IOM (2005) | No leído; sus cifras (rangos de macronutrientes y 130 g/día de carbohidratos) sí se han leído en la nota oficial de la institución (apartado 15) |
+| Categorías de nivel de actividad del IOM, que podrían respaldar factores "sedentarios" por debajo de 1,40 | No leídas; queda como pista para cerrar el desacuerdo del apartado 3 |
 | Redacción exacta de la recomendación calórica de la guía AHA/ACC/TOS | Tabla no leída; sí las declaraciones de evidencia |
 | Umbral de disponibilidad energética (consenso del COI, Mountjoy et al., *Br J Sports Med* 2014 y 2018) | Los resúmenes no dan cifras |
 | Posición conjunta ACSM/AND/DC de 2016 sobre nutrición y rendimiento (Thomas, Erdman, Burke) | El resumen no da cifras |
 | Seguridad renal de las ingestas altas de proteína en personas sanas (ISSN 2017) | La sección no entró en la parte leída |
 | Clasificación del IMC en el informe técnico original de la OMS (TRS 894) | Leída la página de la OMS que la reproduce, no el informe |
+
+## 15. Segunda pasada: estado de los cambios y veredictos nuevos
+
+Releído entero `src/motor/` (10 archivos y sus pruebas). Los valores esperados de las pruebas nuevas de `plan`, `plazo`, `macros`, `objetivo` y `seguridad` se han recalculado de forma independiente y son correctos.
+
+### Cambios exigidos en la primera pasada
+
+| | Veredicto | Comprobación |
+|---|---|---|
+| C1 | **Aprobado** | `seguridad.ts`: 18,5 y 16 (OMS). `plan.ts` no da cifras con IMC < 16, ni al perder con IMC < 18,5, ni hacia un peso deseado con IMC < 18,5. `plazo.ts` marca lo mismo como no saludable. Queda la condición N2 |
+| C2 | **Aprobado** | `ritmoMaximoPct`: el menor entre el 1 % y 1 kg por semana, usado por las calorías y por el plazo. Con 150 kg el déficit máximo pasa de 1650 a 1100 kcal/día |
+| C3 | **Aprobado** | `min(peso, peso a IMC 30)`. Con 175 cm: 183 g a 91,5 kg y 184 g a 92 kg; el escalón ha desaparecido |
+| C4 | **Aprobado** | Nunca menos de 130 g de carbohidratos ni más calorías que el objetivo; baja la proteína hasta el mínimo de su rango y, si no cabe, sube las calorías (el lado seguro) y el plan calórico se rehace |
+| C5 | **Aprobado** | Mifflin-St Jeor por defecto; Cunningham solo con `grasaMedidaFiable` |
+| C6 | **Aprobado** | Pruebas de cada límite con valores hechos a mano; comentario de los factores de actividad corregido |
+| C7 | **En curso** | Ver "Reparto de situaciones" más abajo |
+
+Recomendaciones: R2 y R4 aplicadas y correctas. R3 aplicada en lo esencial (ritmo recomendado desde los 65 años). R1 no aplicada: ver más abajo.
+
+### Mínimo de carbohidratos: 130 g/día (`macros.ts`, `CARBOHIDRATOS_MIN_G`)
+
+**Fuente [C] (nota oficial; el informe en sí, [N]).** The National Academies, Institute of Medicine, Food and Nutrition Board. *Report offers new eating and physical activity targets to reduce chronic disease risk.* Nota de prensa, 5 de septiembre de 2002. https://www.nationalacademies.org/news/2002/09/report-offers-new-eating-and-physical-activity-targets-to-reduce-chronic-disease-risk. Adultos y niños deben tomar al menos 130 g de carbohidratos al día, cifra basada en la cantidad mínima necesaria para producir la glucosa que usa el cerebro; la mayoría toma bastante más. Rangos para adultos: 45-65 % de la energía de carbohidratos, 20-35 % de grasa y 10-35 % de proteína. Proteína recomendada para la población general: 0,8 g/kg.
+
+| | Fuente | Código |
+|---|---|---|
+| Carbohidratos mínimos | al menos 130 g/día | 130 g/día |
+
+**Veredicto: respaldado** como suelo de una app sin supervisión. Matiz para los textos: no es un umbral por debajo del cual esté demostrado un daño (existen dietas muy bajas en carbohidratos pautadas por profesionales); es la referencia mínima del organismo que la fija, y la app sencillamente no planifica por debajo. El comentario "PROVISIONAL" del código puede retirarse.
+
+### Tope de proteína como porcentaje de la energía
+
+**Veredicto: no hace falta; aprobado sin tope.** El rango del 10-35 % está pensado para la población general en equilibrio energético; en déficit, el porcentaje sube aunque los gramos no cambien. Lo que acota el riesgo son los gramos por kilo, que no pasan del valor por defecto de cada objetivo (ISSN 2017) sobre un peso limitado a IMC 30, y la enfermedad renal queda fuera por `requiereProfesional`. Peor caso realista calculado: hombre de 100 kg y 183 cm con 1788 kcal, 200 g de proteína, el 45 % de la energía. Condición de texto: cuando `proteinaPctKcal` pase de 35, explicar que es más alto que el rango general porque es una dieta de déficit con entrenamiento de fuerza.
+
+### Otros elementos nuevos
+
+| Elemento | Veredicto |
+|---|---|
+| Modo prudente (`saludDelicada`): ritmo no superior al recomendado | **Aprobado con un cambio (N1)** |
+| Ritmo prudente desde los 65 años | **Aprobado.** Es un criterio de prudencia del revisor, coherente con PROT-AGE; no hay una fuente que fije los 65 como umbral de ritmo |
+| Aviso `deficit-no-viable` | **Aprobado.** Es honesto: con los mínimos no queda déficit. El texto debe proponer moverse más o consultar, nunca comer menos |
+| Aviso `formula-extrapolada-por-edad` (más de 78 años) | **Aprobado** (Mifflin 1990: muestra de 19 a 78 años) |
+| Tolerancias de redondeo (`1e-9` en `plazo.ts` y `macros.ts`; carbohidratos hacia abajo, hasta 4 kcal sin repartir) | **Aprobado.** Sin efecto nutricional |
+| Factores de actividad sin cambiar (R1) | **Aceptable para la primera versión**, con la condición N3 mientras no exista el recálculo semanal |
+
+### Reparto de situaciones entre `requiereProfesional` y `saludDelicada` (C7)
+
+La separación es correcta. Deben pasar además a `requiereProfesional` (sin cifras de dieta ni de agua):
+
+- diabetes tratada con insulina o con fármacos que pueden causar hipoglucemia (un déficit con ejercicio cambia la pauta);
+- insuficiencia cardiaca, enfermedad hepática o cualquier restricción de líquidos o de dieta pautada por un médico (el objetivo de agua podría ir en contra);
+- antecedente de trastorno de la conducta alimentaria, no solo el actual;
+- cirugía bariátrica.
+
+Esto es un criterio de prudencia del revisor, en línea con la regla 9 del proyecto; no procede de una fuente leída en esta revisión. El resto de enfermedades crónicas, medicación y lesiones puede seguir en `saludDelicada`, siempre que la pantalla diga que el plan debe verlo antes su médico.
+
+### Cambios nuevos
+
+| | Tipo | Cambio | Fuente |
+|---|---|---|---|
+| N1 | Exigido antes de cerrar la Fase 1 | En modo prudente (`saludDelicada`), la proteína parte del mínimo del rango de cada objetivo (1,6 / 1,4 / 1,6 g/kg) en lugar del valor por defecto | ISSN 2017 (1,4-2,0 g/kg bastan); Morton 2018 (sin beneficio adicional por encima de 1,62); PROT-AGE 2013 (cautela renal) |
+| N2 | Exigido en la Fase 4 | Todo recálculo pasa por `calcularPlanBase`, para que una pérdida sin peso deseado se detenga al llegar a IMC 18,5. Hoy, sin `pesoDeseadoKg`, nada impide planificar un déficit a una persona con IMC 18,6 | OMS (apartado 11) |
+| N3 | Exigido en los textos mientras no exista el recálculo semanal | La pantalla del plan dice que, si se pierde más del 1 % del peso por semana dos semanas seguidas, hay que comer más | Apartados 3 y 5 |
+| N4 | Recomendado | `evaluarPlazo` no conoce el modo prudente ni la edad: puede dar por saludable un plazo al 1 % que el plan luego no seguirá. Pasarle el mismo límite | — |
+
+### Visto bueno
+
+**Sí: el motor puede mostrar un plan al usuario**, con las condiciones de texto indicadas (C7, N3, proteína por encima del 35 %, `deficit-no-viable`). N1 debe estar hecho y revisado antes de cerrar la Fase 1.

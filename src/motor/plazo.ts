@@ -46,6 +46,11 @@ export function evaluarPlazo(peticion: {
   pesoDeseadoKg: number;
   semanas: number;
   alturaCm: number;
+  /**
+   * Ritmo prudente (salud delicada o 65 años o más): el máximo admitido es el ritmo
+   * recomendado, igual que hará después el plan. Se obtiene con `ritmoPrudente` de plan.ts.
+   */
+  prudente?: boolean;
 }): EvaluacionDePlazo {
   const { pesoKg, pesoDeseadoKg, semanas, alturaCm } = peticion;
   if (!(pesoKg > 0) || !(pesoDeseadoKg > 0) || !(alturaCm > 0)) {
@@ -76,8 +81,9 @@ export function evaluarPlazo(peticion: {
   }
 
   const objetivo: Exclude<Objetivo, 'mantener'> = kgTotales < 0 ? 'perder-grasa' : 'ganar-musculo';
-  const maximo = ritmoMaximoPct(objetivo, pesoKg);
-  const recomendado = Math.min(RITMO_SEMANAL_PCT[objetivo].porDefecto, maximo);
+  const maximoGeneral = ritmoMaximoPct(objetivo, pesoKg);
+  const recomendado = Math.min(RITMO_SEMANAL_PCT[objetivo].porDefecto, maximoGeneral);
+  const maximo = peticion.prudente ? recomendado : maximoGeneral;
   const kg = Math.abs(kgTotales);
   const ritmoPctSemana = ((kg / pesoKg) * 100) / semanas;
   if (ritmoPctSemana > maximo + TOLERANCIA) avisos.push('ritmo-por-encima-del-maximo');
