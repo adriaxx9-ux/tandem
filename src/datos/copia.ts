@@ -1,0 +1,121 @@
+/**
+ * Copia de seguridad: un único archivo JSON con todo lo guardado en el dispositivo.
+ * Lo que se importa se valida entero antes de tocar la base; o entra todo o no entra nada.
+ */
+import { z } from 'zod';
+import type { BaseTandem } from './bd';
+import { esquemaPerfil } from './perfil';
+
+export const FORMATO_COPIA = 'tandem-copia';
+export const VERSION_COPIA = 1;
+
+/** Días que pueden pasar sin copia antes de recordarla. */
+export const DIAS_ENTRE_COPIAS = 14;
+
+/** Ajuste donde se guarda la fecha de la última copia hecha. */
+export const AJUSTE_ULTIMA_COPIA = 'copia.ultima';
+
+const valorDeAjuste = z.union([z.string(), z.number(), z.boolean()]);
+
+export const esquemaCopia = z.object({
+  formato: z.literal(FORMATO_COPIA),
+  version: z.literal(VERSION_COPIA),
+  /** Fecha y hora en que se creó, en ISO 8601. */
+  creada: z.string().min(1),
+  datos: z.object({
+    perfil: z
+      .object({
+        perfil: esquemaPerfil,
+        actualizado: z.string().min(1),
+      })
+      .nullable(),
+    ajustes: z.array(z.object({ clave: z.string().min(1).max(80), valor: valorDeAjuste })).max(500),
+    borradores: z
+      .array(
+        z.object({
+          id: z.string().min(1).max(80),
+          datos: z.record(z.string(), z.unknown()),
+          actualizado: z.string().min(1),
+        }),
+      )
+      .max(50),
+  }),
+});
+
+export type Copia = z.infer<typeof esquemaCopia>;
+
+export type MotivoDeRechazo = 'no-es-json' | 'no-es-una-copia' | 'version-no-compatible' | 'datos-no-validos';
+
+export type LecturaDeCopia = { ok: true; copia: Copia } | { ok: false; motivo: MotivoDeRechazo };
+
+/** Lee toda la base y la convierte en una copia. */
+export async function crearCopia(base: BaseTandem, ahora: Date): Promise<Copia> {
+  const [filaPerfil, ajustes, borradores] = await Promise.all([
+    base.perfil.get('yo'),
+    base.ajustes.toArray(),
+    base.borradores.toArray(),
+  ]);
+  return {
+    formato: FORMATO_COPIA,
+    version: VERSION_COPIA,
+    creada: ahora.toISOString(),
+    datos: {
+      perfil: filaPerfil ? { perfil: filaPerfil.perfil, actualizado: filaPerfil.actualizado } : null,
+      ajustes,
+      borradores,
+    },
+  };
+}
+
+export function serializarCopia(copia: Copia): string {
+  return JSON.stringify(copia, null, 2);
+}
+
+/** Nombre del archivo que se guarda en Archivos, con la fecha del día. */
+export function nombreDeArchivo(hoy: string): string {
+  return `tandem-${hoy}.copia.json`;
+}
+
+/** Comprueba que un texto es una copia válida, sin tocar la base. */
+export function leerCopia(texto: string): LecturaDeCopia {
+  let bruto: unknown;
+  try {
+    bruto = JSON.parse(texto);
+  } catch {
+    return { ok: false, motivo: 'no-es-json' };
+  }
+  if (typeof bruto !== 'object' || bruto === null || (bruto as { formato?: unknown }).formato !== FORMATO_COPIA) {
+    return { ok: false, motivo: 'no-es-una-copia' };
+  }
+  if ((bruto as { version?: unknown }).version !== VERSION_COPIA) {
+    return { ok: false, motivo: 'version-no-compatible' };
+  }
+  const resultado = esquemaCopia.safeParse(bruto);
+  if (!resultado.success) return { ok: false, motivo: 'datos-no-validos' };
+  return { ok: true, copia: resultado.data };
+}
+
+/** Sustituye todo el contenido de la base por el de la copia, en una sola transacción. */
+export async function restaurarCopia(base: BaseTandem, copia: Copia): Promise<void> {
+  await base.transaction('rw', base.perfil, base.ajustes, base.borradores, async () => {
+    await Promise.all([base.perfil.clear(), base.ajustes.clear(), base.borradores.clear()]);
+    if (copia.datos.perfil) {
+      await base.perfil.put({ id: 'yo', ...copia.datos.perfil });
+    }
+    await base.ajustes.bulkPut(copia.datos.ajustes);
+    await base.borradores.bulkPut(copia.datos.borradores);
+  });
+}
+
+/** Días completos entre dos fechas AAAA-MM-DD. */
+function diasEntre(desde: string, hasta: string): number {
+  const ms = Date.parse(`${hasta}T00:00:00Z`) - Date.parse(`${desde}T00:00:00Z`);
+  return Math.floor(ms / 86_400_000);
+}
+
+/** Indica si toca recordar la copia: nunca se ha hecho o han pasado demasiados días. */
+export function tocaHacerCopia(ultimaCopia: string | undefined, hoy: string): boolean {
+  if (ultimaCopia === undefined) return true;
+  const dias = diasEntre(ultimaCopia, hoy);
+  return Number.isNaN(dias) || dias >= DIAS_ENTRE_COPIAS;
+}

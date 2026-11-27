@@ -25,6 +25,7 @@ Todo lo que entra en la app o se usa para construirla, con su licencia. Las lice
 | TypeScript | 7.0.2 | Apache-2.0 | Comprobación de tipos |
 | Vitest | 5.1.1 | MIT | Pruebas de fórmulas y lógica |
 | Playwright (con WebKit) | 1.65.1 | Apache-2.0 | Pruebas en tamaño de iPhone |
+| fake-indexeddb | 6.2.8 | Apache-2.0 | Base de datos simulada para las pruebas de almacenamiento y copia |
 
 ## Recursos propios
 
