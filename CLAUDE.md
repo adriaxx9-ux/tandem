@@ -68,8 +68,8 @@ El director de proyecto (la sesión principal) reparte el trabajo, integra y ver
 
 | Fase | Contenido | Estado |
 |---|---|---|
-| 0. Cimientos | Herramientas, GitHub, subagentes, app vacía publicada, sistema de diseño | En curso |
-| 1. Motor y perfil | Fórmulas con pruebas y referencias, cuestionario, Perfil, copia de seguridad | Pendiente |
+| 0. Cimientos | Herramientas, GitHub, subagentes, app vacía publicada, sistema de diseño | Cerrada. Publicada en https://adriaxx9-ux.github.io/tandem/ (QA: apta con reservas). Probada por el propietario en su iPhone: instalación, animaciones, los dos temas, carga sin conexión y contraste de tarjetas, sin pegas |
+| 1. Motor y perfil | Fórmulas con pruebas y referencias, cuestionario, Perfil, copia de seguridad | En curso |
 | 2. Dieta | Alimentos, plan mensual, compra, cambios, registro, escáner, agua, foto del plato con IA mínima | Pendiente |
 | 3. Entrenamiento | Ejercicios con demostraciones, prueba de nivel, plan semanal, modo sesión | Pendiente |
 | 4. Hoy y Progreso | Pantalla Hoy, peso, medidas, fotos, gráficos, rachas, recálculo semanal, vida real, calendario | Pendiente |
