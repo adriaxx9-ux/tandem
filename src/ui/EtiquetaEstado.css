@@ -1,0 +1,50 @@
+.etiqueta-estado {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--esp-4);
+  block-size: var(--etiqueta-estado-alto);
+  padding-inline: var(--esp-8);
+  border-radius: var(--radio-s);
+  overflow: hidden;
+  font: var(--tipo-nota-fuerte);
+  color: var(--color-texto);
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+.etiqueta-estado--neutra {
+  background: var(--color-neutro-tenue);
+}
+
+.etiqueta-estado--neutra .etiqueta-estado__icono {
+  color: var(--color-texto-2);
+}
+
+.etiqueta-estado--dominio {
+  background: var(--dom-tenue);
+}
+
+.etiqueta-estado--dominio .etiqueta-estado__icono {
+  color: var(--dom-trazo);
+}
+
+.etiqueta-estado--logro {
+  background: var(--dom);
+  color: var(--dom-sobre);
+}
+
+.etiqueta-estado__icono {
+  display: inline-flex;
+  font: var(--tipo-nota-fuerte);
+}
+
+/* Brillo: una banda diagonal clara que cruza la etiqueta. Solo cambia transform. */
+.etiqueta-estado__brillo {
+  position: absolute;
+  inset: 0;
+  background: var(--color-brillo);
+  opacity: var(--mov-opacidad-brillo);
+  clip-path: polygon(35% 0, 65% 0, 45% 100%, 15% 100%);
+  pointer-events: none;
+}

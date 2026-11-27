@@ -1,0 +1,512 @@
+/*
+ * Tokens de diseño. Única fuente de color, tipografía, espaciado y movimiento.
+ * Especificación y contrastes medidos: docs/diseno/02-interfaz.md
+ * Identidad: docs/diseno/01-identidad-y-flujos.md · Movimiento: docs/diseno/03-movimiento.md
+ *
+ * Temas:
+ *   - Oscuro por defecto (y en cualquier elemento con data-tema="oscuro",
+ *     que es como el modo sesión fuerza el negro aunque la app esté en claro).
+ *   - Claro con <html data-tema="claro">.
+ *   - Automático con <html data-tema="auto">: sigue al iPhone.
+ */
+
+/* ==========================================================================
+   1. COLOR · tema oscuro (por defecto)
+   ========================================================================== */
+
+:root,
+[data-tema="oscuro"] {
+  color-scheme: dark;
+
+  /* Fondos y superficies: cada nivel es un paso más claro que el anterior. */
+  --color-fondo: #000000;          /* pantallas raíz y modo sesión: negro puro (OLED) */
+  --color-superficie-1: #141414;   /* tarjetas, burbuja del experto */
+  --color-superficie-2: #1e1e1e;   /* campos y elementos sobre tarjeta, burbuja del usuario */
+  --color-superficie-3: #282828;   /* elementos sobre hoja o sobre superficie 2, relleno desactivado */
+  --color-hoja: #1e1e1e;           /* hoja inferior */
+  --color-barra: rgb(0 0 0 / 0.8); /* barra inferior y cabecera con contenido debajo (lleva desenfoque) */
+  --color-velo: rgb(0 0 0 / 0.6);  /* oscurece la pantalla detrás de una hoja */
+  --color-pulsado: rgb(255 255 255 / 0.06); /* capa superpuesta al pulsar tarjetas y filas */
+
+  /* Texto por niveles. Los tres cumplen 4,5:1 sobre fondo y superficies 1 a 3. */
+  --color-texto: #f5f5f0;          /* cifras, títulos, texto */
+  --color-texto-2: #b4b4b4;        /* etiquetas, unidades, apoyo */
+  --color-texto-3: #929292;        /* marcas de eje, texto desactivado (no usar en modo sesión) */
+
+  /* Bordes. */
+  --color-borde: rgb(255 255 255 / 0.1); /* filete de 1 px: separa capas, no informa */
+  --color-borde-fuerte: #757575;         /* contorno de controles: cumple 3:1 */
+  --color-foco: var(--color-texto);      /* contorno de foco con teclado externo */
+
+  /* Acentos. Cuatro variantes cada uno:
+     (sin sufijo) relleno · -trazo: texto, líneas, arcos e iconos · -tenue: pista o fondo teñido · -sobre: texto encima del relleno. */
+
+  /* Entrenamiento: lima. */
+  --color-entreno: #c6f432;
+  --color-entreno-trazo: #c6f432;
+  --color-entreno-tenue: color-mix(in srgb, var(--color-entreno-trazo) 14%, transparent);
+  --color-entreno-sobre: #000000;
+
+  /* Nutrición: naranja cálido. */
+  --color-nutricion: #ff8a1f;
+  --color-nutricion-trazo: #ff8a1f;
+  --color-nutricion-tenue: color-mix(in srgb, var(--color-nutricion-trazo) 14%, transparent);
+  --color-nutricion-sobre: #000000;
+
+  /* Dato de cuerpo: azul hielo. Solo agua y recuperación; nunca en botones de acción. */
+  --color-cuerpo: #9ad4f0;
+  --color-cuerpo-trazo: #9ad4f0;
+  --color-cuerpo-tenue: color-mix(in srgb, var(--color-cuerpo-trazo) 14%, transparent);
+  --color-cuerpo-sobre: #000000;
+
+  /* Peligro: rojo frío. Solo errores, borrado de datos y avisos de seguridad. */
+  --color-peligro: #ff5c77;
+  --color-peligro-trazo: #ff5c77;
+  --color-peligro-tenue: color-mix(in srgb, var(--color-peligro-trazo) 14%, transparent);
+  --color-peligro-sobre: #000000;
+
+  /* Neutro: lo que no es de ningún dominio (botón blanco, estados seleccionados neutros). */
+  --color-neutro: var(--color-texto);
+  --color-neutro-trazo: var(--color-texto);
+  --color-neutro-tenue: color-mix(in srgb, var(--color-texto) 14%, transparent);
+  --color-neutro-sobre: #000000;
+
+  /* Elevación. En oscuro la da la claridad de la superficie y el filete, no la sombra. */
+  --sombra-1: none; /* tarjetas */
+  --sombra-2: none; /* elementos flotantes: aviso, botón fijo, mini-barra */
+  --sombra-3: none; /* hoja inferior */
+
+  /* Halo: único degradado permitido, detrás de la cifra héroe. */
+  --halo-opacidad: 12%;
+  --halo-entreno: radial-gradient(closest-side, color-mix(in srgb, var(--color-entreno) var(--halo-opacidad), transparent), transparent);
+  --halo-nutricion: radial-gradient(closest-side, color-mix(in srgb, var(--color-nutricion) var(--halo-opacidad), transparent), transparent);
+  --halo-neutro: radial-gradient(closest-side, color-mix(in srgb, var(--color-texto) var(--halo-opacidad), transparent), transparent);
+}
+
+/* ==========================================================================
+   2. COLOR · tema claro
+   Mismos papeles. Los rellenos de acento no cambian (siempre con texto negro);
+   cambia la variante -trazo, oscurecida para cumplir contraste sobre claro.
+   ========================================================================== */
+
+:root[data-tema="claro"] {
+  color-scheme: light;
+
+  --color-fondo: #f2f2ef;
+  --color-superficie-1: #ffffff;
+  --color-superficie-2: #ecece8;
+  --color-superficie-3: #e0e0db;
+  --color-hoja: #ffffff;
+  --color-barra: rgb(242 242 239 / 0.85);
+  --color-velo: rgb(0 0 0 / 0.4);
+  --color-pulsado: rgb(0 0 0 / 0.06);
+
+  --color-texto: #111111;
+  --color-texto-2: #454545;
+  --color-texto-3: #606060;
+
+  --color-borde: rgb(0 0 0 / 0.1);
+  --color-borde-fuerte: #767676;
+
+  --color-entreno-trazo: #587300;
+  --color-nutricion-trazo: #883f00;
+  --color-cuerpo-trazo: #1c6f99;
+  --color-peligro-trazo: #bd0f2c;
+  --color-neutro-sobre: #ffffff;
+
+  --sombra-1: 0 1px 2px rgb(0 0 0 / 0.06), 0 2px 8px rgb(0 0 0 / 0.04);
+  --sombra-2: 0 4px 16px rgb(0 0 0 / 0.12);
+  --sombra-3: 0 -8px 32px rgb(0 0 0 / 0.16);
+
+  --halo-opacidad: 6%;
+}
+
+/* Tema automático: los mismos valores del tema claro cuando el iPhone está en claro. */
+@media (prefers-color-scheme: light) {
+  :root[data-tema="auto"] {
+    color-scheme: light;
+
+    --color-fondo: #f2f2ef;
+    --color-superficie-1: #ffffff;
+    --color-superficie-2: #ecece8;
+    --color-superficie-3: #e0e0db;
+    --color-hoja: #ffffff;
+    --color-barra: rgb(242 242 239 / 0.85);
+    --color-velo: rgb(0 0 0 / 0.4);
+    --color-pulsado: rgb(0 0 0 / 0.06);
+
+    --color-texto: #111111;
+    --color-texto-2: #454545;
+    --color-texto-3: #606060;
+
+    --color-borde: rgb(0 0 0 / 0.1);
+    --color-borde-fuerte: #767676;
+
+    --color-entreno-trazo: #587300;
+    --color-nutricion-trazo: #883f00;
+    --color-cuerpo-trazo: #1c6f99;
+    --color-peligro-trazo: #bd0f2c;
+    --color-neutro-sobre: #ffffff;
+
+    --sombra-1: 0 1px 2px rgb(0 0 0 / 0.06), 0 2px 8px rgb(0 0 0 / 0.04);
+    --sombra-2: 0 4px 16px rgb(0 0 0 / 0.12);
+    --sombra-3: 0 -8px 32px rgb(0 0 0 / 0.16);
+
+    --halo-opacidad: 6%;
+  }
+}
+
+/* ==========================================================================
+   3. TODO LO DEMÁS (no depende del tema)
+   ========================================================================== */
+
+:root {
+  /* --- Tipografía: familias ------------------------------------------------
+     Cifras, títulos y etiquetas: Barlow Condensed (OFL), incluida en la app.
+     Texto corriente: la fuente del sistema. */
+  --fuente-cifras: "Barlow Condensed", "Avenir Next Condensed", "DIN Condensed", "Arial Narrow", system-ui, sans-serif;
+  --fuente-texto: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+
+  /* Pesos: solo tres. */
+  --peso-normal: 400;
+  --peso-fuerte: 600;  /* cifras, títulos, etiquetas, botones, texto destacado */
+  --peso-logo: 700;    /* solo el logotipo */
+
+  /* Tamaño de texto elegido en Perfil (tres pasos). Afecta al texto, no a las cifras. */
+  --texto-escala: 1;
+
+  /* --- Cifras: tres niveles y el temporizador. Siempre tabulares, interlineado 1. */
+  --cifra-numeros: tabular-nums lining-nums; /* valor de font-variant-numeric; obligatorio en toda cifra */
+  --cifra-interlineado: 1;
+  --cifra-temporizador: 120px; /* cuenta atrás del descanso */
+  --cifra-heroe: 80px;         /* una por pantalla */
+  --cifra-bloque: 40px;
+  --cifra-fila: 22px;
+  /* La unidad que acompaña a cada nivel (misma familia, peso fuerte, color de texto secundario). */
+  --unidad-heroe: 36px;
+  --unidad-bloque: 18px;
+  --unidad-fila: 15px;
+
+  /* --- Texto: escala cerrada. Cada nivel tiene tamaño (-tam) e interlineado (-alto). */
+  --texto-titulo-1-tam: calc(30px * var(--texto-escala)); /* título de pantalla (familia de cifras) */
+  --texto-titulo-1-alto: calc(34px * var(--texto-escala));
+  --texto-titulo-2-tam: calc(24px * var(--texto-escala)); /* título de hoja y de bloque, botón de sesión (familia de cifras) */
+  --texto-titulo-2-alto: calc(28px * var(--texto-escala));
+  --texto-cuerpo-tam: calc(17px * var(--texto-escala));   /* texto, botones, campos */
+  --texto-cuerpo-alto: calc(24px * var(--texto-escala));
+  --texto-secundario-tam: calc(15px * var(--texto-escala)); /* apoyo, chips, filas */
+  --texto-secundario-alto: calc(20px * var(--texto-escala));
+  --texto-nota-tam: calc(13px * var(--texto-escala));     /* mínimo absoluto: ejes, pies, pestañas */
+  --texto-nota-alto: calc(18px * var(--texto-escala));
+  --texto-etiqueta-tam: calc(15px * var(--texto-escala)); /* rótulo de una cifra: versales por estilo (familia de cifras) */
+  --texto-etiqueta-alto: calc(16px * var(--texto-escala));
+  --texto-etiqueta-espaciado: 0.06em;
+
+  /* Atajos para la propiedad font (peso, tamaño/interlineado, familia). */
+  --tipo-titulo-1: var(--peso-fuerte) var(--texto-titulo-1-tam) / var(--texto-titulo-1-alto) var(--fuente-cifras);
+  --tipo-titulo-2: var(--peso-fuerte) var(--texto-titulo-2-tam) / var(--texto-titulo-2-alto) var(--fuente-cifras);
+  --tipo-cuerpo: var(--peso-normal) var(--texto-cuerpo-tam) / var(--texto-cuerpo-alto) var(--fuente-texto);
+  --tipo-cuerpo-fuerte: var(--peso-fuerte) var(--texto-cuerpo-tam) / var(--texto-cuerpo-alto) var(--fuente-texto);
+  --tipo-secundario: var(--peso-normal) var(--texto-secundario-tam) / var(--texto-secundario-alto) var(--fuente-texto);
+  --tipo-secundario-fuerte: var(--peso-fuerte) var(--texto-secundario-tam) / var(--texto-secundario-alto) var(--fuente-texto);
+  --tipo-nota: var(--peso-normal) var(--texto-nota-tam) / var(--texto-nota-alto) var(--fuente-texto);
+  --tipo-nota-fuerte: var(--peso-fuerte) var(--texto-nota-tam) / var(--texto-nota-alto) var(--fuente-texto);
+  --tipo-etiqueta: var(--peso-fuerte) var(--texto-etiqueta-tam) / var(--texto-etiqueta-alto) var(--fuente-cifras);
+  --tipo-cifra-temporizador: var(--peso-fuerte) var(--cifra-temporizador) / var(--cifra-interlineado) var(--fuente-cifras);
+  --tipo-cifra-heroe: var(--peso-fuerte) var(--cifra-heroe) / var(--cifra-interlineado) var(--fuente-cifras);
+  --tipo-cifra-bloque: var(--peso-fuerte) var(--cifra-bloque) / var(--cifra-interlineado) var(--fuente-cifras);
+  --tipo-cifra-fila: var(--peso-fuerte) var(--cifra-fila) / var(--cifra-interlineado) var(--fuente-cifras);
+
+  /* --- Espaciado: escala cerrada. Cualquier margen, relleno o hueco sale de aquí. */
+  --esp-4: 4px;
+  --esp-8: 8px;    /* separación mínima entre zonas de toque */
+  --esp-12: 12px;
+  --esp-16: 16px;  /* separación entre zonas de toque en modo sesión */
+  --esp-20: 20px;
+  --esp-24: 24px;
+  --esp-32: 32px;
+  --esp-48: 48px;
+  --esp-margen: var(--esp-20); /* margen lateral del contenido */
+
+  /* --- Radios. */
+  --radio-s: 8px;        /* etiquetas, casillas, esqueletos, esquina de cola de las burbujas */
+  --radio-m: 16px;       /* campos, miniaturas, mini-barra */
+  --radio-l: 24px;       /* tarjetas, burbujas, avisos */
+  --radio-xl: 32px;      /* esquinas superiores de la hoja inferior */
+  --radio-pildora: 999px; /* botones en cápsula, chips, barras, interruptor */
+
+  /* --- Grosores. */
+  --grosor-filete: 1px;   /* separación de capas */
+  --grosor-contorno: 2px; /* contorno de controles y de estados seleccionados */
+  --grosor-linea: 3px;    /* línea de los gráficos */
+
+  /* --- Atenuado: contenido ya hecho o que hoy no pide nada. */
+  --opacidad-atenuado: 0.6;
+
+  /* --- Desenfoque de la barra inferior y de la cabecera (estático, nunca animado). */
+  --desenfoque-barra: 20px;
+
+  /* --- Tamaños táctiles mínimos. */
+  --toque-min: 44px;     /* cualquier zona de toque */
+  --toque-sesion: 64px;  /* modo sesión y prueba de nivel */
+
+  /* --- Alturas de controles. */
+  --alto-control-s: 44px; /* botón compacto, chip, selector segmentado */
+  --alto-control-m: 52px; /* botón, campo de texto, chip grande */
+  --alto-control-l: 72px; /* botón principal del modo sesión */
+
+  /* --- Iconos y avatares. */
+  --icono-xs: 16px; /* dentro de etiquetas de estado */
+  --icono-s: 20px;  /* dentro de botones, chips y filas */
+  --icono-m: 24px;  /* barra inferior, cabecera, botones de icono */
+  --icono-l: 32px;  /* modo sesión, estados vacíos */
+  --avatar-s: 24px;      /* experto en línea y en notas */
+  --avatar-m: 40px;      /* experto en chat y tarjetas */
+  --avatar-l: 96px;      /* experto en presentación y revisiones */
+  --avatar-perfil: 36px; /* perfil en la cabecera (zona de toque de 44) */
+
+  /* --- Anillos: diámetro exterior y grosor del trazo. */
+  --anillo-s: 44px;
+  --anillo-s-trazo: 5px;
+  --anillo-m: 120px;
+  --anillo-m-trazo: 12px;
+  --anillo-dia: 232px;        /* anillo partido de la pantalla Hoy */
+  --anillo-dia-trazo: 20px;
+  --anillo-descanso: 304px;   /* temporizador de descanso */
+  --anillo-descanso-trazo: 16px;
+
+  /* --- Zonas seguras del iPhone. */
+  --zona-arriba: env(safe-area-inset-top, 0px);
+  --zona-abajo: env(safe-area-inset-bottom, 0px);
+  --zona-izquierda: env(safe-area-inset-left, 0px);
+  --zona-derecha: env(safe-area-inset-right, 0px);
+
+  /* --- Barras fijas. */
+  --alto-cabecera: 56px;
+  --alto-barra: 56px;       /* barra de navegación inferior, sin contar la zona segura */
+  --alto-mini-barra: 52px;  /* sesión en curso, encima de la barra */
+  --cabecera-total: calc(var(--alto-cabecera) + var(--zona-arriba));
+  --barra-total: calc(var(--alto-barra) + var(--zona-abajo));
+
+  /* --- Capas (z-index), de abajo arriba. */
+  --capa-base: 0;
+  --capa-fija: 10;      /* cabecera, botón principal fijo */
+  --capa-barra: 20;     /* barra inferior y mini-barra de sesión */
+  --capa-completa: 30;  /* pantalla completa: modo sesión, cuestionario, revisión, cámara */
+  --capa-velo: 40;      /* velo de la hoja */
+  --capa-hoja: 50;      /* hoja inferior */
+  --capa-aviso: 60;     /* avisos breves y de error */
+
+  /* ------------------------------------------------------------------------
+     MOVIMIENTO. Valores y nombres de docs/diseno/03-movimiento.md, sin cambios.
+     ------------------------------------------------------------------------ */
+
+  /* Duraciones. */
+  --mov-dur-toque: 80ms;    /* respuesta a la pulsación; salida de lo que se sustituye */
+  --mov-dur-rapida: 160ms;  /* fundidos, cambios de estado, salidas, versión reducida */
+  --mov-dur-media: 280ms;   /* entradas de bloques, transiciones con curva */
+  --mov-dur-lenta: 480ms;   /* énfasis, cambios de valor en anillos y barras */
+  --mov-dur-datos: 900ms;   /* primer llenado de anillos y barras, cifras que cuentan, gráficos */
+  --mov-dur-ciclo: 1200ms;  /* bucles: esqueleto, puntos de "escribiendo" */
+  --mov-escalon: 40ms;      /* retardo entre elementos consecutivos (máximo 6) */
+
+  /* Curvas. */
+  --mov-curva-entrar: cubic-bezier(0.22, 1, 0.36, 1);  /* lo que llega: desacelera */
+  --mov-curva-salir: cubic-bezier(0.4, 0, 1, 1);       /* lo que se va: acelera */
+  --mov-curva-mover: cubic-bezier(0.65, 0, 0.35, 1);   /* lo que cambia de sitio */
+  --mov-curva-datos: cubic-bezier(0.33, 1, 0.68, 1);   /* anillos, barras, cifras */
+
+  /* Muelles (números sin unidad; los lee Motion al arrancar). */
+  --mov-muelle-toque-rigidez: 600;        /* soltar botón o tarjeta, marcas, interruptores */
+  --mov-muelle-toque-amortiguacion: 35;
+  --mov-muelle-toque-masa: 1;
+  --mov-muelle-interfaz-rigidez: 380;     /* navegación, hojas, indicador de pestaña */
+  --mov-muelle-interfaz-amortiguacion: 36;
+  --mov-muelle-interfaz-masa: 1;
+  --mov-muelle-vivo-rigidez: 260;         /* vaso de agua, pulsos de logro pequeño */
+  --mov-muelle-vivo-amortiguacion: 18;
+  --mov-muelle-vivo-masa: 1;
+  --mov-muelle-celebracion-rigidez: 180;  /* sesión completada, récord, hito */
+  --mov-muelle-celebracion-amortiguacion: 12;
+  --mov-muelle-celebracion-masa: 1;
+
+  /* Escalas, distancias y gestos. */
+  --mov-escala-boton: 0.96;       /* botón pulsado */
+  --mov-escala-tarjeta: 0.98;     /* tarjeta o fila pulsada */
+  --mov-dist-corta: 8px;          /* entrada de elementos pequeños */
+  --mov-dist-media: 24px;         /* entrada de bloques y paneles */
+  --mov-gesto-umbral: 0.35;       /* fracción del recorrido a partir de la cual el gesto se completa */
+  --mov-gesto-velocidad: 500;     /* px/s a partir de los cuales se completa aunque no llegue al umbral */
+  --mov-gesto-resistencia: 0.15;  /* elasticidad al arrastrar más allá del límite */
+}
+
+/* Tamaño de texto elegido en Perfil. */
+:root[data-texto="grande"] {
+  --texto-escala: 1.15;
+}
+
+:root[data-texto="muy-grande"] {
+  --texto-escala: 1.3;
+}
+
+/* ==========================================================================
+   4. MOVIMIENTO REDUCIDO (03-movimiento.md, apartado 6)
+   Se aplica si el iPhone lo pide (salvo data-movimiento="completo")
+   o si la app lo fuerza con data-movimiento="reducido".
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-movimiento="completo"]) {
+    --mov-dur-media: 160ms;
+    --mov-dur-lenta: 160ms;
+    --mov-dur-datos: 160ms;
+    --mov-escalon: 0ms;
+    --mov-escala-boton: 1;
+    --mov-escala-tarjeta: 1;
+    --mov-dist-corta: 0px;
+    --mov-dist-media: 0px;
+  }
+}
+
+:root[data-movimiento="reducido"] {
+  --mov-dur-media: 160ms;
+  --mov-dur-lenta: 160ms;
+  --mov-dur-datos: 160ms;
+  --mov-escalon: 0ms;
+  --mov-escala-boton: 1;
+  --mov-escala-tarjeta: 1;
+  --mov-dist-corta: 0px;
+  --mov-dist-media: 0px;
+}
+
+/* ==========================================================================
+   5. AÑADIDOS POR FRONTEND
+   Ningún valor nuevo de diseño: son las medidas propias de cada componente
+   (02-interfaz.md, apartado 6) y los tiempos y escalas del catálogo de
+   animaciones (03-movimiento.md, apartado 3) que aparecían escritos en los
+   documentos pero no tenían nombre. Se les da nombre aquí para que ningún
+   componente los escriba a mano. Pendiente de que los validen el diseñador
+   de interfaz y el de movimiento.
+   ========================================================================== */
+
+/* Superficie de contexto: cada contenedor dice sobre qué superficie pinta y
+   cuál es el nivel siguiente (regla 1.3.1 de 02-interfaz.md). Así un chip o un
+   selector sabe su fondo sin conocer a su contenedor. Va en los mismos
+   selectores que los temas para que se resuelva bien en una zona de oscuro forzado. */
+:root,
+[data-tema="oscuro"] {
+  --superficie-actual: var(--color-fondo);
+  --superficie-hijo: var(--color-superficie-1);
+  /* Capa de brillo de anillos y sellos (03-movimiento.md, 3.6 y 3.16): siempre el
+     color más claro del tema, para que aclare y no oscurezca. */
+  --color-brillo: var(--color-texto);
+}
+
+:root[data-tema="claro"] {
+  --color-brillo: var(--color-superficie-1);
+}
+
+@media (prefers-color-scheme: light) {
+  :root[data-tema="auto"] {
+    --color-brillo: var(--color-superficie-1);
+  }
+}
+
+:root {
+  /* --- Medidas de componentes (02-interfaz.md). */
+  --pantalla-ancho-max: 440px;      /* ancho del iPhone de referencia; en pantallas mayores la app queda centrada */
+  --boton-ancho-min: 88px;          /* 6.3 */
+  --barra-macro-alto: 8px;          /* 6.7 */
+  --segmentado-opcion-min: 64px;    /* 6.11 */
+  --interruptor-ancho: 52px;        /* 6.12 */
+  --interruptor-alto: 32px;
+  --interruptor-mando: 24px;
+  --interruptor-recorrido: 20px;
+  --hoja-asa-ancho: 36px;           /* 6.14 */
+  --hoja-alto-max: 90dvh;           /* 6.14 y 3.4 de movimiento */
+  --fila-alto-min: 56px;            /* 6.24 */
+  --casilla: 28px;                  /* 6.24 */
+  --etiqueta-estado-alto: 28px;     /* 6.24 */
+  --burbuja-ancho-max: 80%;         /* 6.18 */
+  --punto-xs: 4px;                  /* 6.20: puntos fijos del avatar «pensando» con movimiento reducido */
+  --punto-s: 8px;                   /* 6.15 y 6.18: punto de aviso de la barra, puntos de «escribiendo» */
+  --punto-m: 10px;                  /* 6.17 y 6.20: punto de pendiente del perfil y de revisión lista */
+  --marca-serie: 16px;              /* 6.26 */
+  --halo: 320px;                    /* 3.3: halo detrás de la cifra héroe */
+  --indicador-giratorio: 20px;      /* 6.2 */
+  --indicador-giratorio-trazo: 2.5px;
+
+  /* --- Tiempos del catálogo (03-movimiento.md, apartado 3). */
+  --mov-dur-giro: 800ms;            /* 3.19 y 6.20 de interfaz: una vuelta del indicador y del arco «pensando» */
+  --mov-retardo-corto: 120ms;       /* 3.6, 3.11, 3.15 y 3.18: lo que arranca 120 ms después */
+  --mov-escalon-largo: 80ms;        /* 3.7, 3.10 y 3.15: barras, trazo de la marca y cifras del resumen */
+  --mov-retardo-descanso: 160ms;    /* 3.12: el descanso aparece 160 ms después de la serie */
+  --mov-espera-fin-descanso: 800ms; /* 3.13: el panel se retira a los 800 ms del final */
+  --mov-espera-escribiendo: 300ms;  /* 3.18: «escribiendo» aparece 300 ms después de enviar */
+  --mov-celebracion-anillo: 120ms;  /* 3.15: instantes de la secuencia de entrenamiento completado */
+  --mov-celebracion-marca: 400ms;
+  --mov-celebracion-titulo: 520ms;
+  --mov-celebracion-cifras: 700ms;
+  --mov-celebracion-boton: 1600ms;
+  --aviso-dur-deshacer: 5000ms;     /* 6.21 de interfaz */
+  --aviso-dur-informativo: 2500ms;
+  --aviso-dur-error: 4000ms;
+
+  /* --- Escalas, opacidades y distancias del catálogo. */
+  --mov-escala-pestana: 0.9;        /* 3.2 y 3.10: icono de pestaña y casilla pulsados */
+  --mov-escala-fondo-hoja: 0.96;    /* 3.4: la pantalla de detrás de una hoja */
+  --mov-escala-burbuja: 0.96;       /* 3.18: burbuja propia al entrar */
+  --mov-escala-pulso-anillo: 1.06;  /* 3.6: anillo al llegar al 100 % */
+  --mov-escala-ola: 1.08;           /* 3.11 y 3.13: ola de los vasos y pulso del anillo al acabar el descanso */
+  --mov-escala-pulso-cifra: 1.12;   /* 3.13: cifra en los últimos 3 segundos */
+  --mov-escala-llamada: 0.8;        /* 3.13: llamada a la acción al acabar el descanso */
+  --mov-escala-punto-serie: 1.3;    /* 3.12: punto de la serie siguiente */
+  --mov-escala-titulo: 0.9;         /* 3.15: título de entrenamiento completado */
+  --mov-opacidad-brillo: 0.6;       /* 3.6: capa de brillo del anillo */
+  --mov-opacidad-destello: 0.25;    /* 3.12: destello de la fila */
+  --mov-opacidad-punto: 0.3;        /* 3.18: puntos de «escribiendo» */
+  --mov-salto-punto: -3px;          /* 3.18 */
+  --mov-paralaje-detalle: -25%;     /* 3.3: la pantalla anterior al entrar un detalle */
+  --mov-particulas-dist-min: 120px; /* 3.15 */
+  --mov-particulas-dist-max: 220px;
+  --mov-gesto-holgura: 10px;        /* 3.5: desplazamiento a partir del cual un toque pasa a ser un gesto */
+}
+
+/* Versión reducida de los añadidos: sin escalas, saltos, destellos ni retardos. */
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-movimiento="completo"]) {
+    --mov-retardo-corto: 0ms;
+    --mov-escalon-largo: 0ms;
+    --mov-escala-pestana: 1;
+    --mov-escala-fondo-hoja: 1;
+    --mov-escala-burbuja: 1;
+    --mov-escala-pulso-anillo: 1;
+    --mov-escala-ola: 1;
+    --mov-escala-pulso-cifra: 1;
+    --mov-escala-llamada: 1;
+    --mov-escala-punto-serie: 1;
+    --mov-escala-titulo: 1;
+    --mov-opacidad-brillo: 0;
+    --mov-opacidad-destello: 0;
+    --mov-salto-punto: 0px;
+    --mov-paralaje-detalle: 0%;
+  }
+}
+
+:root[data-movimiento="reducido"] {
+  --mov-retardo-corto: 0ms;
+  --mov-escalon-largo: 0ms;
+  --mov-escala-pestana: 1;
+  --mov-escala-fondo-hoja: 1;
+  --mov-escala-burbuja: 1;
+  --mov-escala-pulso-anillo: 1;
+  --mov-escala-ola: 1;
+  --mov-escala-pulso-cifra: 1;
+  --mov-escala-llamada: 1;
+  --mov-escala-punto-serie: 1;
+  --mov-escala-titulo: 1;
+  --mov-opacidad-brillo: 0;
+  --mov-opacidad-destello: 0;
+  --mov-salto-punto: 0px;
+  --mov-paralaje-detalle: 0%;
+}

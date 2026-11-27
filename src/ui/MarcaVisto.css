@@ -1,0 +1,13 @@
+.marca-visto {
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+/* Grosor en unidades del lienzo de 256 de Phosphor: 24 es su peso «bold». */
+.marca-visto__trazo {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 24;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}

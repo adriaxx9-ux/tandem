@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Tándem" />
+    <meta name="theme-color" content="#000000" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="format-detection" content="telephone=no" />
+    <link rel="icon" href="./favicon.ico" sizes="any" />
+    <link rel="icon" type="image/svg+xml" href="./icono.svg" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon-180x180.png" />
+    <title>Tándem</title>
+    <script>
+      // Aplica el tema guardado antes del primer fotograma, para que no parpadee
+      // en oscuro quien usa el tema claro. La app lo confirma al arrancar.
+      (function () {
+        var tema = 'oscuro';
+        try {
+          var guardado = localStorage.getItem('tandem.tema');
+          if (guardado === 'claro' || guardado === 'auto' || guardado === 'oscuro') tema = guardado;
+        } catch (e) {}
+        document.documentElement.setAttribute('data-tema', tema);
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="raiz"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

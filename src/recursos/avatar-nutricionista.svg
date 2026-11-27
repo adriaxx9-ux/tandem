@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="currentColor">
+  <!-- Emblema del nutricionista: hoja en diagonal. Solo el glifo, en currentColor.
+       El nervio es un hueco (regla par-impar) para que se vea a través el color del disco,
+       que dibuja la interfaz (ver docs/diseno/02-interfaz.md, "Avatar de experto"). -->
+  <path fill-rule="evenodd" d="M20 44A20 20 0 0 1 44 20A20 20 0 0 1 20 44ZM26.06 40.06L38.06 28.06A1.5 1.5 0 0 0 35.94 25.94L23.94 37.94A1.5 1.5 0 0 0 26.06 40.06Z"/>
+</svg>

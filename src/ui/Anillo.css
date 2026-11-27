@@ -1,0 +1,92 @@
+.anillo {
+  position: relative;
+  flex: none;
+  inline-size: var(--_d);
+  block-size: var(--_d);
+}
+
+.anillo--s {
+  --_d: var(--anillo-s);
+  --_trazo: var(--anillo-s-trazo);
+}
+
+.anillo--m {
+  --_d: var(--anillo-m);
+  --_trazo: var(--anillo-m-trazo);
+}
+
+.anillo__dibujo {
+  position: absolute;
+  inset: 0;
+}
+
+/* El SVG mide el diámetro menos el trazo, de modo que un círculo de radio 50 %
+   tiene justo el radio del trazado: (diámetro − trazo) / 2. Empieza a las doce. */
+.anillo__svg {
+  position: absolute;
+  inset-block-start: calc(var(--_trazo) / 2);
+  inset-inline-start: calc(var(--_trazo) / 2);
+  inline-size: calc(100% - var(--_trazo));
+  block-size: calc(100% - var(--_trazo));
+  overflow: visible;
+  transform: rotate(-90deg);
+}
+
+.anillo__pista,
+.anillo__relleno,
+.anillo__brillo {
+  fill: none;
+  stroke-width: var(--_trazo);
+}
+
+.anillo__pista {
+  stroke: var(--dom-tenue);
+}
+
+.anillo__relleno {
+  stroke: var(--dom-trazo);
+  stroke-linecap: round;
+  opacity: 0;
+}
+
+.anillo__brillo {
+  stroke: var(--color-brillo);
+  opacity: 0;
+}
+
+/* Extremo final del arco cuando está completo: arriba, en el centro del trazo. */
+.anillo__fin {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: calc(50% - var(--_trazo) / 2);
+  display: grid;
+  place-items: center;
+  inline-size: var(--_trazo);
+  block-size: var(--_trazo);
+  animation: aparecer var(--mov-dur-rapida) linear;
+}
+
+.anillo__fin--visto {
+  color: var(--dom-sobre);
+}
+
+/* Marca de desbordamiento: un punto del color de la superficie de debajo, del 40 % del trazo. */
+.anillo__fin--desborde::after {
+  content: '';
+  inline-size: 40%;
+  block-size: 40%;
+  border-radius: 50%;
+  background: var(--superficie-actual);
+}
+
+.anillo__centro {
+  position: absolute;
+  inset: var(--_trazo);
+  display: grid;
+  place-items: center;
+  text-align: center;
+}
+
+.anillo[data-desactivado] {
+  opacity: var(--opacidad-atenuado);
+}

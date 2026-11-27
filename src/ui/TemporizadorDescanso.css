@@ -1,0 +1,137 @@
+/* Ocupa su contenedor (la pantalla del modo sesión, siempre en tema oscuro). */
+.descanso {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--esp-24);
+  inline-size: 100%;
+  block-size: 100%;
+  padding: calc(var(--esp-24) + var(--zona-arriba)) var(--esp-margen) calc(var(--esp-24) + var(--zona-abajo));
+}
+
+/* Fin del descanso: un único cambio de fondo a lima, sin parpadeo. Capa aparte que solo cambia de opacidad. */
+.descanso__fondo-fin {
+  position: absolute;
+  inset: 0;
+  background: var(--color-entreno);
+  opacity: 0;
+  transition: opacity var(--mov-dur-rapida) linear;
+}
+
+/* Al terminar, todo el contenido pasa al color «sobre» del lima. */
+.descanso[data-fase='fin'] {
+  --color-texto: var(--color-entreno-sobre);
+  --color-texto-2: var(--color-entreno-sobre);
+}
+
+.descanso[data-fase='fin'] .descanso__fondo-fin {
+  opacity: 1;
+}
+
+.descanso__anillo {
+  position: relative;
+  flex: none;
+  inline-size: var(--anillo-descanso);
+  block-size: var(--anillo-descanso);
+}
+
+.descanso__svg {
+  position: absolute;
+  inset-block-start: calc(var(--anillo-descanso-trazo) / 2);
+  inset-inline-start: calc(var(--anillo-descanso-trazo) / 2);
+  inline-size: calc(100% - var(--anillo-descanso-trazo));
+  block-size: calc(100% - var(--anillo-descanso-trazo));
+  overflow: visible;
+  transform: rotate(-90deg);
+}
+
+.descanso__pista,
+.descanso__relleno {
+  fill: none;
+  stroke-width: var(--anillo-descanso-trazo);
+}
+
+.descanso__pista {
+  stroke: var(--color-entreno-tenue);
+}
+
+/* Empieza completo y se vacía de forma continua y lineal (la transición la fija el componente). */
+.descanso__relleno {
+  stroke: var(--color-entreno-trazo);
+  stroke-linecap: round;
+  stroke-dasharray: 1 1;
+}
+
+.descanso[data-fase='fin'] .descanso__pista {
+  stroke: var(--color-entreno-sobre);
+  opacity: var(--opacidad-atenuado);
+}
+
+.descanso[data-fase='fin'] .descanso__relleno {
+  opacity: 0;
+}
+
+.descanso__centro {
+  position: absolute;
+  inset: var(--anillo-descanso-trazo);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--esp-4);
+}
+
+.descanso__etiqueta {
+  font: var(--tipo-etiqueta);
+  text-transform: uppercase;
+  letter-spacing: var(--texto-etiqueta-espaciado);
+  color: var(--color-texto-2);
+}
+
+.descanso__cifra {
+  font: var(--tipo-cifra-temporizador);
+  font-variant-numeric: var(--cifra-numeros);
+  color: var(--color-texto);
+  white-space: nowrap;
+}
+
+.descanso__llamada {
+  font: var(--tipo-cifra-heroe);
+  color: var(--color-texto);
+  white-space: nowrap;
+}
+
+.descanso__siguiente {
+  position: relative;
+  font: var(--tipo-cuerpo);
+  color: var(--color-texto-2);
+  text-align: center;
+}
+
+/* Tres botones de 64 de alto e igual ancho, separados --esp-16. */
+.descanso__botones {
+  position: relative;
+  display: flex;
+  gap: var(--esp-16);
+  inline-size: 100%;
+  transition: opacity var(--mov-dur-rapida) linear;
+}
+
+.descanso[data-fase='fin'] .descanso__botones {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.descanso .descanso__boton {
+  flex: 1 1 0;
+  min-inline-size: 0;
+  block-size: var(--toque-sesion);
+  padding-inline: var(--esp-8);
+}
+
+.descanso .descanso__boton--cifra {
+  font: var(--tipo-cifra-fila);
+  font-variant-numeric: var(--cifra-numeros);
+}

@@ -1,0 +1,86 @@
+.cifra {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--esp-4);
+}
+
+.cifra--centrada {
+  align-items: center;
+  text-align: center;
+}
+
+.cifra--heroe {
+  --_tipo: var(--tipo-cifra-heroe);
+  --_unidad: var(--unidad-heroe);
+  --_separacion: var(--esp-8);
+}
+
+.cifra--bloque {
+  --_tipo: var(--tipo-cifra-bloque);
+  --_unidad: var(--unidad-bloque);
+  --_separacion: var(--esp-4);
+}
+
+.cifra--fila {
+  --_tipo: var(--tipo-cifra-fila);
+  --_unidad: var(--unidad-fila);
+  --_separacion: var(--esp-4);
+}
+
+/* Cifra y unidad en la misma línea de base. Una cifra nunca se parte ni se trunca. */
+.cifra__linea {
+  display: inline-flex;
+  align-items: baseline;
+  white-space: nowrap;
+  color: var(--color-texto);
+}
+
+/* `font` reinicia font-variant-numeric: las cifras tabulares se piden después. */
+.cifra__valor {
+  font: var(--_tipo);
+  font-variant-numeric: var(--cifra-numeros);
+}
+
+.cifra__unidad,
+.cifra__aproximado {
+  font-family: var(--fuente-cifras);
+  font-weight: var(--peso-fuerte);
+  font-size: var(--_unidad);
+  line-height: var(--cifra-interlineado);
+  color: var(--color-texto-2);
+}
+
+.cifra__unidad {
+  margin-inline-start: var(--_separacion);
+}
+
+.cifra__aproximado {
+  margin-inline-end: var(--esp-4);
+}
+
+.cifra__etiqueta {
+  display: block;
+  font: var(--tipo-etiqueta);
+  text-transform: uppercase;
+  letter-spacing: var(--texto-etiqueta-espaciado);
+  color: var(--color-texto-2);
+  white-space: nowrap;
+}
+
+/* Logro: la cifra toma el acento del dominio y lleva un icono al lado. */
+.cifra[data-logro] .cifra__valor {
+  color: var(--dom-trazo);
+}
+
+.cifra__logro {
+  display: inline-flex;
+  align-self: center;
+  margin-inline-start: var(--esp-8);
+  color: var(--dom-trazo);
+}
+
+.cifra[data-vacia] .cifra__valor {
+  color: var(--color-texto-3);
+}

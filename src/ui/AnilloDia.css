@@ -1,0 +1,106 @@
+.anillo-dia {
+  position: relative;
+  flex: none;
+  inline-size: var(--anillo-dia);
+  block-size: var(--anillo-dia);
+}
+
+/* Halo: único degradado de la app, detrás de la cifra héroe. Sin interacción. */
+.anillo-dia__halo {
+  position: absolute;
+  inset-block-start: calc((var(--anillo-dia) - var(--halo)) / 2);
+  inset-inline-start: calc((var(--anillo-dia) - var(--halo)) / 2);
+  inline-size: var(--halo);
+  block-size: var(--halo);
+  background: var(--dom-halo);
+  pointer-events: none;
+}
+
+.anillo-dia__dibujo {
+  position: absolute;
+  inset: 0;
+}
+
+.anillo-dia__svg {
+  inline-size: 100%;
+  block-size: 100%;
+  overflow: visible;
+}
+
+.anillo-dia__pista,
+.anillo-dia__relleno,
+.anillo-dia__brillo {
+  fill: none;
+  stroke-width: var(--anillo-dia-trazo);
+  stroke-linecap: round;
+}
+
+.anillo-dia__pista {
+  stroke: var(--dom-tenue);
+}
+
+.anillo-dia__relleno {
+  stroke: var(--dom-trazo);
+  opacity: 0;
+}
+
+.anillo-dia__brillo {
+  stroke: var(--color-brillo);
+  opacity: 0;
+}
+
+.anillo-dia__mitad[data-atenuada] {
+  opacity: var(--opacidad-atenuado);
+}
+
+/* Extremo final de una mitad cumplida: visto dentro del trazo. */
+.anillo-dia__fin {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  inline-size: var(--anillo-dia-trazo);
+  block-size: var(--anillo-dia-trazo);
+  margin-block-start: calc(var(--anillo-dia-trazo) / -2);
+  margin-inline-start: calc(var(--anillo-dia-trazo) / -2);
+  color: var(--dom-sobre);
+  pointer-events: none;
+  animation: aparecer var(--mov-dur-rapida) linear;
+}
+
+/* Calorías por encima del objetivo: punto del color del fondo, del 40 % del trazo. Sin rojo. */
+.anillo-dia__fin--desborde::after {
+  content: '';
+  inline-size: 40%;
+  block-size: 40%;
+  border-radius: 50%;
+  background: var(--superficie-actual);
+}
+
+.anillo-dia__centro {
+  position: absolute;
+  inset: var(--anillo-dia-trazo);
+  display: grid;
+  place-items: center;
+  text-align: center;
+  pointer-events: none;
+}
+
+/* En el centro del anillo, la etiqueta va a --esp-8 de la cifra héroe. */
+.anillo-dia__centro .cifra {
+  gap: var(--esp-8);
+}
+
+/* Zonas de toque: el cuadrado partido por la diagonal de los huecos. */
+.anillo-dia__zona {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+}
+
+.anillo-dia__zona--entreno {
+  clip-path: polygon(0 0, 100% 0, 100% 100%);
+}
+
+.anillo-dia__zona--dieta {
+  clip-path: polygon(0 0, 0 100%, 100% 100%);
+}

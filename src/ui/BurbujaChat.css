@@ -1,0 +1,57 @@
+.burbuja-fila {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--esp-8);
+  inline-size: 100%;
+}
+
+.burbuja-fila--experto {
+  transform-origin: bottom left;
+}
+
+.burbuja-fila--usuario {
+  justify-content: flex-end;
+  transform-origin: bottom right;
+}
+
+/* Hueco del avatar: se reserva aunque no haya avatar, para alinear mensajes seguidos. */
+.burbuja-fila__avatar {
+  flex: none;
+  inline-size: var(--avatar-m);
+  block-size: var(--avatar-m);
+}
+
+.burbuja-fila__columna {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--esp-4);
+  min-inline-size: 0;
+  max-inline-size: var(--burbuja-ancho-max);
+}
+
+.burbuja-fila--usuario .burbuja-fila__columna {
+  align-items: flex-end;
+}
+
+.burbuja {
+  padding: var(--esp-12) var(--esp-16);
+  border-radius: var(--radio-l);
+  border: var(--grosor-filete) solid var(--color-borde);
+  font: var(--tipo-cuerpo);
+  color: var(--color-texto);
+  overflow-wrap: anywhere;
+  /* El texto de las burbujas sí se puede seleccionar, para copiarlo. */
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.burbuja-fila--experto .burbuja {
+  background: var(--color-superficie-1);
+  border-end-start-radius: var(--radio-s);
+}
+
+.burbuja-fila--usuario .burbuja {
+  background: var(--color-superficie-2);
+  border-end-end-radius: var(--radio-s);
+}

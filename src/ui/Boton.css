@@ -1,0 +1,129 @@
+.boton {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  min-inline-size: var(--boton-ancho-min);
+  block-size: var(--alto-control-m);
+  padding-inline: var(--esp-24);
+  border-radius: var(--radio-pildora);
+  font: var(--tipo-cuerpo-fuerte);
+  color: var(--color-texto);
+  white-space: nowrap;
+}
+
+/* Capa de pulsado: solo se usa con movimiento reducido, cuando no hay escala (3.5). */
+.boton::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--color-pulsado);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--mov-dur-toque) linear;
+}
+
+.boton[data-pulsado]::after {
+  opacity: 1;
+}
+
+.boton__contenido {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--esp-8);
+  transition: opacity var(--mov-dur-toque) linear;
+}
+
+.boton--ancho {
+  display: flex;
+  inline-size: 100%;
+}
+
+/* --- Tamaños --- */
+
+.boton--compacto {
+  block-size: var(--alto-control-s);
+  padding-inline: var(--esp-16);
+  font: var(--tipo-secundario-fuerte);
+}
+
+.boton--sesion {
+  block-size: var(--alto-control-l);
+  font: var(--tipo-titulo-2);
+}
+
+/* --- Variantes --- */
+
+.boton--principal,
+.boton--destructivo {
+  background: var(--dom);
+  color: var(--dom-sobre);
+}
+
+.boton--secundario {
+  box-shadow: inset 0 0 0 var(--grosor-contorno) var(--color-borde-fuerte);
+}
+
+/* Acción principal rebajada (día de descanso): el contorno toma el color del dominio. */
+.boton--secundario[data-dominio] {
+  box-shadow: inset 0 0 0 var(--grosor-contorno) var(--dom-trazo);
+}
+
+.boton--texto {
+  min-inline-size: 0;
+  block-size: var(--toque-min);
+  padding-inline: var(--esp-12);
+}
+
+.boton--texto[data-dominio] {
+  color: var(--dom-trazo);
+}
+
+.boton--icono {
+  min-inline-size: 0;
+  inline-size: var(--toque-min);
+  block-size: var(--toque-min);
+  padding: 0;
+  border-radius: 50%;
+}
+
+.boton--icono[data-con-fondo] {
+  background: var(--color-superficie-2);
+}
+
+/* Botones − y + del modo sesión y de las cantidades. */
+.boton--icono.boton--sesion {
+  inline-size: var(--toque-sesion);
+  block-size: var(--toque-sesion);
+  box-shadow: inset 0 0 0 var(--grosor-contorno) var(--color-borde-fuerte);
+}
+
+/* --- Estados --- */
+
+.boton:disabled:not([data-cargando]) {
+  color: var(--color-texto-3);
+}
+
+.boton--principal:disabled:not([data-cargando]),
+.boton--destructivo:disabled:not([data-cargando]) {
+  background: var(--color-superficie-3);
+}
+
+.boton--secundario:disabled:not([data-cargando]) {
+  box-shadow: inset 0 0 0 var(--grosor-contorno) var(--color-borde);
+}
+
+.boton[data-cargando] .boton__contenido {
+  opacity: 0;
+}
+
+.boton__espera {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  animation: aparecer var(--mov-dur-toque) linear;
+}

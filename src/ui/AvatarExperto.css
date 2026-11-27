@@ -1,0 +1,82 @@
+.avatar-experto {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  inline-size: var(--_tam);
+  block-size: var(--_tam);
+  --_contorno: var(--grosor-contorno);
+  --_punto: var(--punto-m);
+}
+
+.avatar-experto--s {
+  --_tam: var(--avatar-s);
+  --_punto: var(--punto-s);
+}
+
+.avatar-experto--m {
+  --_tam: var(--avatar-m);
+}
+
+.avatar-experto--l {
+  --_tam: var(--avatar-l);
+  --_contorno: calc(var(--grosor-contorno) * 2);
+}
+
+.avatar-experto__disco {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  border-radius: 50%;
+  background: var(--dom);
+  color: var(--dom-sobre);
+}
+
+.avatar-experto__disco svg {
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+/* Sin conexión o tope alcanzado: disco de contorno. Es la señal de que responde el motor. */
+.avatar-experto[data-estado='sin-conexion'] .avatar-experto__disco {
+  background: none;
+  color: var(--dom-trazo);
+  box-shadow: inset 0 0 0 var(--_contorno) var(--dom-trazo);
+}
+
+/* Pensando: un arco de 90° gira a 2 px del disco. */
+.avatar-experto__pensando {
+  position: absolute;
+  inset: calc(var(--grosor-contorno) * -2);
+  border: var(--grosor-contorno) solid transparent;
+  border-block-start-color: var(--dom-trazo);
+  border-radius: 50%;
+  animation: giro var(--mov-dur-giro) linear infinite;
+}
+
+/* Con movimiento reducido: tres puntos fijos bajo el disco. */
+.avatar-experto[data-reducido] .avatar-experto__pensando {
+  inset: auto;
+  inset-block-start: calc(100% + var(--grosor-contorno));
+  inset-inline-start: 50%;
+  inline-size: var(--punto-xs);
+  block-size: var(--punto-xs);
+  border: 0;
+  background: var(--dom-trazo);
+  transform: translateX(-50%);
+  box-shadow:
+    calc(var(--punto-xs) * -2) 0 0 var(--dom-trazo),
+    calc(var(--punto-xs) * 2) 0 0 var(--dom-trazo);
+  animation: none;
+}
+
+/* Revisión lista: punto arriba a la derecha con anillo del color de la superficie. */
+.avatar-experto__punto {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  inline-size: var(--_punto);
+  block-size: var(--_punto);
+  border-radius: 50%;
+  background: var(--color-texto);
+  box-shadow: 0 0 0 var(--grosor-contorno) var(--superficie-actual);
+}

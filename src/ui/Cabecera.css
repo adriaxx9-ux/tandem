@@ -1,0 +1,71 @@
+.cabecera {
+  position: relative;
+  z-index: var(--capa-fija);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--esp-12);
+  block-size: var(--alto-cabecera);
+  padding-inline: var(--esp-margen);
+}
+
+.cabecera[data-fija] {
+  position: fixed;
+  inset-block-start: 0;
+  inset-inline: 0;
+  block-size: var(--cabecera-total);
+  padding-block-start: var(--zona-arriba);
+  padding-inline: calc(var(--esp-margen) + var(--zona-izquierda)) calc(var(--esp-margen) + var(--zona-derecha));
+}
+
+/* Fondo translúcido: una capa aparte que solo cambia de opacidad. */
+.cabecera__fondo {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--color-barra);
+  -webkit-backdrop-filter: blur(var(--desenfoque-barra));
+  backdrop-filter: blur(var(--desenfoque-barra));
+  border-block-end: var(--grosor-filete) solid var(--color-borde);
+  opacity: 0;
+  transition: opacity var(--mov-dur-rapida) linear;
+}
+
+.cabecera[data-elevada] .cabecera__fondo {
+  opacity: 1;
+}
+
+.cabecera__titulo {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--color-texto);
+}
+
+.cabecera--raiz .cabecera__titulo {
+  font: var(--tipo-titulo-1);
+}
+
+/* Detalle: el título va centrado entre el botón atrás y la acción, que ocupan lo mismo. */
+.cabecera--detalle {
+  padding-inline: var(--esp-8);
+}
+
+.cabecera--detalle[data-fija] {
+  padding-inline: calc(var(--esp-8) + var(--zona-izquierda)) calc(var(--esp-8) + var(--zona-derecha));
+}
+
+.cabecera--detalle .cabecera__titulo {
+  flex: 1 1 auto;
+  font: var(--tipo-cuerpo-fuerte);
+  text-align: center;
+}
+
+.cabecera__accion {
+  display: grid;
+  place-items: center;
+  flex: none;
+  min-inline-size: var(--toque-min);
+  block-size: var(--toque-min);
+}

@@ -1,0 +1,92 @@
+.hoja-capa {
+  position: fixed;
+  inset: 0;
+  z-index: var(--capa-velo);
+}
+
+.hoja-capa__velo {
+  position: absolute;
+  inset: 0;
+  background: var(--color-velo);
+}
+
+.hoja {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  z-index: var(--capa-hoja);
+  display: flex;
+  flex-direction: column;
+  max-inline-size: var(--pantalla-ancho-max);
+  max-block-size: var(--hoja-alto-max);
+  margin-inline: auto;
+  padding-inline: var(--esp-20);
+  padding-block-end: calc(var(--esp-16) + var(--zona-abajo));
+  border-start-start-radius: var(--radio-xl);
+  border-start-end-radius: var(--radio-xl);
+  border-block-start: var(--grosor-filete) solid var(--color-borde);
+  background: var(--color-hoja);
+  box-shadow: var(--sombra-3);
+  /* Lo de dentro pinta sobre la hoja y usa superficie 3 como nivel siguiente. */
+  --superficie-actual: var(--color-hoja);
+  --superficie-hijo: var(--color-superficie-3);
+}
+
+/* Al arrastrar hacia arriba (con resistencia), la hoja no deja ver el fondo por debajo. */
+.hoja::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: 100%;
+  block-size: 100%;
+  background: var(--color-hoja);
+}
+
+/* Cabecera: zona de arrastre a todo el ancho, con el asa arriba. */
+.hoja__cabecera {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--esp-12);
+  flex: none;
+  block-size: var(--alto-cabecera);
+  touch-action: none;
+}
+
+.hoja__asa {
+  position: absolute;
+  inset-block-start: var(--esp-8);
+  inset-inline-start: calc(50% - var(--hoja-asa-ancho) / 2);
+  inline-size: var(--hoja-asa-ancho);
+  block-size: var(--esp-4);
+  border-radius: var(--radio-pildora);
+  background: var(--color-borde-fuerte);
+}
+
+.hoja__titulo {
+  font: var(--tipo-titulo-2);
+  color: var(--color-texto);
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hoja__contenido {
+  flex: 1 1 auto;
+  min-block-size: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+}
+
+/* Si el contenido no necesita desplazarse, toda la hoja sirve para arrastrar. */
+.hoja[data-arrastre-total] .hoja__contenido {
+  touch-action: none;
+}
+
+.hoja__pie {
+  flex: none;
+  padding-block-start: var(--esp-16);
+}

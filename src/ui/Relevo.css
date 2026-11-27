@@ -1,0 +1,11 @@
+/* Las dos cifras (la que sale y la que entra) ocupan la misma celda. */
+.relevo {
+  display: inline-grid;
+  font-variant-numeric: var(--cifra-numeros);
+  white-space: nowrap;
+}
+
+.relevo__cifra {
+  grid-area: 1 / 1;
+  justify-self: center;
+}

@@ -1,0 +1,10 @@
+.indicador-giratorio {
+  display: inline-block;
+  flex: none;
+  inline-size: var(--indicador-giratorio);
+  block-size: var(--indicador-giratorio);
+  border: var(--indicador-giratorio-trazo) solid currentColor;
+  border-inline-end-color: transparent;
+  border-radius: 50%;
+  animation: giro var(--mov-dur-giro) linear infinite;
+}

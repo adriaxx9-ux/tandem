@@ -1,0 +1,46 @@
+# Licencias de recursos externos
+
+Todo lo que entra en la app o se usa para construirla, con su licencia. Las licencias de los paquetes se han leído del campo `license` de cada paquete instalado.
+
+## Incluido en la app
+
+| Recurso | Versión | Licencia | Uso |
+|---|---|---|---|
+| React y React DOM | 19.3.1 | MIT | Interfaz |
+| Motion | 14.14.0 | MIT | Animaciones |
+| Dexie | 4.4.7 | Apache-2.0 | Almacenamiento local (IndexedDB) |
+| Zod | 4.6.7 | MIT | Validación de datos |
+| Barlow Condensed (`@fontsource/barlow-condensed`) | 5.3.0 | OFL-1.1 | Fuente de cifras y títulos |
+| Phosphor Icons (`@phosphor-icons/react`) | 2.1.10 | MIT | Iconos de interfaz |
+| Workbox (vía `vite-plugin-pwa`) | 7.4.1 | MIT | Funcionamiento sin conexión y actualización |
+
+## Solo para construir y probar (no viaja en la app)
+
+| Recurso | Versión | Licencia | Uso |
+|---|---|---|---|
+| Vite | 8.3.8 | MIT | Compilación |
+| `@vitejs/plugin-react` | 6.3.0 | MIT | Compilación |
+| `vite-plugin-pwa` | 2.0.0 | MIT | Generación de la PWA |
+| `@vite-pwa/assets-generator` | 2.0.0 | MIT | Generación de los iconos PNG |
+| TypeScript | 7.0.2 | Apache-2.0 | Comprobación de tipos |
+| Vitest | 5.1.1 | MIT | Pruebas de fórmulas y lógica |
+| Playwright (con WebKit) | 1.65.1 | Apache-2.0 | Pruebas en tamaño de iPhone |
+
+## Recursos propios
+
+| Recurso | Autor | Notas |
+|---|---|---|
+| Icono de la app (`public/icono.svg` y sus PNG) | Equipo del proyecto | Dibujo original |
+| Emblemas de los expertos (`src/recursos/avatar-*.svg`) | Equipo del proyecto | Dibujo original |
+| Sonidos | Equipo del proyecto | Generados por código con Web Audio; no hay archivos de audio |
+
+## Pendientes de revisar antes de incluirlos
+
+Estas fuentes de datos todavía no están en la app. El revisor científico debe comprobar su licencia leyendo la fuente original antes de incluir nada.
+
+| Recurso | Fase | Estado |
+|---|---|---|
+| BEDCA (composición de alimentos) | 2 | Por revisar |
+| USDA FoodData Central | 2 | Por revisar |
+| Open Food Facts | 2 | Por revisar |
+| free-exercise-db (ejercicios e imágenes) | 3 | Por revisar |

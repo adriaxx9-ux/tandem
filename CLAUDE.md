@@ -1,0 +1,84 @@
+# App de entrenamiento y nutrición (PWA personal)
+
+PWA instalable en iPhone, de uso personal y exclusivo del propietario. Reúne dos expertos virtuales: un nutricionista (dieta mensual) y un entrenador (entrenamiento semanal). El propietario NO es programador: toda explicación va en lenguaje llano y paso a paso, en español de España.
+
+## Reglas que no se rompen
+
+1. **Las cifras las calcula el código, nunca la IA.** Toda propuesta de la IA se valida con el motor antes de aplicarse.
+2. **Sin servidor, sin cuentas, sin suscripciones.** Hosting estático gratuito. Único coste admitido: la IA, con tope mensual fijado por el usuario.
+3. **Datos solo en el dispositivo** (IndexedDB). Nunca datos personales ni claves en el código, el repositorio o el hosting.
+4. **Solo librerías, datos y recursos gratuitos y de licencia libre.** Cada recurso externo se anota con su licencia en `docs/licencias.md`.
+5. **Nada científico se da por bueno sin el revisor científico** y su fuente en `docs/referencias.md`.
+6. **El sistema de diseño se define antes de construir pantallas.** Las pantallas solo usan los tokens de `src/styles/tokens.css`.
+7. **Una fase solo se cierra** si pasan las pruebas, la revisión de QA y la del revisor científico.
+8. Si algo exigiera pagar o complicar la instalación: avisar antes y proponer la alternativa sencilla.
+9. Seguridad: aviso de que no sustituye a médico ni dietista colegiado; sin dietas extremas ni cargas temerarias; ante enfermedad, medicación o lesión seria se deriva a un profesional.
+
+## Decisiones tomadas
+
+| Tema | Decisión |
+|---|---|
+| Dispositivo | iPhone 17 Pro Max, iOS 26.6. Hoy sin reloj, pero el propietario quiere poder sincronizar uno: la app debe aceptar desde Salud sueño, pulso en reposo, calorías activas y entrenamientos cuando existan (cualquier reloj que vuelque en Salud), y funcionar igual sin ellos con el chequeo manual |
+| Tecnología | React + TypeScript + Vite, PWA con `vite-plugin-pwa` (Workbox) |
+| Datos | IndexedDB con Dexie; copia de seguridad en archivo JSON exportable/importable desde Archivos |
+| Hosting | GitHub Pages, repositorio público, despliegue con GitHub Actions tras pasar pruebas |
+| Pruebas | Vitest (fórmulas y lógica), Playwright con WebKit en tamaño iPhone |
+| IA | Capa con dos conectores: Claude Haiku 5.5 (`claude-haiku-5-5`, pago por uso) y Gemini (nivel gratuito). El usuario elige en Ajustes. Clave guardada solo en el dispositivo. Decisión final del proveedor por defecto: pendiente hasta la Fase 5 |
+| Alimentos | Selección de BEDCA + USDA FoodData Central incluida en la app; Open Food Facts en línea para el escáner |
+| Ejercicios | free-exercise-db (dominio público), traducida al español |
+| Estilo | Oscuro y deportivo. Acento lima para entrenamiento, naranja cálido para nutrición. Modo claro equivalente |
+| Avisos | Sin notificaciones push (exigirían servidor): exportación al calendario (.ics) y avisos al abrir la app |
+| Salud | Atajos montados a mano por el usuario con guía (no se pueden firmar sin Mac). Entrega prevista: portapapeles; alternativa: archivo |
+| Sonido | Generado por código (Web Audio), opcional. Sin vibración |
+| Idioma y unidades | Español de España, sistema métrico |
+| Navegación | Barra inferior de cinco pestañas (Hoy, Dieta, Entreno, Progreso, Expertos); Perfil como avatar arriba a la derecha. Sin botón "+" global |
+| Tema | Oscuro por defecto; Claro y Automático como opciones en Perfil |
+| Nombre de la app | "Tándem". Confirmado por el propietario |
+| Expertos | Nuria (nutricionista) y Tomás (entrenador), propuesta B del redactor. Confirmado por el propietario |
+| Tercer color | Azul hielo solo para agua y recuperación, propuesto por el director de arte. El propietario no se ha pronunciado: se mantiene salvo que diga lo contrario |
+| Modo sesión | Siempre en oscuro, propuesto por el diseñador de interfaz. El propietario no se ha pronunciado: se mantiene salvo que diga lo contrario |
+| Foto del plato | Adelantada a la Fase 2 a petición del propietario, junto con una versión mínima de la conexión con la IA (clave, conector, contador de gasto). La IA reconoce alimentos y estima gramos; las kcal y macros las calcula el motor; el usuario confirma; siempre marcada como aproximada |
+| Uso de subagentes | Encargos pequeños y acotados; no lanzar agentes para lo que el director de proyecto resuelve en pocos pasos |
+| Publicación | Repositorio público `tandem` en la cuenta de GitHub del propietario; GitHub Pages con origen "GitHub Actions". Los commits usan el correo `noreply` de GitHub, nunca el personal |
+| Pendiente de QA (Fase 0) | Texto grande rompe el selector segmentado y la fila de series a 375 px: resolver antes de la pantalla de Perfil. Barra de estado en tema claro: comprobar en el iPhone. Tokens añadidos por frontend (bloque 5 de `tokens.css`) sin validar por los diseñadores. Contradicción 1 s / 800 ms en el fin del descanso entre `02-interfaz.md` y `03-movimiento.md` |
+| Entorno de este PC | Node.js, Git y GitHub CLI instalados en `C:\Program Files\...`; puede que no estén en el PATH de la terminal de la sesión: usar la ruta completa o anteponer `C:\Program Files\nodejs` al PATH |
+
+## Estructura
+
+- `src/motor/` — motor de planificación: código puro, sin React ni red, con pruebas junto a cada archivo (`*.test.ts`).
+- `src/datos/` — almacenamiento local, bases de datos incluidas, copia de seguridad.
+- `src/ia/` — conectores, instrucciones de los expertos, memoria, validación, control de gasto.
+- `src/ui/` — componentes del sistema de diseño.
+- `src/pantallas/` — Hoy, Dieta, Entrenamiento, Progreso, Expertos, Perfil.
+- `src/styles/tokens.css` — tokens de diseño (única fuente de colores, tipografía, espaciado y movimiento).
+- `docs/diseno/` — entregables del equipo creativo.
+- `docs/referencias.md` — fuentes científicas de cada fórmula y rango.
+- `docs/licencias.md` — licencia de cada recurso externo.
+- `.claude/agents/` — definición de los subagentes.
+
+## Equipo de subagentes
+
+Desarrollo: `arquitecto`, `frontend`, `pwa-ios`, `datos`, `ingeniero-ia`, `qa`.
+Creativo: `director-arte-ux`, `disenador-interfaz`, `disenador-movimiento`, `redactor-ux`.
+Independiente: `revisor-cientifico`.
+
+El director de proyecto (la sesión principal) reparte el trabajo, integra y verifica. Dos subagentes nunca escriben los mismos archivos a la vez.
+
+## Fases
+
+| Fase | Contenido | Estado |
+|---|---|---|
+| 0. Cimientos | Herramientas, GitHub, subagentes, app vacía publicada, sistema de diseño | En curso |
+| 1. Motor y perfil | Fórmulas con pruebas y referencias, cuestionario, Perfil, copia de seguridad | Pendiente |
+| 2. Dieta | Alimentos, plan mensual, compra, cambios, registro, escáner, agua, foto del plato con IA mínima | Pendiente |
+| 3. Entrenamiento | Ejercicios con demostraciones, prueba de nivel, plan semanal, modo sesión | Pendiente |
+| 4. Hoy y Progreso | Pantalla Hoy, peso, medidas, fotos, gráficos, rachas, recálculo semanal, vida real, calendario | Pendiente |
+| 5. Expertos | Chat con memoria, validación, tope de gasto completo, sin conexión, consulta avanzada, revisiones | Pendiente |
+| 6. Salud y remate | Atajos de lectura y escritura, suplementos, accesibilidad, pulido | Pendiente |
+
+## Comandos
+
+- `npm run dev` — servidor de desarrollo.
+- `npm test` — pruebas de fórmulas y lógica.
+- `npm run build` — compilar la versión publicable.
+- En Windows PowerShell usar `npm.cmd` si la política de scripts bloquea `npm`.

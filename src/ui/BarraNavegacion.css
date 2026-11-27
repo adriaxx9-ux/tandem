@@ -1,0 +1,69 @@
+.barra-nav {
+  position: fixed;
+  inset-inline: 0;
+  inset-block-end: 0;
+  z-index: var(--capa-barra);
+  display: flex;
+  block-size: var(--barra-total);
+  padding-block-end: var(--zona-abajo);
+  padding-inline: var(--zona-izquierda) var(--zona-derecha);
+  background: var(--color-barra);
+  /* Desenfoque estático: nunca se anima. */
+  -webkit-backdrop-filter: blur(var(--desenfoque-barra));
+  backdrop-filter: blur(var(--desenfoque-barra));
+  border-block-start: var(--grosor-filete) solid var(--color-borde);
+}
+
+/* Cada pestaña es una zona de toque de 88 × 56 en el iPhone de referencia. */
+.barra-nav__pestana {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex: 1 1 0;
+  min-inline-size: 0;
+  gap: var(--esp-4);
+  block-size: var(--alto-barra);
+  color: var(--color-texto-2);
+  transition: color var(--mov-dur-rapida) linear;
+}
+
+.barra-nav__pestana[aria-current='page'] {
+  color: var(--dom-trazo);
+}
+
+.barra-nav__icono {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+
+.barra-nav__etiqueta {
+  font: var(--tipo-nota-fuerte);
+  white-space: nowrap;
+}
+
+/* Indicador: pastilla pegada al borde superior, centrada sobre el icono. */
+.barra-nav__indicador {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  inline-size: var(--icono-m);
+  block-size: var(--esp-4);
+  margin-inline: auto;
+  border-radius: var(--radio-pildora);
+  background: var(--dom-trazo);
+}
+
+/* Punto de aviso: arriba a la derecha del icono, con anillo del color del fondo. */
+.barra-nav__aviso {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: calc(var(--esp-4) * -1);
+  inline-size: var(--punto-s);
+  block-size: var(--punto-s);
+  border-radius: 50%;
+  background: var(--color-texto);
+  box-shadow: 0 0 0 var(--grosor-contorno) var(--color-fondo);
+}

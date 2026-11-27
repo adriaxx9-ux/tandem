@@ -1,0 +1,88 @@
+/* La fila entera es la zona de toque. */
+.interruptor {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--esp-16);
+  inline-size: 100%;
+  min-block-size: var(--fila-alto-min);
+  padding-block: var(--esp-12);
+  text-align: start;
+}
+
+.interruptor__texto {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+
+.interruptor__etiqueta {
+  font: var(--tipo-cuerpo);
+  color: var(--color-texto);
+}
+
+.interruptor__descripcion {
+  font: var(--tipo-secundario);
+  color: var(--color-texto-2);
+}
+
+.interruptor__pista {
+  position: relative;
+  flex: none;
+  inline-size: var(--interruptor-ancho);
+  block-size: var(--interruptor-alto);
+  border-radius: var(--radio-pildora);
+  background: var(--color-superficie-3);
+  transition: background-color var(--mov-dur-rapida) linear;
+}
+
+/* Contorno del estado apagado: una capa aparte que solo cambia de opacidad. */
+.interruptor__pista::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: var(--grosor-contorno) solid var(--color-borde-fuerte);
+  transition: opacity var(--mov-dur-rapida) linear;
+}
+
+.interruptor__mando {
+  position: absolute;
+  inset-block-start: var(--esp-4);
+  inset-inline-start: var(--esp-4);
+  inline-size: var(--interruptor-mando);
+  block-size: var(--interruptor-mando);
+  border-radius: 50%;
+  background: var(--color-texto-2);
+  transition: background-color var(--mov-dur-rapida) linear;
+}
+
+.interruptor[aria-checked='true'] .interruptor__pista {
+  background: var(--dom);
+}
+
+.interruptor[aria-checked='true'] .interruptor__pista::before {
+  opacity: 0;
+}
+
+.interruptor[aria-checked='true'] .interruptor__mando {
+  background: var(--dom-sobre);
+}
+
+/* Desactivado: pista sin contorno y mando en texto terciario. */
+.interruptor:disabled .interruptor__etiqueta,
+.interruptor:disabled .interruptor__descripcion {
+  color: var(--color-texto-3);
+}
+
+.interruptor:disabled .interruptor__pista {
+  background: var(--color-superficie-2);
+}
+
+.interruptor:disabled .interruptor__pista::before {
+  opacity: 0;
+}
+
+.interruptor:disabled .interruptor__mando {
+  background: var(--color-texto-3);
+}

@@ -1,0 +1,53 @@
+.simbolo {
+  display: inline-block;
+  flex: none;
+  inline-size: 100%;
+  aspect-ratio: 1;
+}
+
+.simbolo svg {
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+/* Grosor en unidades del lienzo de 512 del icono (02-interfaz.md, 5.1). */
+.simbolo__entreno,
+.simbolo__nutricion {
+  fill: none;
+  stroke-width: 56;
+  stroke-linecap: round;
+}
+
+.simbolo__entreno {
+  stroke: var(--color-entreno-trazo);
+}
+
+.simbolo__nutricion {
+  stroke: var(--color-nutricion-trazo);
+}
+
+.simbolo__punto {
+  fill: var(--color-texto);
+}
+
+/* Icono de la app: fondo negro a sangre y rellenos vivos, con la esquina que le pone iOS. */
+.simbolo--icono {
+  background: var(--color-fondo);
+  border-radius: var(--radio-l);
+  /* Filete para que el icono negro se distinga también sobre el fondo negro. */
+  box-shadow: 0 0 0 var(--grosor-filete) var(--color-borde);
+  overflow: hidden;
+}
+
+.simbolo--icono .simbolo__entreno {
+  stroke: var(--color-entreno);
+}
+
+.simbolo--icono .simbolo__nutricion {
+  stroke: var(--color-nutricion);
+}
+
+.simbolo--monocromo .simbolo__entreno,
+.simbolo--monocromo .simbolo__nutricion {
+  stroke: var(--color-texto);
+}

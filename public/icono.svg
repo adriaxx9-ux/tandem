@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- Icono de la app: anillo partido en dos mitades (lima y naranja) con un punto central.
+       Fondo negro a sangre, sin esquinas redondeadas ni transparencia: iOS aplica su máscara.
+       Coordenadas del director de arte (lienzo de 1024) a la mitad. El dibujo ocupa el 69,5 % central. -->
+  <rect width="512" height="512" fill="#000000"/>
+  <path d="M190.25 121.2A150 150 0 0 1 390.8 321.75" fill="none" stroke="#C6F432" stroke-width="56" stroke-linecap="round"/>
+  <path d="M321.75 390.8A150 150 0 0 1 121.2 190.25" fill="none" stroke="#FF8A1F" stroke-width="56" stroke-linecap="round"/>
+  <circle cx="256" cy="256" r="28" fill="#F5F5F0"/>
+</svg>

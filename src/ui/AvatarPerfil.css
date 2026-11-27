@@ -1,0 +1,61 @@
+.avatar-perfil {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: var(--toque-min);
+  block-size: var(--toque-min);
+  border-radius: 50%;
+}
+
+.avatar-perfil__circulo {
+  position: relative;
+  display: grid;
+  place-items: center;
+  inline-size: var(--avatar-perfil);
+  block-size: var(--avatar-perfil);
+  border-radius: 50%;
+  background: var(--color-superficie-2);
+  border: var(--grosor-filete) solid var(--color-borde);
+  color: var(--color-texto);
+  overflow: hidden;
+}
+
+/* Capa de pulsado: solo con movimiento reducido (sin escala). */
+.avatar-perfil__circulo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--color-pulsado);
+  opacity: 0;
+  transition: opacity var(--mov-dur-toque) linear;
+}
+
+.avatar-perfil[data-pulsado] .avatar-perfil__circulo::after {
+  opacity: 1;
+}
+
+.avatar-perfil__inicial {
+  font-family: var(--fuente-cifras);
+  font-weight: var(--peso-fuerte);
+  font-size: var(--cifra-fila);
+  line-height: var(--cifra-interlineado);
+}
+
+.avatar-perfil__foto {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+/* Punto de pendiente: arriba a la derecha del círculo visible. */
+.avatar-perfil__punto {
+  position: absolute;
+  inset-block-start: calc((var(--toque-min) - var(--avatar-perfil)) / 2);
+  inset-inline-end: calc((var(--toque-min) - var(--avatar-perfil)) / 2);
+  inline-size: var(--punto-m);
+  block-size: var(--punto-m);
+  border-radius: 50%;
+  background: var(--color-texto);
+  box-shadow: 0 0 0 var(--grosor-contorno) var(--color-fondo);
+}

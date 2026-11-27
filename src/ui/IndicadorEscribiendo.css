@@ -1,0 +1,48 @@
+.escribiendo {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--esp-8);
+}
+
+.escribiendo__burbuja {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--esp-4);
+  block-size: var(--alto-control-s);
+  padding-inline: var(--esp-16);
+  border-radius: var(--radio-l);
+  border-end-start-radius: var(--radio-s);
+  border: var(--grosor-filete) solid var(--color-borde);
+  background: var(--color-superficie-1);
+}
+
+/* Cada punto oscila en opacidad y da un pequeño salto, con 160 ms de desfase.
+   Con movimiento reducido el salto vale 0: solo cambia la opacidad. */
+.escribiendo__punto {
+  inline-size: var(--punto-s);
+  block-size: var(--punto-s);
+  border-radius: 50%;
+  background: var(--color-texto-2);
+  animation: escribiendo-punto var(--mov-dur-ciclo) ease-in-out infinite;
+}
+
+.escribiendo__punto:nth-child(2) {
+  animation-delay: var(--mov-dur-rapida);
+}
+
+.escribiendo__punto:nth-child(3) {
+  animation-delay: calc(var(--mov-dur-rapida) * 2);
+}
+
+@keyframes escribiendo-punto {
+  0%,
+  100% {
+    opacity: var(--mov-opacidad-punto);
+    transform: translateY(0);
+  }
+
+  50% {
+    opacity: 1;
+    transform: translateY(var(--mov-salto-punto));
+  }
+}

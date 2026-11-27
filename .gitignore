@@ -1,0 +1,15 @@
+node_modules/
+dist/
+dev-dist/
+*.local
+.env
+.env.*
+test-results/
+playwright-report/
+.DS_Store
+Thumbs.db
+
+# Datos personales: nunca al repositorio
+*.copia.json
+copias/
+.claude/settings.local.json

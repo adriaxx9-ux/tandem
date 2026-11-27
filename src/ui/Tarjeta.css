@@ -1,0 +1,65 @@
+.tarjeta {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--esp-12);
+  inline-size: 100%;
+  padding: var(--esp-20);
+  border-radius: var(--radio-l);
+  background: var(--color-superficie-1);
+  border: var(--grosor-filete) solid var(--color-borde);
+  box-shadow: var(--sombra-1);
+  text-align: start;
+  /* Lo que va dentro pinta sobre superficie 1 y usa superficie 2 como nivel siguiente. */
+  --superficie-actual: var(--color-superficie-1);
+  --superficie-hijo: var(--color-superficie-2);
+}
+
+.tarjeta__contenido {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  gap: var(--esp-4);
+  transition: opacity var(--mov-dur-media) linear;
+}
+
+.tarjeta__titulo {
+  font: var(--tipo-cuerpo-fuerte);
+  color: var(--color-texto);
+}
+
+.tarjeta__apoyo {
+  font: var(--tipo-secundario);
+  color: var(--color-texto-2);
+}
+
+.tarjeta__flecha {
+  color: var(--color-texto-3);
+}
+
+/* Capa de pulsado. */
+.tarjeta--pulsable::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--color-pulsado);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--mov-dur-toque) linear;
+}
+
+.tarjeta--pulsable[data-pulsado]::after {
+  opacity: 1;
+}
+
+/* Atenuada: dentro, todo el texto pasa a texto principal para seguir por encima de 4,5:1 (6.2). */
+.tarjeta--atenuada {
+  --color-texto-2: var(--color-texto);
+  --color-texto-3: var(--color-texto);
+}
+
+.tarjeta--atenuada .tarjeta__contenido {
+  opacity: var(--opacidad-atenuado);
+}

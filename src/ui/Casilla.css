@@ -1,0 +1,38 @@
+/* Zona de toque de 44 alrededor de la caja de 28. */
+.casilla {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: var(--toque-min);
+  block-size: var(--toque-min);
+  border-radius: var(--radio-s);
+}
+
+.casilla__caja {
+  position: relative;
+  display: grid;
+  place-items: center;
+  inline-size: var(--casilla);
+  block-size: var(--casilla);
+  border-radius: var(--radio-s);
+  box-shadow: inset 0 0 0 var(--grosor-contorno) var(--color-borde-fuerte);
+  overflow: hidden;
+}
+
+.casilla__relleno {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radio-s);
+  background: var(--dom);
+}
+
+.casilla__marca {
+  position: relative;
+  inline-size: var(--icono-s);
+  block-size: var(--icono-s);
+  color: var(--dom-sobre);
+}
+
+.casilla:disabled .casilla__caja {
+  box-shadow: inset 0 0 0 var(--grosor-contorno) var(--color-borde);
+}

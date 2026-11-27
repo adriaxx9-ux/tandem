@@ -1,0 +1,75 @@
+.barra-macro {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-8);
+  inline-size: 100%;
+}
+
+.barra-macro__linea {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--esp-12);
+}
+
+.barra-macro__etiqueta {
+  font: var(--tipo-etiqueta);
+  text-transform: uppercase;
+  letter-spacing: var(--texto-etiqueta-espaciado);
+  color: var(--color-texto-2);
+}
+
+.barra-macro__valor {
+  display: inline-flex;
+  align-items: baseline;
+  white-space: nowrap;
+}
+
+.barra-macro__visto {
+  align-self: center;
+  margin-inline-end: var(--esp-4);
+  color: var(--dom-trazo);
+}
+
+.barra-macro__registrado {
+  font: var(--tipo-cifra-fila);
+  font-variant-numeric: var(--cifra-numeros);
+  color: var(--color-texto);
+}
+
+.barra-macro__objetivo {
+  font-family: var(--fuente-cifras);
+  font-weight: var(--peso-fuerte);
+  font-size: var(--unidad-fila);
+  line-height: var(--cifra-interlineado);
+  font-variant-numeric: var(--cifra-numeros);
+  color: var(--color-texto-2);
+  white-space: pre;
+}
+
+.barra-macro__pista {
+  position: relative;
+  block-size: var(--barra-macro-alto);
+  border-radius: var(--radio-pildora);
+  background: var(--dom-tenue);
+  overflow: hidden;
+}
+
+.barra-macro__relleno {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radio-pildora);
+  background: var(--dom-trazo);
+}
+
+/* Tramo que supera el objetivo: pasa a color de texto con un fundido. El corte
+   (del color de la superficie) marca dónde estaba el objetivo. */
+.barra-macro__exceso {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  background: var(--color-texto);
+  border-inline-start: var(--grosor-contorno) solid var(--superficie-actual);
+  animation: aparecer var(--mov-dur-rapida) linear both;
+  animation-delay: var(--mov-dur-datos);
+}

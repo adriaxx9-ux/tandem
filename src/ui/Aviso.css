@@ -1,0 +1,65 @@
+/* Capa que coloca el aviso: no recibe toques, solo el propio aviso. */
+.aviso-capa {
+  position: fixed;
+  inset-inline: 0;
+  z-index: var(--capa-aviso);
+  display: flex;
+  justify-content: center;
+  padding-inline: calc(var(--esp-margen) + var(--zona-izquierda)) calc(var(--esp-margen) + var(--zona-derecha));
+  pointer-events: none;
+}
+
+/* Con «Deshacer»: abajo, a --esp-8 por encima de la barra inferior, donde llega el pulgar. */
+.aviso-capa--abajo {
+  inset-block-end: calc(var(--barra-total) + var(--esp-8));
+}
+
+.aviso-capa--arriba {
+  inset-block-start: calc(var(--zona-arriba) + var(--esp-8));
+}
+
+.aviso {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-8);
+  inline-size: 100%;
+  max-inline-size: calc(var(--pantalla-ancho-max) - 2 * var(--esp-margen));
+  min-block-size: var(--alto-control-m);
+  padding-inline: var(--esp-16);
+  border-radius: var(--radio-l);
+  background: var(--color-superficie-3);
+  border: var(--grosor-filete) solid var(--color-borde-fuerte);
+  box-shadow: var(--sombra-2);
+  font: var(--tipo-secundario);
+  color: var(--color-texto);
+  pointer-events: auto;
+  touch-action: none;
+}
+
+.aviso__icono {
+  display: inline-flex;
+  color: var(--dom-trazo);
+}
+
+.aviso__texto {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  padding-block: var(--esp-12);
+}
+
+/* Botón de texto «Deshacer»: en texto principal, pegado al borde derecho. */
+.aviso .aviso__accion {
+  margin-inline-end: calc(var(--esp-12) * -1);
+  color: var(--color-texto);
+}
+
+.aviso--error {
+  background: var(--color-peligro);
+  border-color: transparent;
+  color: var(--color-peligro-sobre);
+}
+
+.aviso--error .aviso__icono,
+.aviso--error .aviso__accion {
+  color: var(--color-peligro-sobre);
+}

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="butt" stroke-linejoin="miter">
+  <!-- Emblema del entrenador: doble ángulo ascendente. Solo el glifo, en currentColor.
+       El disco de 64 lo dibuja la interfaz (ver docs/diseno/02-interfaz.md, "Avatar de experto"). -->
+  <polyline points="20,32 32,20 44,32"/>
+  <polyline points="20,46 32,34 44,46"/>
+</svg>

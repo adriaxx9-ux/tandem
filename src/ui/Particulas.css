@@ -1,0 +1,29 @@
+/* Punto de origen: el centro del contenedor (que debe ser position: relative). */
+.particulas {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  inline-size: 0;
+  block-size: 0;
+  pointer-events: none;
+  --_tam: var(--punto-s);
+}
+
+.particulas[data-pequenas] {
+  --_tam: var(--punto-xs);
+}
+
+.particulas__una {
+  position: absolute;
+  inset-block-start: calc(var(--_tam) / -2);
+  inset-inline-start: calc(var(--_tam) / -2);
+  inline-size: var(--_tam);
+  block-size: var(--_tam);
+  border-radius: 50%;
+  background: var(--dom-trazo);
+}
+
+/* Una de cada tres en el color del texto, para que el estallido no sea una mancha de un solo tono. */
+.particulas__una:nth-child(3n) {
+  background: var(--color-texto);
+}

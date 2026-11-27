@@ -1,0 +1,70 @@
+.segmentado {
+  display: flex;
+  inline-size: 100%;
+  block-size: var(--alto-control-s);
+  /* El relleno vertical lo ponen la pastilla y la capa de pulsado: así cada opción
+     conserva una zona de toque de 44 de alto aunque lo visible mida 36. */
+  padding-inline: var(--esp-4);
+  border-radius: var(--radio-pildora);
+  /* Pista: el nivel siguiente al del contenedor (superficie 2 sobre tarjeta, superficie 3 en una hoja). */
+  background: var(--superficie-hijo);
+}
+
+.segmentado__opcion {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1 1 0;
+  min-inline-size: var(--segmentado-opcion-min);
+  border-radius: var(--radio-pildora);
+  font: var(--tipo-secundario-fuerte);
+  color: var(--color-texto-2);
+  transition: color var(--mov-dur-rapida) linear;
+}
+
+.segmentado__opcion[aria-pressed='true'] {
+  color: var(--color-texto);
+}
+
+/* Capa de pulsado sobre la opción tocada. */
+.segmentado__opcion::after {
+  content: '';
+  position: absolute;
+  inset-block: var(--esp-4);
+  inset-inline: 0;
+  border-radius: inherit;
+  background: var(--color-pulsado);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--mov-dur-toque) linear;
+}
+
+.segmentado__opcion[data-pulsado]::after {
+  opacity: 1;
+}
+
+.segmentado__pastilla {
+  position: absolute;
+  inset-block: var(--esp-4);
+  inset-inline: 0;
+  border-radius: var(--radio-pildora);
+  background: var(--dom-tenue);
+  box-shadow: inset 0 0 0 var(--grosor-contorno) var(--dom-trazo);
+}
+
+.segmentado__texto {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--esp-8);
+  white-space: nowrap;
+}
+
+.segmentado[data-desactivado] .segmentado__opcion {
+  color: var(--color-texto-3);
+}
+
+.segmentado[data-desactivado] .segmentado__pastilla {
+  box-shadow: none;
+}
