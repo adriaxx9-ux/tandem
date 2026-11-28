@@ -48,6 +48,15 @@ El propietario se fue después, pidiendo no parar de trabajar hasta la renovaci�
   - **Decisión tomada sin el propietario:** no se publica todavía. Publicarlo migra la base de su iPhone en la siguiente apertura y hoy no aporta nada visible. Se publica (fusionando `registro-v2` en `main`) cuando el propietario haya exportado una copia de seguridad desde Perfil.
   - Lo que el agente echa en falta en el motor: que `index.ts` exporte `aporte`, `sumar`, `restar` y las listas de momentos y papeles (hoy se copian, vigiladas por una prueba), y que `reajustarDia` admita comidas fuera estimadas a ojo.
   - Sin verificar: la migración en Safari de un iPhone y la vuelta atrás. La pantalla de restaurar debería avisar de que una copia v1 vacía el registro.
+- 15:05 (hora leída). Lanzado el agente `arquitecto` con Opus para el motor de entrenamiento (Fase 3): prueba de nivel, plan semanal, progresión y descargas, ajuste por recuperación, vida real y seguridad. Solo `src/motor/entreno/` y `docs/motor-entreno.md`; trabaja sobre `main`. No se enseña al usuario sin el revisor científico.
+- 15:07 (hora leída). El agente de entrenamiento lleva dos minutos y aún no ha creado su carpeta. Nada que integrar.
+- 15:27 (hora leída). El agente de entrenamiento sigue activo (10 archivos, el último a las 15:20). Nada que integrar.
+- 15:47 (hora leída). El agente de entrenamiento sigue activo (24 archivos, el último a las 15:46). Nada que integrar.
+- 16:00 (hora leída). **Motor de entrenamiento entregado y comprobado**: tipos sin errores, 473 pruebas (107 nuevas, con garantías sobre 150 perfiles al azar), compilación sin avisos con el archivo principal idéntico al publicado (la app no lo importa). Subido a `main` sin cambios visibles.
+  - Qué hace: prueba de nivel con 1RM de Brzycki, plan semanal por días disponibles y material, volumen por grupo muscular según nivel, progresión con tope de subida, bloques de 3 semanas más 1 de descarga, ajuste a la baja por sueño y energía, plan reducido, sustituir ejercicios, mover días, y sin plan con `requiereProfesional`.
+  - **Todas las fuentes están citadas de memoria y sin comprobar** (una, Pelland 2024, quizá no exista). 25 puntos para el revisor en `docs/motor-entreno.md`, apartado 17.
+  - Decisiones prudentes del agente: una limitación con «dolor», «lesión» u «operado» activa el modo prudente; exclusiones por zona muy amplias (con rodilla casi no queda pierna); sin prueba no hay pesos, la carga queda «a elegir»; 12 ejercicios excluidos siempre por riesgo.
+  - Huecos de la base de ejercicios que limitan el plan: sin remo con banda (en casa sin barra no hay espalda), sin bisagra sin material, y faltan ejercicios básicos sin material de brazos, gemelos y núcleo.
 
 ### Siguiente (actualizado a las 13:26)
 1. A partir de las 18:00, con Fable: revisión científica del motor de dietas (`docs/motor-dieta.md`, apartado 14), de los 45 casos dudosos de la base de ejercicios y de los textos de salud pendientes del redactor (S1 a S13).
