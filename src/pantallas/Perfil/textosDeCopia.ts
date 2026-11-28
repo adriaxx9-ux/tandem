@@ -26,7 +26,7 @@ export const NO_SE_PUDO_GUARDAR: Problema = {
 
 export const COPIA_SIN_PERFIL: Problema = {
   titulo: 'Esta copia no tiene tus respuestas',
-  cuerpo: 'Es una copia válida, pero se hizo antes de terminar el cuestionario. No se ha cambiado nada: empieza desde aquí.',
+  cuerpo: 'Es una copia válida, pero se hizo antes de terminar el cuestionario. No se ha cambiado nada.',
 };
 
 export function problemaDe(motivo: MotivoDeRechazo): Problema {

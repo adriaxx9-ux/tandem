@@ -3,7 +3,7 @@ import { DropIcon, InfoIcon, StethoscopeIcon } from '@phosphor-icons/react';
 import { EDAD_MAXIMA_VALIDADA } from '../../motor/energia';
 import type { FormulaTmb } from '../../motor/energia';
 import { CARBOHIDRATOS_MIN_G, PROTEINA_PCT_KCAL_A_EXPLICAR } from '../../motor/macros';
-import { RITMO_SEMANAL_PCT } from '../../motor/objetivo';
+import { MAXIMO_KG_POR_SEMANA_AL_PERDER, RITMO_SEMANAL_PCT } from '../../motor/objetivo';
 import { EDAD_RITMO_PRUDENTE } from '../../motor/plan';
 import type { MotivoSinPlan, PlanBase } from '../../motor/plan';
 import type { Objetivo } from '../../motor/tipos';
@@ -38,7 +38,7 @@ function frasesDeAviso(plan: PlanBase, objetivo: Objetivo): string[] {
     );
   }
   if (avisos.has('ritmo-recortado')) {
-    frases.push('El plazo pedía un ritmo más rápido de lo que la app permite. Se ha ajustado al máximo seguro.');
+    frases.push('El plazo pedía un ritmo más rápido de lo que la app permite. Se ha ajustado al ritmo máximo que la app permite.');
   }
   if (avisos.has('minimo-aplicado')) {
     frases.push(
@@ -65,13 +65,13 @@ function frasesDeAviso(plan: PlanBase, objetivo: Objetivo): string[] {
   }
   if (plan.macros.proteinaPctKcal > PROTEINA_PCT_KCAL_A_EXPLICAR) {
     frases.push(
-      `La proteína aporta el ${formatearCifra(plan.macros.proteinaPctKcal)} % de tus calorías. Con pocas calorías ocupa una parte mayor de la energía, aunque los gramos sean los normales para tu peso.`,
+      `La proteína aporta el ${formatearCifra(plan.macros.proteinaPctKcal)} % de tus calorías. Con pocas calorías ocupa una parte mayor de la energía, aunque los gramos sean los habituales para quien entrena fuerza. Es más que el rango general (10-35 %).`,
     );
   }
   if (objetivo === 'perder-grasa') {
     const maximo = formatearCifra(RITMO_SEMANAL_PCT['perder-grasa'].maximo);
     frases.push(
-      `Si pierdes más del ${maximo} % de tu peso por semana dos semanas seguidas, come más y revisa el plan.`,
+      `Si pierdes más del ${maximo} % de tu peso (o más de ${formatearCifra(MAXIMO_KG_POR_SEMANA_AL_PERDER)} kg) por semana dos semanas seguidas, come más y revisa el plan.`,
     );
   }
   return frases;
@@ -101,8 +101,8 @@ function ComoSeCalcula({ plan }: { plan: PlanBase }) {
       <p>{FORMULA[plan.tmb.formula]}</p>
       <p>
         Ese gasto en reposo ({reposo}&nbsp;kcal) se multiplica por un factor según tu actividad. El resultado es tu
-        gasto diario estimado: {gasto}&nbsp;kcal. Es una estimación: el error individual ronda el ±10&nbsp;%, y se irá
-        corrigiendo con tus registros.
+        gasto diario estimado: {gasto}&nbsp;kcal. Es una estimación: el error individual puede ser del 10&nbsp;% o
+        más; conviene corregirlo con la evolución real de tu peso.
       </p>
       <p>
         Según tu objetivo, a ese gasto se le resta o se le suma un margen. El ritmo semanal que resulta es orientativo.
@@ -210,7 +210,7 @@ export function ResumenDePlan({ resultado }: ResumenDePlanProps) {
           </>
         )}
         <p className="plan__nota">
-          El gasto es una estimación: el error individual ronda el ±10&nbsp;%.
+          El gasto es una estimación: el error individual puede ser del 10&nbsp;% o más.
           {conRitmo && ' El ritmo semanal es orientativo.'}
         </p>
       </Tarjeta>

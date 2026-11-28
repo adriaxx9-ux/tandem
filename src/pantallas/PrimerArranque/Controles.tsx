@@ -188,6 +188,8 @@ export function ControlDeLista({
             autoComplete="off"
             enterKeyHint="done"
             onKeyDown={alTeclear}
+            // Lo escrito se añade también al salir del campo: si se pulsa «Continuar» sin «Añadir», no se pierde.
+            onBlur={anadir}
           />
           <Boton variante="secundario" disabled={limpio === ''} onClick={anadir}>
             Añadir
@@ -211,6 +213,11 @@ interface ControlDeNumeroProps {
   decimales: number;
   unidad: string;
   dominio?: Dominio;
+  /**
+   * Avisa de si lo tecleado es una cifra válida. Mientras no lo sea, quien usa el control
+   * no debe dejar continuar: el valor aceptado sería otro distinto del que se ve escrito.
+   */
+  alValidar?: (valida: boolean) => void;
 }
 
 /**
@@ -227,19 +234,37 @@ export function ControlDeNumero({
   decimales,
   unidad,
   dominio = 'neutro',
+  alValidar,
 }: ControlDeNumeroProps) {
   const { min, max } = limites;
-  /** Mientras se escribe, manda lo tecleado; al salir del campo vuelve a mostrarse el valor aceptado. */
+  /**
+   * Mientras se escribe, manda lo tecleado. Al salir del campo vuelve a mostrarse el valor
+   * aceptado, salvo que lo escrito no valga: entonces se queda a la vista con su aviso.
+   */
   const [escrito, setEscrito] = useState<string | null>(null);
 
   const ajustar = (numero: number): number => Number(Math.min(max, Math.max(min, numero)).toFixed(decimales));
+  const numeroDe = (texto: string): number => Number(texto.replace(',', '.'));
+  const noVale = (texto: string): boolean => {
+    const numero = numeroDe(texto);
+    return texto.trim() === '' || !Number.isFinite(numero) || numero < min || numero > max;
+  };
+  const escritoNoVale = escrito !== null && noVale(escrito);
   const mostrado = escrito ?? formatearCifra(valor, decimales);
   const pasoEnTexto = formatearCifra(paso, decimales);
 
   const alEscribir = (texto: string): void => {
     setEscrito(texto);
-    const numero = Number(texto.replace(',', '.'));
-    if (texto.trim() === '' || !Number.isFinite(numero) || numero < min || numero > max) return;
+    const mal = noVale(texto);
+    alValidar?.(!mal);
+    if (mal) return;
+    alCambiar(ajustar(numeroDe(texto)));
+  };
+
+  /** Con la regla o con los botones − y +: manda ese valor y se olvida lo que hubiera escrito. */
+  const fijar = (numero: number): void => {
+    setEscrito(null);
+    alValidar?.(true);
     alCambiar(ajustar(numero));
   };
 
@@ -258,12 +283,15 @@ export function ControlDeNumero({
           autoComplete="off"
           enterKeyHint="done"
           value={mostrado}
+          aria-invalid={escritoNoVale || undefined}
           onChange={(evento) => alEscribir(evento.target.value)}
           onFocus={(evento) => {
-            setEscrito(formatearCifra(valor, decimales));
+            if (escrito === null) setEscrito(formatearCifra(valor, decimales));
             evento.target.select();
           }}
-          onBlur={() => setEscrito(null)}
+          onBlur={() => {
+            if (!escritoNoVale) setEscrito(null);
+          }}
         />
         <span className="control-numero__unidad" aria-hidden="true">
           {unidad}
@@ -277,7 +305,7 @@ export function ControlDeNumero({
           etiqueta={`Restar ${pasoEnTexto}`}
           icono={<MinusIcon className="icono icono--m" weight="bold" aria-hidden="true" />}
           disabled={valor <= min}
-          onClick={() => alCambiar(ajustar(valor - paso))}
+          onClick={() => fijar(valor - paso)}
         />
         <input
           className="control-numero__deslizante"
@@ -288,7 +316,7 @@ export function ControlDeNumero({
           max={max}
           step={pasoDeRegla}
           value={valor}
-          onChange={(evento) => alCambiar(ajustar(Number(evento.target.value)))}
+          onChange={(evento) => fijar(Number(evento.target.value))}
         />
         <Boton
           variante="icono"
@@ -296,14 +324,20 @@ export function ControlDeNumero({
           etiqueta={`Sumar ${pasoEnTexto}`}
           icono={<PlusIcon className="icono icono--m" weight="bold" aria-hidden="true" />}
           disabled={valor >= max}
-          onClick={() => alCambiar(ajustar(valor + paso))}
+          onClick={() => fijar(valor + paso)}
         />
       </div>
 
-      <p className="control-numero__limites">
-        Entre {formatearCifra(min, decimales)} y {formatearCifra(max, decimales)}&nbsp;{unidad}. Toca la cifra para
-        escribirla.
-      </p>
+      {escritoNoVale ? (
+        <p className="control-numero__limites control-numero__limites--error" role="alert">
+          Escribe una cifra entre {formatearCifra(min, decimales)} y {formatearCifra(max, decimales)}&nbsp;{unidad}.
+        </p>
+      ) : (
+        <p className="control-numero__limites">
+          Entre {formatearCifra(min, decimales)} y {formatearCifra(max, decimales)}&nbsp;{unidad}. Toca la cifra para
+          escribirla.
+        </p>
+      )}
     </div>
   );
 }

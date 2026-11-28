@@ -300,3 +300,56 @@ Esto es un criterio de prudencia del revisor, en línea con la regla 9 del proye
 ### Visto bueno
 
 **Sí: el motor puede mostrar un plan al usuario**, con las condiciones de texto indicadas (C7, N3, proteína por encima del 35 %, `deficit-no-viable`). N1 debe estar hecho y revisado antes de cerrar la Fase 1.
+
+## 16. Tercera pasada: textos de salud de la Fase 1 y licencia de USDA (28 de noviembre de 2026)
+
+Leídos `Pasos.tsx`, `AvisoDeSalud.tsx`, `ResumenDePlan.tsx`, `preguntas.ts`, la parte de plazos de `PantallaDePregunta.tsx` y `planDePerfil.ts` (commit `9df2939`), además de los cambios N1 y N4 del motor.
+
+**Resultado general: nada de lo publicado es incorrecto ni peligroso; no hay que retirar nada.** Las condiciones C7 y N3 se cumplen. Hay una corrección de fondo (punto 5) y cuatro retoques de redacción, ninguno urgente.
+
+### N1 y N4
+
+| | Veredicto | Comprobación |
+|---|---|---|
+| N1 | **Aprobado** | Con `saludDelicada`, la proteína parte del mínimo del rango. Caso recalculado: 2319 kcal y 80 kg dan 128 g de proteína, 64 g de grasa y 307 g de carbohidratos. La edad sola no baja la proteína, que es lo correcto (PROT-AGE pide más proteína, no menos, a los mayores) |
+| N4 | **Aprobado** | `evaluarPlazo` con `prudente` usa el ritmo recomendado como máximo; el cuestionario y el plan le pasan el mismo criterio (`ritmoPrudente`), así que el plazo ya no promete lo que el plan no hará |
+
+### Los cinco puntos
+
+| | Veredicto | Detalle |
+|---|---|---|
+| 1. Aviso de seguridad (`Pasos.tsx`) | **Correcto** | Las seis situaciones de `requiereProfesional` son exactamente las pedidas; no falta ni sobra ninguna. Los dos mensajes de respuesta afirmativa cumplen C7 |
+| 2. Aviso largo y corto (`AvisoDeSalud.tsx`) | **Correcto, con dos retoques (T1, T2)** | Dice que no sustituye a un profesional, cuándo consultar, cuándo parar y que las cifras son estimaciones |
+| 3. Resumen del plan (`ResumenDePlan.tsx`) | **Correcto, con tres retoques (T3, T4, T5)** | Los ocho avisos, los cuatro motivos sin plan, el aviso del 1 % semanal (N3), la nota del agua y el texto de los 130 g son fieles al motor y a las fuentes |
+| 4. Descripciones (`preguntas.ts`) | **Correcto, con un retoque (T6)** | Las cinco descripciones de actividad coinciden con las que acompañan habitualmente a los factores 1,2 a 1,9 y no empujan a elegir un nivel alto; «el ejercicio que ya haces» evita contar el ejercicio que aún no se hace. Las ayudas de peso, grasa y medición fiable son correctas. Los tres niveles de experiencia (6 meses, 2 años) son razonables pero **no están verificados** con ninguna fuente; hoy no cambian ninguna cifra y deben revisarse en la Fase 3 |
+| 5. Botón «Usar el plazo seguro» | **Aprobado con cambios (T7)** | Ver abajo |
+
+### Punto 5: el plazo que la app llama "seguro"
+
+El ritmo máximo (hasta el 1 % semanal) está dentro de lo respaldado (Helms 2014), así que el plan que resulta no es peligroso. Pero la evidencia en la que se apoya ese techo muestra que ir más despacio conserva mejor la masa magra (Garthe 2011: 0,7 % frente a 1,4 %), y los factores de actividad pueden infravalorar el gasto (apartado 3), con lo que el déficit real puede ser mayor que el calculado. No es aceptable que la única salida de un toque sea la más rápida de las permitidas, ni que se llame "segura". La app debe proponer por defecto el plazo al ritmo recomendado y nombrar el otro como lo que es: el más corto que permite.
+
+### Frases a cambiar
+
+| | Archivo | Dice | Debe decir |
+|---|---|---|---|
+| T7 | `PantallaDePregunta.tsx` | Botón «Usar el plazo seguro», que aplica `semanasMinimas`; texto «El plazo seguro más corto son N semanas: hasta el F.» | Botón «Usar el plazo recomendado», que aplica `semanasRecomendadas`; texto «Al ritmo recomendado serían unas N semanas: hasta el F. El plazo más corto que la app permite son M semanas.» |
+| T3 | `ResumenDePlan.tsx`, aviso `ritmo-recortado` | «Se ha ajustado al máximo seguro.» | «Se ha ajustado al ritmo máximo que la app permite.» |
+| T4 | `ResumenDePlan.tsx`, proteína por encima del 35 % | «…aunque los gramos sean los normales para tu peso.» | «…aunque los gramos sean los habituales para quien entrena fuerza. Es más que el rango general (10-35 %).» |
+| T5 | `ResumenDePlan.tsx`, «Cómo se calcula» y nota del gasto | «el error individual ronda el ±10 %, y se irá corrigiendo con tus registros» | «el error individual puede ser del 10 % o más; conviene corregirlo con la evolución real de tu peso». El ±10 % es el de la fórmula de reposo (apartado 1); el factor de actividad añade error, y el recálculo automático aún no existe |
+| T1 | `AvisoDeSalud.tsx` | «salen de fórmulas contrastadas y de tus propios registros» | «salen de fórmulas publicadas y de uso habitual». No todas están validadas (apartados 3 y 4) |
+| T2 | `AvisoDeSalud.tsx` | «Habla antes con un profesional si tienes una enfermedad, tomas medicación…» | Añadir «estás embarazada o dando el pecho» a esa lista. El cuestionario ya lo bloquea; es para que el aviso completo, que también se abre desde el plan, lo diga |
+| T6 | `preguntas.ts`, nivel moderado | «Ejercicio de 3 a 5 días por semana» | «Ejercicio moderado de 3 a 5 días por semana», para distinguirlo del nivel ligero, con el que comparte los 3 días |
+
+Recomendación menor: el aviso N3 habla del 1 % semanal; por encima de 100 kg el tope real del motor es 1 kg por semana. Puede decir «más del 1 % de tu peso (o más de 1 kg) por semana».
+
+Para la Fase 3: quien responde sí a `requiereProfesional` sigue en el cuestionario y recibirá un plan de entrenamiento. Varias de esas situaciones (embarazo, insuficiencia cardiaca) también exigen criterio profesional para el ejercicio; habrá que decidirlo entonces.
+
+### Licencia de USDA FoodData Central
+
+**Fuente [C].** U.S. Department of Agriculture, FoodData Central, *API Guide*, apartado "Licensing": https://fdc.nal.usda.gov/api-guide/. Leído el 28 de noviembre de 2026.
+
+**Confirmado.** Los datos de FoodData Central son de dominio público, no tienen derechos de autor y se publican bajo CC0 1.0 Universal. No hace falta permiso para usarlos. El USDA pide que se cite FoodData Central como fuente y, cuando sea posible, que se le avise de los productos que usan los datos. Cita sugerida:
+
+> U.S. Department of Agriculture, Agricultural Research Service. FoodData Central, 2019. fdc.nal.usda.gov.
+
+Compatible con la regla 4 del proyecto. Pendiente del director de proyecto: anotarlo en `docs/licencias.md` y mostrar la cita en la app. Esta confirmación cubre solo los datos de USDA; BEDCA, Open Food Facts y free-exercise-db siguen sin revisar, y la base de 491 alimentos (raciones, dietas, alérgenos) no se ha revisado.

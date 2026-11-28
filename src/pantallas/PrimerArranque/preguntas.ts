@@ -160,7 +160,7 @@ const OPCIONES_DE_SEXO = opcionesDe(SEXOS, {
 const OPCIONES_DE_ACTIVIDAD = opcionesDe(NIVELES_ACTIVIDAD, {
   sedentario: { etiqueta: 'Sedentario', descripcion: 'Trabajo sentado y poco o ningún ejercicio' },
   ligero: { etiqueta: 'Ligero', descripcion: 'Algo de movimiento o ejercicio suave de 1 a 3 días por semana' },
-  moderado: { etiqueta: 'Moderado', descripcion: 'Ejercicio de 3 a 5 días por semana' },
+  moderado: { etiqueta: 'Moderado', descripcion: 'Ejercicio moderado de 3 a 5 días por semana' },
   alto: { etiqueta: 'Alto', descripcion: 'Ejercicio intenso 6 o 7 días por semana' },
   'muy-alto': { etiqueta: 'Muy alto', descripcion: 'Trabajo físico exigente o dos entrenos al día' },
 });

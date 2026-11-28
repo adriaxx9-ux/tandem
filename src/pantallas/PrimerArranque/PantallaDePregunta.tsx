@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { LIMITES } from '../../motor/validacion';
 import { AvatarExperto } from '../../ui/AvatarExperto';
@@ -25,6 +26,9 @@ const EXPERTO_DE_TRAMO: Partial<Record<Tramo, Experto>> = { comida: 'nutricionis
 /** Días de una semana, para pasar a fecha las semanas que da el motor. */
 const DIAS_POR_SEMANA = 7;
 
+/** Cifras que el usuario debe poner él mismo: no vale continuar con la posición de partida del control. */
+const DATOS_FISICOS: readonly Campo[] = ['alturaCm', 'pesoKg', 'pesoDeseadoKg'];
+
 /** Lo que cambia una respuesta: los campos que se fijan (o se borran, con `undefined`). */
 export type Cambio = Partial<{ [C in keyof Respuestas]: Respuestas[C] | undefined }>;
 
@@ -37,6 +41,8 @@ interface PantallaDePreguntaProps {
   abreTramo: boolean;
   /** Se llegó desde el resumen: el botón guarda y vuelve a él. */
   editando: boolean;
+  /** La pregunta aún no tiene respuesta propia: el control enseña solo su posición de partida. */
+  sinResponder: boolean;
   alCambiar: (cambio: Cambio) => void;
   alContinuar: () => void;
   alSaltar: () => void;
@@ -50,6 +56,7 @@ export function PantallaDePregunta({
   hoy,
   abreTramo,
   editando,
+  sinResponder,
   alCambiar,
   alContinuar,
   alSaltar,
@@ -58,10 +65,18 @@ export function PantallaDePregunta({
   const dominio = DOMINIO_DE_TRAMO[pregunta.tramo];
   const experto = EXPERTO_DE_TRAMO[pregunta.tramo];
   const completa = estaCompleta(pregunta, respuestas, hoy);
+  /** Lo tecleado en el control numérico es una cifra válida. Si no, no se continúa: se guardaría otra. */
+  const [cifraValida, setCifraValida] = useState(true);
+  /**
+   * Los datos físicos entran en todos los cálculos: no se acepta la posición de partida
+   * del control como respuesta sin que el usuario haya puesto la suya.
+   */
+  const faltaLaCifra = pregunta.tipo === 'numero' && DATOS_FISICOS.includes(pregunta.campo) && sinResponder;
+  const puedeSeguir = completa && cifraValida && !faltaLaCifra;
 
   const enviar = (evento: FormEvent): void => {
     evento.preventDefault();
-    if (completa) alContinuar();
+    if (puedeSeguir) alContinuar();
   };
 
   return (
@@ -83,7 +98,13 @@ export function PantallaDePregunta({
         {pregunta.ayuda && <p className="arranque__apoyo">{pregunta.ayuda}</p>}
 
         <div className="arranque__control">
-          <Control pregunta={pregunta} respuestas={respuestas} hoy={hoy} alCambiar={alCambiar} />
+          <Control
+            pregunta={pregunta}
+            respuestas={respuestas}
+            hoy={hoy}
+            alCambiar={alCambiar}
+            alValidar={setCifraValida}
+          />
         </div>
 
         {pregunta.campo === 'pesoDeseadoKg' && pregunta.tipo === 'numero' && (
@@ -101,12 +122,15 @@ export function PantallaDePregunta({
       </div>
 
       <div className="arranque__pie">
+        {faltaLaCifra && (
+          <p className="arranque__nota arranque__nota--centrada">Mueve la regla o escribe tu cifra para seguir.</p>
+        )}
         {pregunta.opcional && (
           <Boton variante="texto" onClick={alSaltar}>
             Saltar por ahora
           </Boton>
         )}
-        <Boton type="submit" anchoCompleto dominio={dominio} disabled={!completa}>
+        <Boton type="submit" anchoCompleto dominio={dominio} disabled={!puedeSeguir}>
           {editando ? 'Guardar' : 'Continuar'}
         </Boton>
       </div>
@@ -119,9 +143,10 @@ interface ControlProps {
   respuestas: Respuestas;
   hoy: string;
   alCambiar: (cambio: Cambio) => void;
+  alValidar: (valida: boolean) => void;
 }
 
-function Control({ pregunta, respuestas, hoy, alCambiar }: ControlProps) {
+function Control({ pregunta, respuestas, hoy, alCambiar, alValidar }: ControlProps) {
   const dominio = DOMINIO_DE_TRAMO[pregunta.tramo];
 
   switch (pregunta.tipo) {
@@ -190,6 +215,7 @@ function Control({ pregunta, respuestas, hoy, alCambiar }: ControlProps) {
           decimales={pregunta.decimales}
           unidad={pregunta.unidad}
           dominio={dominio}
+          alValidar={alValidar}
         />
       );
     }
@@ -228,6 +254,11 @@ function porArriba(valor: number, decimales: number): number {
 
 /** Decimales con los que se escribe un peso corporal. */
 const DECIMALES_DE_PESO = 1;
+
+/** «1 semana», «unas 13 semanas»: las semanas enteras que da el motor, con su singular. */
+function enSemanas(semanas: number): string {
+  return semanas === 1 ? '1 semana' : `unas ${formatearCifra(semanas)} semanas`;
+}
 
 interface RespuestaAlPesoDeseadoProps {
   pregunta: PreguntaDeNumero;
@@ -280,9 +311,7 @@ function RespuestaAlPesoDeseado({ pregunta, respuestas, hoy, alCambiar, alIrA }:
 
   if (referencia.objetivo === 'mantener') return null;
   return (
-    <Recuadro estado="nota">
-      Al ritmo recomendado serían unas {formatearCifra(referencia.semanasRecomendadas)}&nbsp;semanas.
-    </Recuadro>
+    <Recuadro estado="nota">Al ritmo recomendado serían {enSemanas(referencia.semanasRecomendadas)}.</Recuadro>
   );
 }
 
@@ -310,8 +339,7 @@ function RespuestaAlPlazo({ respuestas, hoy, alCambiar, alIrA }: RespuestaAlPlaz
           </Boton>
         }
       >
-        Al ritmo recomendado serían unas {formatearCifra(referencia.semanasRecomendadas)}&nbsp;semanas: hasta el{' '}
-        {formatearFecha(recomendada)}.
+        Al ritmo recomendado serían {enSemanas(referencia.semanasRecomendadas)}: hasta el {formatearFecha(recomendada)}.
       </Recuadro>
     );
   }
@@ -358,20 +386,22 @@ function RespuestaAlPlazo({ respuestas, hoy, alCambiar, alIrA }: RespuestaAlPlaz
 
   const ritmo = formatearCifra(evaluacion.ritmoPctSemana, 2);
   if (evaluacion.avisos.includes('ritmo-por-encima-del-maximo')) {
-    const segura = fechaTras(evaluacion.semanasMinimas);
+    // Se propone el plazo al ritmo recomendado, no el más corto permitido: ir más despacio
+    // conserva mejor la masa magra y el gasto estimado puede quedarse corto (revisor científico, apartado 16).
+    const recomendada = fechaTras(evaluacion.semanasRecomendadas);
     return (
       <Recuadro
         estado="mal"
         accion={
-          <Boton variante="secundario" tamano="compacto" onClick={() => alCambiar({ fechaLimite: segura })}>
-            Usar el plazo seguro
+          <Boton variante="secundario" tamano="compacto" onClick={() => alCambiar({ fechaLimite: recomendada })}>
+            Usar el plazo recomendado
           </Boton>
         }
       >
         Ese plazo es demasiado corto: exige cambiar un {ritmo}&nbsp;% de tu peso cada semana, más de lo que la app
-        considera saludable{conRitmoPrudente(respuestas, hoy) ? ' con tu edad o con lo que has indicado sobre tu salud' : ''}.
-        El plazo seguro más corto son {formatearCifra(evaluacion.semanasMinimas)}&nbsp;semanas: hasta el{' '}
-        {formatearFecha(segura)}.
+        permite{conRitmoPrudente(respuestas, hoy) ? ' con tu edad o con lo que has indicado sobre tu salud' : ''}. Al
+        ritmo recomendado serían {enSemanas(evaluacion.semanasRecomendadas)}: hasta el {formatearFecha(recomendada)}. El
+        plazo más corto que la app permite son {enSemanas(evaluacion.semanasMinimas)}.
       </Recuadro>
     );
   }

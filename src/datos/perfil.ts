@@ -73,6 +73,11 @@ export const esquemaPerfil = z.object({
     tipo: z.enum(OBJETIVOS),
     pesoDeseadoKg: enRango('pesoKg').optional(),
     fechaLimite: esquemaFecha.optional(),
+    /**
+     * Día en que se fijó el objetivo con el peso de ese momento. El ritmo del plan se calcula
+     * desde esta fecha hasta la fecha límite, para que no cambie solo cada día que pasa.
+     */
+    fechaInicio: esquemaFecha.optional(),
   }),
   comida: z.object({
     alergias: listaDeTextos,

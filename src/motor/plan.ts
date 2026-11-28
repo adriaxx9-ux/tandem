@@ -39,7 +39,7 @@ export type AvisoDePlan =
 
 export interface PlanBase {
   tmb: { kcal: number; formula: FormulaTmb };
-  /** Gasto diario estimado. El error individual ronda el ±10 %. */
+  /** Gasto diario estimado. El error individual puede ser del 10 % o más. */
   gastoKcal: number;
   calorias: PlanCalorico;
   macros: RepartoDeMacros;

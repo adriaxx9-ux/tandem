@@ -120,17 +120,24 @@ export function leerRespuestas(crudo: unknown): Respuestas {
   return respuestas;
 }
 
-/** ¿Hay un objetivo de peso con plazo? Con «mantener» no se piden ni se guardan. */
+/**
+ * ¿Hay un objetivo de peso con plazo? Con «mantener» no se piden ni se guardan. Tampoco
+ * cuando la situación de salud requiere un profesional: la app no dará cifras de dieta,
+ * así que no pregunta por un peso al que llegar ni valora ningún plazo.
+ */
 export function tieneMeta(respuestas: Respuestas): boolean {
+  if (respuestas.requiereProfesional === true) return false;
   return respuestas.objetivoTipo !== undefined && respuestas.objetivoTipo !== 'mantener';
 }
 
 /**
  * Monta el perfil con la forma de `esquemaPerfil`. Devuelve un valor sin validar:
  * quien lo use debe pasarlo por `esquemaPerfil` antes de guardarlo.
+ * `hoy` (AAAA-MM-DD) es el día en que se calcula el plan: queda guardado como inicio del objetivo.
  */
-export function perfilDeRespuestas(r: Respuestas): unknown {
+export function perfilDeRespuestas(r: Respuestas, hoy?: string): unknown {
   const conMeta = tieneMeta(r);
+  const conPlazo = conMeta && r.pesoDeseadoKg !== undefined && r.fechaLimite !== undefined;
   return {
     nombre: r.nombre,
     sexo: r.sexo,
@@ -146,6 +153,7 @@ export function perfilDeRespuestas(r: Respuestas): unknown {
       tipo: r.objetivoTipo,
       ...(conMeta && r.pesoDeseadoKg !== undefined ? { pesoDeseadoKg: r.pesoDeseadoKg } : {}),
       ...(conMeta && r.fechaLimite !== undefined ? { fechaLimite: r.fechaLimite } : {}),
+      ...(conPlazo && hoy !== undefined ? { fechaInicio: hoy } : {}),
     },
     comida: {
       alergias: r.alergias ?? [],

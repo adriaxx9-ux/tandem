@@ -17,8 +17,9 @@ export function TextoDelAvisoDeSalud() {
         un dietista-nutricionista colegiado.
       </p>
       <p>
-        <strong>Habla antes con un profesional si</strong> tienes una enfermedad, tomas medicación, arrastras una
-        lesión, has tenido problemas con la alimentación o llevas mucho tiempo sin hacer ejercicio. En esos casos la app
+        <strong>Habla antes con un profesional si</strong> estás embarazada o dando el pecho, tienes una enfermedad,
+        tomas medicación, arrastras una lesión, has tenido problemas con la alimentación o llevas mucho tiempo sin hacer
+        ejercicio. En esos casos la app
         no te propondrá planes exigentes y te pedirá que sigas las indicaciones de quien te trata.
       </p>
       <p>
@@ -26,8 +27,8 @@ export function TextoDelAvisoDeSalud() {
         agudo. Ante una urgencia, llama al 112.
       </p>
       <p>
-        <strong>Las cifras son estimaciones.</strong> Calorías, cargas y ritmos salen de fórmulas contrastadas y de tus
-        propios registros, pero ningún cálculo conoce tu cuerpo mejor que tú. Si algo no te sienta bien, hazte caso y
+        <strong>Las cifras son estimaciones.</strong> Calorías, cargas y ritmos salen de fórmulas publicadas y de uso
+        habitual, pero ningún cálculo conoce tu cuerpo mejor que tú. Si algo no te sienta bien, hazte caso y
         cambia el plan.
       </p>
       <p>

@@ -102,7 +102,10 @@ test('recorre el primer arranque hasta el resultado y, al recargar, entra con el
   await page.getByLabel('Fecha límite').fill(fechaDentroDe(14));
   await expect(page.getByText(/Ese plazo es demasiado corto/)).toBeVisible();
   await expect(page.getByRole('button', { name: 'Continuar', exact: true })).toBeDisabled();
-  await page.getByRole('button', { name: 'Usar el plazo seguro' }).click();
+  // La salida de un toque es el plazo al ritmo recomendado, no el más corto que la app permite.
+  await expect(page.getByText(/El plazo más corto que la app permite son unas \d+\s+semanas/)).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Usar el plazo seguro' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Usar el plazo recomendado' }).click();
   await expect(page.getByText(/Plazo saludable/)).toBeVisible();
   await continuar(page);
 
@@ -178,6 +181,8 @@ test('recorre el primer arranque hasta el resultado y, al recargar, entra con el
   await expect(page.getByText(/^Gasto estimado: \d+ kilocalorías al día$/)).toBeAttached();
   await expect(page.getByText(/^Proteína: \d+ gramos$/)).toBeAttached();
   await expect(page.getByText(/^Agua: \d,\d litros al día$/)).toBeAttached();
+  // Con el plazo recomendado, perder 6,5 kg en 19 semanas son 0,34 kg por semana (antes, con el plazo más corto, 0,7).
+  await expect(page.getByText(/^Ritmo orientativo: .0,3 kilos por semana$/)).toBeAttached();
   await expect(page.getByText(/Orientación general, no consejo médico/)).toBeVisible();
   await page.getByRole('button', { name: 'Cómo se calcula' }).click();
   const hoja = page.getByRole('dialog', { name: 'Cómo se calcula' });
@@ -199,6 +204,170 @@ test('recorre el primer arranque hasta el resultado y, al recargar, entra con el
   await expect(page.getByRole('heading', { name: 'Tu plan de partida' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Empezar', exact: true })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Perfil' })).toBeVisible();
+});
+
+/** Responde al aviso de seguridad y lo acepta. */
+async function pasarElAviso(page: Page, requiereProfesional: boolean): Promise<void> {
+  await estoyEn(page, 'Antes de empezar');
+  const primera = page.getByRole('group', { name: /alguna de estas situaciones/ });
+  await primera.getByRole('button', { name: requiereProfesional ? 'Sí' : 'No' }).click();
+  await page.getByRole('group', { name: /otra enfermedad crónica/ }).getByRole('button', { name: 'No' }).click();
+  await page.getByRole('checkbox', { name: 'Lo he leído y lo entiendo' }).check();
+  await page.getByRole('button', { name: 'Entendido' }).click();
+}
+
+/** Desde la bienvenida hasta la pregunta de la altura, con datos inventados. */
+async function llegarALaAltura(page: Page, requiereProfesional = false): Promise<void> {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Empezar', exact: true }).click();
+  await pasarElAviso(page, requiereProfesional);
+  await estoyEn(page, 'Tu equipo');
+  await continuar(page);
+  await page.getByLabel('Nombre').fill('Prueba');
+  await continuar(page);
+  await elegir(page, 'Mujer');
+  await continuar(page);
+  await page.getByLabel('Fecha de nacimiento').fill('1990-05-20');
+  await continuar(page);
+  await estoyEn(page, '¿Cuánto mides?');
+}
+
+/** Desde la altura hasta la pregunta del objetivo, saltando la grasa. */
+async function llegarAlObjetivo(page: Page): Promise<void> {
+  await page.getByRole('textbox', { name: /Altura/ }).fill('168');
+  await continuar(page);
+  await page.getByRole('textbox', { name: /Peso/ }).fill('70,5');
+  await continuar(page);
+  await estoyEn(page, '¿Sabes tu porcentaje de grasa?');
+  await page.getByRole('button', { name: 'Saltar por ahora' }).click();
+  await elegir(page, 'Moderado');
+  await continuar(page);
+  await estoyEn(page, '¿Qué quieres conseguir?');
+}
+
+test.describe('fallos encontrados por QA en la Fase 1', () => {
+  const botonContinuar = (page: Page) => page.getByRole('button', { name: 'Continuar', exact: true });
+
+  test('I2: una cifra tecleada fuera de rango avisa y no deja continuar; la de partida tampoco vale sin tocarla', async ({ page }) => {
+    await llegarALaAltura(page);
+
+    // Sin tocar el control no se acepta su posición de partida.
+    await expect(botonContinuar(page)).toBeDisabled();
+    await expect(page.getByText('Mueve la regla o escribe tu cifra para seguir.')).toBeVisible();
+
+    // 400 cm: antes se guardaban 170 sin avisar.
+    const altura = page.getByRole('textbox', { name: /Altura/ });
+    await altura.fill('400');
+    await expect(page.getByRole('alert')).toContainText('Escribe una cifra entre 120 y 230');
+    await expect(botonContinuar(page)).toBeDisabled();
+    // Al salir del campo lo escrito sigue a la vista, con su aviso.
+    await altura.blur();
+    await expect(altura).toHaveValue('400');
+    await expect(botonContinuar(page)).toBeDisabled();
+
+    await altura.fill('');
+    await expect(botonContinuar(page)).toBeDisabled();
+
+    await altura.fill('168');
+    await expect(page.getByRole('alert')).toHaveCount(0);
+    await continuar(page);
+
+    // 705 kg: «70» era válido a mitad de escritura y antes se guardaba.
+    await estoyEn(page, '¿Cuánto pesas ahora?');
+    const peso = page.getByRole('textbox', { name: /Peso/ });
+    await peso.pressSequentially('705');
+    await expect(botonContinuar(page)).toBeDisabled();
+    await peso.fill('70,5');
+    await expect(botonContinuar(page)).toBeEnabled();
+  });
+
+  test('la grasa corporal no se inventa: continuar sin tocarla equivale a saltarla', async ({ page }) => {
+    await llegarALaAltura(page);
+    await page.getByRole('textbox', { name: /Altura/ }).fill('168');
+    await continuar(page);
+    await page.getByRole('textbox', { name: /Peso/ }).fill('70,5');
+    await continuar(page);
+
+    await estoyEn(page, '¿Sabes tu porcentaje de grasa?');
+    await continuar(page);
+    // No pregunta de dónde sale un porcentaje que nadie ha dado.
+    await estoyEn(page, '¿Cuánto te mueves en una semana normal?');
+    await page.getByRole('button', { name: 'Atrás' }).click();
+    await estoyEn(page, '¿Sabes tu porcentaje de grasa?');
+
+    // Si se pone una cifra, sí se pregunta cómo se midió.
+    await page.getByRole('textbox', { name: /Grasa corporal/ }).fill('22');
+    await continuar(page);
+    await estoyEn(page, '¿De dónde sale ese porcentaje?');
+  });
+
+  test('I3: lo escrito en «Otro» no se pierde aunque no se pulse «Añadir»', async ({ page }) => {
+    await llegarALaAltura(page);
+    await llegarAlObjetivo(page);
+    await elegir(page, 'Mantener');
+    await continuar(page);
+
+    await estoyEn(page, '¿Tienes alguna alergia o intolerancia?');
+    await page.getByLabel('Otro').fill('marisco crudo');
+    await continuar(page);
+
+    await estoyEn(page, '¿Qué tipo de dieta sigues?');
+    await page.getByRole('button', { name: 'Atrás' }).click();
+    await estoyEn(page, '¿Tienes alguna alergia o intolerancia?');
+    await expect(page.getByRole('button', { name: /^marisco crudo/ })).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  test('I5: con una situación que requiere un profesional no se pregunta por peso objetivo ni plazo', async ({ page }) => {
+    await llegarALaAltura(page, true);
+    await llegarAlObjetivo(page);
+    await elegir(page, 'Perder grasa');
+    await continuar(page);
+
+    // Antes aquí se pedía el peso deseado y la fecha, y se decía «Plazo saludable».
+    await estoyEn(page, '¿Tienes alguna alergia o intolerancia?');
+    await expect(page.getByText(/Plazo saludable/)).toHaveCount(0);
+  });
+
+  test('I1: tras calcular el plan al repetir, ya no se ofrece «Salir sin cambiar nada»', async ({ page }) => {
+    // Se entra en la app restaurando una copia, para no recorrer el cuestionario dos veces.
+    const perfil = { ...PERFIL_DE_PRUEBA, objetivo: { ...PERFIL_DE_PRUEBA.objetivo, fechaLimite: fechaDentroDe(200) } };
+    const copia = JSON.stringify({
+      formato: 'tandem-copia',
+      version: 1,
+      creada: '2026-11-20T09:00:00.000Z',
+      datos: { perfil: { perfil, actualizado: '2026-11-20T09:00:00.000Z' }, ajustes: [], borradores: [] },
+    });
+    await page.goto('/');
+    const selector = page.waitForEvent('filechooser');
+    await page.getByRole('button', { name: 'Tengo una copia de seguridad' }).click();
+    await (await selector).setFiles({ name: 'tandem.copia.json', mimeType: 'application/json', buffer: Buffer.from(copia) });
+    await expect(page.getByRole('navigation', { name: 'Secciones' })).toBeVisible({ timeout: 15_000 });
+
+    await page.getByRole('button', { name: 'Perfil' }).click();
+    await page.getByRole('button', { name: 'Repetir el cuestionario' }).click();
+    await page.getByRole('button', { name: 'Repetir cuestionario' }).click();
+
+    const salir = page.getByRole('button', { name: 'Salir sin cambiar nada' });
+    await pasarElAviso(page, false);
+    await expect(salir).toBeVisible();
+
+    // Todas las preguntas llegan respondidas: se avanza hasta el resumen.
+    const resumen = page.getByRole('heading', { level: 1, name: 'Esto es lo que he entendido' });
+    for (let pasos = 0; pasos < 40 && !(await resumen.isVisible()); pasos += 1) {
+      await continuar(page);
+      await page.waitForTimeout(350);
+    }
+    await expect(resumen).toBeVisible();
+    await expect(salir).toBeVisible();
+
+    await page.getByRole('button', { name: 'Calcular mi plan' }).click();
+    await estoyEn(page, 'Tu plan de partida');
+    // El perfil nuevo ya está guardado: la salida «sin cambiar nada» desaparece.
+    await expect(salir).toHaveCount(0);
+    await page.getByRole('button', { name: 'Atrás' }).click();
+    await expect(resumen).toBeVisible();
+    await expect(salir).toHaveCount(0);
+  });
 });
 
 test.describe('restaurar una copia de seguridad desde la bienvenida', () => {

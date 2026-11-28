@@ -485,6 +485,11 @@
   text-align: center;
 }
 
+/* Lo tecleado no es una cifra válida: el aviso ocupa el sitio de la ayuda. */
+.control-numero__limites--error {
+  color: var(--color-peligro-trazo);
+}
+
 /* ==========================================================================
    Recuadro: la respuesta del motor a lo elegido
    ========================================================================== */

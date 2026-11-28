@@ -14,7 +14,7 @@ import { Boton } from '../../ui/Boton';
 import { fechaLocalDeHoy, formatearFecha } from '../../ui/fecha';
 import { HojaInferior } from '../../ui/HojaInferior';
 import { Tarjeta } from '../../ui/Tarjeta';
-import { ARCHIVO_NO_VALIDO, NO_SE_PUDO_GUARDAR, problemaDe, type Problema } from './textosDeCopia';
+import { ARCHIVO_NO_VALIDO, COPIA_SIN_PERFIL, NO_SE_PUDO_GUARDAR, problemaDe, type Problema } from './textosDeCopia';
 import './CopiaDeSeguridad.css';
 
 interface CopiaDeSeguridadProps {
@@ -88,6 +88,11 @@ export function CopiaDeSeguridad({ alRestaurar }: CopiaDeSeguridadProps) {
       const lectura = leerCopia(archivo.texto);
       if (!lectura.ok) {
         setProblema(problemaDe(lectura.motivo));
+        return;
+      }
+      // Una copia sin perfil borraría el que hay: no se restaura, igual que en la bienvenida.
+      if (lectura.copia.datos.perfil === null) {
+        setProblema(COPIA_SIN_PERFIL);
         return;
       }
       setPendiente({ texto: archivo.texto, fecha: lectura.copia.creada.slice(0, 10) });

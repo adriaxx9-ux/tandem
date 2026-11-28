@@ -20,8 +20,11 @@ const valorDeAjuste = z.union([z.string(), z.number(), z.boolean()]);
 export const esquemaCopia = z.object({
   formato: z.literal(FORMATO_COPIA),
   version: z.literal(VERSION_COPIA),
-  /** Fecha y hora en que se creó, en ISO 8601. */
-  creada: z.string().min(1),
+  /** Fecha y hora en que se creó, en ISO 8601. Debe poder leerse como fecha: la app la enseña al restaurar. */
+  creada: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}T/)
+    .refine((texto) => !Number.isNaN(Date.parse(texto)), 'La fecha de creación no se puede leer'),
   datos: z.object({
     perfil: z
       .object({
@@ -87,8 +90,11 @@ export function leerCopia(texto: string): LecturaDeCopia {
   if (typeof bruto !== 'object' || bruto === null || (bruto as { formato?: unknown }).formato !== FORMATO_COPIA) {
     return { ok: false, motivo: 'no-es-una-copia' };
   }
-  if ((bruto as { version?: unknown }).version !== VERSION_COPIA) {
-    return { ok: false, motivo: 'version-no-compatible' };
+  const version = (bruto as { version?: unknown }).version;
+  if (version !== VERSION_COPIA) {
+    // Solo una versión posterior a la de esta app es «más nueva»; cualquier otra cosa no es una copia que se pueda leer.
+    const esPosterior = typeof version === 'number' && version > VERSION_COPIA;
+    return { ok: false, motivo: esPosterior ? 'version-no-compatible' : 'no-es-una-copia' };
   }
   const resultado = esquemaCopia.safeParse(bruto);
   if (!resultado.success) return { ok: false, motivo: 'datos-no-validos' };

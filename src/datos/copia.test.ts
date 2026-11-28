@@ -1,6 +1,7 @@
 import 'fake-indexeddb/auto';
 import { describe, expect, it } from 'vitest';
 import { BaseTandem, guardarAjuste, guardarPerfil, leerAjuste, leerPerfil } from './bd';
+import { leerPerfilComprobado } from './perfilGuardado';
 import {
   AJUSTE_ULTIMA_COPIA,
   crearCopia,
@@ -38,6 +39,26 @@ async function baseConDatos(): Promise<BaseTandem> {
 describe('base de datos', () => {
   it('una base vacía no tiene perfil', async () => {
     expect(await leerPerfil(baseNueva())).toBeNull();
+  });
+
+  it('la lectura comprobada distingue entre sin perfil, perfil válido y perfil con otra forma', async () => {
+    const vacia = baseNueva();
+    expect(await leerPerfilComprobado(vacia)).toEqual({ estado: 'sin-perfil' });
+
+    const buena = await baseConDatos();
+    expect(await leerPerfilComprobado(buena)).toEqual({ estado: 'ok', perfil: PERFIL_DE_PRUEBA });
+
+    // Lo que QA encontró: un perfil guardado con otra forma dejaba la app en blanco.
+    const rota = baseNueva();
+    await rota.perfil.put({ id: 'yo', perfil: {} as typeof PERFIL_DE_PRUEBA, actualizado: AHORA.toISOString() });
+    expect(await leerPerfilComprobado(rota)).toEqual({ estado: 'no-valido' });
+    // No se borra: sigue ahí por si una versión posterior sabe leerlo.
+    expect(await rota.perfil.count()).toBe(1);
+
+    const sinNombre = baseNueva();
+    const { nombre: _nombre, ...resto } = PERFIL_DE_PRUEBA;
+    await sinNombre.perfil.put({ id: 'yo', perfil: resto as typeof PERFIL_DE_PRUEBA, actualizado: AHORA.toISOString() });
+    expect(await leerPerfilComprobado(sinNombre)).toEqual({ estado: 'no-valido' });
   });
 
   it('guarda y lee el perfil y los ajustes', async () => {
@@ -130,6 +151,19 @@ describe('archivos que no son una copia válida', () => {
     const copia = await crearCopia(await baseConDatos(), AHORA);
     const futura = JSON.stringify({ ...copia, version: 99 });
     expect(leerCopia(futura)).toEqual({ ok: false, motivo: 'version-no-compatible' });
+  });
+
+  it('una versión anterior o ilegible no se presenta como "más nueva"', async () => {
+    const copia = await crearCopia(await baseConDatos(), AHORA);
+    expect(leerCopia(JSON.stringify({ ...copia, version: 0 }))).toEqual({ ok: false, motivo: 'no-es-una-copia' });
+    expect(leerCopia(JSON.stringify({ ...copia, version: '2' }))).toEqual({ ok: false, motivo: 'no-es-una-copia' });
+  });
+
+  it('copia con la fecha de creación ilegible: la app la enseña al restaurar, así que no se acepta', async () => {
+    const copia = await crearCopia(await baseConDatos(), AHORA);
+    for (const creada of ['ayer por la tarde', '', '2026-13-45T99:00:00Z', '20/11/2026']) {
+      expect(leerCopia(JSON.stringify({ ...copia, creada })), creada).toEqual({ ok: false, motivo: 'datos-no-validos' });
+    }
   });
 
   it('copia con un dato imposible dentro', async () => {

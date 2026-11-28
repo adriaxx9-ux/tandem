@@ -23,12 +23,17 @@ export type PlanDePerfil =
 
 /**
  * Ritmo que pide el plazo del perfil, según el motor. Sin peso deseado, sin
- * fecha o con la fecha ya pasada no se pide ninguno y el motor usa el recomendado.
+ * fecha o con un plazo que no da ni un día no se pide ninguno y el motor usa el recomendado.
+ *
+ * El plazo se mide desde el día en que se fijó el objetivo (`fechaInicio`), no desde hoy:
+ * el peso del perfil es el de aquel día, así que contar desde hoy haría crecer el déficit
+ * cada día que pasa sin que el usuario toque nada. Los perfiles antiguos sin esa fecha
+ * cuentan desde hoy, como antes.
  */
 function ritmoDelPlazo(perfil: Perfil, fisicos: DatosFisicos, hoy: string): number | undefined {
-  const { tipo, pesoDeseadoKg, fechaLimite } = perfil.objetivo;
+  const { tipo, pesoDeseadoKg, fechaLimite, fechaInicio } = perfil.objetivo;
   if (tipo === 'mantener' || pesoDeseadoKg === undefined || fechaLimite === undefined) return undefined;
-  const semanas = semanasEntre(hoy, fechaLimite);
+  const semanas = semanasEntre(fechaInicio ?? hoy, fechaLimite);
   if (!(semanas > 0)) return undefined;
   const evaluacion = evaluarPlazo({
     pesoKg: perfil.pesoKg,

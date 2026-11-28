@@ -1,7 +1,8 @@
 /**
  * Gasto energético: tasa metabólica basal y gasto diario estimado.
  * Fuentes y valores en docs/referencias.md (apartados 1 a 3).
- * El resultado es una estimación: el error individual ronda el ±10 %.
+ * El resultado es una estimación: la fórmula de reposo tiene un error individual de en torno
+ * al ±10 % y el factor de actividad añade más, así que el error del gasto puede ser del 10 % o más.
  */
 import type { DatosFisicos, NivelActividad, Sexo } from './tipos';
 import { exigirDatosValidos } from './validacion';

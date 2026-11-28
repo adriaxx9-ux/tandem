@@ -58,10 +58,14 @@ function aplicar(respuestas: Respuestas, cambio: Cambio): Respuestas {
   return nuevas as Respuestas;
 }
 
-/** En una pregunta numérica sin responder, el control muestra su posición de partida: esa es la respuesta si se continúa. */
+/**
+ * En una pregunta numérica obligatoria sin responder, el control muestra su posición de partida:
+ * esa es la respuesta si se continúa. En una opcional (el porcentaje de grasa) no: continuar sin
+ * tocarla la deja sin responder, igual que saltarla, para no guardar una cifra que nadie ha dado.
+ */
 function conPartida(respuestas: Respuestas, pregunta: Pregunta | null): Respuestas {
   if (!pregunta) return respuestas;
-  if (pregunta.tipo === 'numero' && respuestas[pregunta.campo] === undefined) {
+  if (pregunta.tipo === 'numero' && !pregunta.opcional && respuestas[pregunta.campo] === undefined) {
     return { ...respuestas, [pregunta.campo]: pregunta.partida(respuestas, pregunta.limites(respuestas)) };
   }
   if (pregunta.tipo === 'lista' && respuestas[pregunta.campo] === undefined) {
@@ -187,7 +191,15 @@ export function PrimerArranque({ perfilPrevio, alCancelar, alTerminar, alRestaur
     }
     const anterior = pasos[pasos.indexOf(paso) - 1];
     if (anterior) ir(anterior, false);
-    else alCancelar?.();
+    else salir();
+  };
+
+  /** Al repetir: salir sin cambiar nada. Se borra el borrador de la repetición para que no quede huérfano. */
+  const salir = (): void => {
+    if (!alCancelar) return;
+    borrarBorrador()
+      .catch(() => undefined)
+      .finally(alCancelar);
   };
 
   const editar = (destino: Paso): void => {
@@ -200,7 +212,7 @@ export function PrimerArranque({ perfilPrevio, alCancelar, alTerminar, alRestaur
     setFallo(false);
     setCalculando(true);
     try {
-      const validado = esquemaPerfil.safeParse(perfilDeRespuestas(respuestas));
+      const validado = esquemaPerfil.safeParse(perfilDeRespuestas(respuestas, hoy));
       if (!validado.success) throw new Error('Las respuestas no forman un perfil válido');
       // Todas las cifras las da el motor; si algún dato queda fuera de sus límites, no se guarda nada.
       const resultado = planDePerfil(validado.data, hoy);
@@ -294,6 +306,7 @@ export function PrimerArranque({ perfilPrevio, alCancelar, alTerminar, alRestaur
         hoy={hoy}
         abreTramo={numero === 1}
         editando={editando}
+        sinResponder={respuestas[pregunta.campo] === undefined}
         alCambiar={(cambio) => setRespuestas((actuales) => aplicar(actuales, cambio))}
         alContinuar={continuar}
         alSaltar={saltar}
@@ -321,12 +334,13 @@ export function PrimerArranque({ perfilPrevio, alCancelar, alTerminar, alRestaur
           ) : (
             <span className="arranque__centro" />
           )}
-          {alCancelar ? (
+          {/* Una vez calculado el plan, el perfil nuevo ya está guardado: «salir sin cambiar nada» dejaría de ser verdad. */}
+          {alCancelar && final === null ? (
             <Boton
               variante="icono"
               etiqueta="Salir sin cambiar nada"
               icono={<XIcon className="icono icono--m" aria-hidden="true" />}
-              onClick={alCancelar}
+              onClick={salir}
             />
           ) : (
             <span className="arranque__hueco" />
