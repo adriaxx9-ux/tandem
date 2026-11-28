@@ -57,6 +57,14 @@ El propietario se fue después, pidiendo no parar de trabajar hasta la renovaci�
   - **Todas las fuentes están citadas de memoria y sin comprobar** (una, Pelland 2024, quizá no exista). 25 puntos para el revisor en `docs/motor-entreno.md`, apartado 17.
   - Decisiones prudentes del agente: una limitación con «dolor», «lesión» u «operado» activa el modo prudente; exclusiones por zona muy amplias (con rodilla casi no queda pierna); sin prueba no hay pesos, la carga queda «a elegir»; 12 ejercicios excluidos siempre por riesgo.
   - Huecos de la base de ejercicios que limitan el plan: sin remo con banda (en casa sin barra no hay espalda), sin bisagra sin material, y faltan ejercicios básicos sin material de brazos, gemelos y núcleo.
+- 16:03 (hora leída). Publicado el commit `d982562` con el motor de entrenamiento; GitHub sin errores (la primera consulta falló por un corte de red y se repitió). Lanzado el agente `frontend` con Opus para las pantallas de Entreno, ocultas como las de Dieta: plan semanal, ficha de ejercicio, cambios, modo sesión con temporizador y pantalla encendida.
+- 16:07 (hora leída). El agente de pantallas de Entreno lleva cuatro minutos y aún no ha creado su carpeta. Nada que integrar.
+- 16:27 (hora leída). El agente de pantallas de Entreno sigue activo (8 archivos, el último a las 16:25). Nada que integrar.
+- 16:50 aprox. **Pantallas de Entreno entregadas y comprobadas**, ocultas en producción. Tipos sin errores, 488 pruebas, compilación sin avisos con el archivo principal idéntico al publicado y 18 de 18 de extremo a extremo. Ningún texto exclusivo de Entreno aparece en `dist/` (el único acierto, «Empezar sesión», es de la página de muestra ya publicada).
+  - Qué hay (solo en desarrollo): plan semanal, ficha de ejercicio sin imágenes, cambiar ejercicio, mover día, modo sesión siempre en oscuro con series, temporizador de descanso y pantalla encendida (Wake Lock), avisos de volumen y de seguridad.
+  - Lo que el agente echa en falta en el motor, para la revisión: con carga provisional da dos márgenes distintos para la misma serie; sin registros el calendario puede empezar en la semana 3 del bloque (quizá lo prudente sea la 1); no hay función que rehaga los avisos tras cambiar un ejercicio; `index.ts` no exporta fechas, `SEMANAS_POR_BLOQUE` ni `volumenDe`.
+  - **Riesgo a resolver antes de publicar el modo sesión:** la recarga automática al actualizarse la app (`src/main.tsx`) puede cortar una sesión a medias.
+  - Sin verificar en iPhone: Wake Lock en la app instalada, sonido con la pantalla bloqueada (iOS no lo permite; el descanso se recalcula al volver).
 
 ### Siguiente (actualizado a las 13:26)
 1. A partir de las 18:00, con Fable: revisión científica del motor de dietas (`docs/motor-dieta.md`, apartado 14), de los 45 casos dudosos de la base de ejercicios y de los textos de salud pendientes del redactor (S1 a S13).

@@ -1,0 +1,805 @@
+/*
+ * Pantallas de Entreno (ocultas en la versión publicada). Solo maquetación: todos los
+ * valores salen de tokens.css.
+ */
+
+.entreno {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-16);
+  min-inline-size: 0;
+}
+
+.entreno > * {
+  flex: none;
+}
+
+.entreno__apoyo {
+  font: var(--tipo-secundario);
+  color: var(--color-texto-2);
+}
+
+.entreno__dia {
+  font: var(--tipo-titulo-2);
+  color: var(--color-texto);
+}
+
+.entreno__nota {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--esp-8);
+  font: var(--tipo-nota);
+  color: var(--color-texto-2);
+}
+
+.entreno__nota .icono {
+  margin-block-start: var(--esp-4);
+}
+
+.entreno__fuente {
+  font: var(--tipo-nota);
+  color: var(--color-texto-2);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+/* --- Avisos en bloque --- */
+
+.entreno-aviso {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--esp-12);
+  padding: var(--esp-16);
+  border-radius: var(--radio-l);
+  background: var(--dom-tenue);
+  font: var(--tipo-secundario);
+  color: var(--color-texto);
+}
+
+.entreno-aviso__icono {
+  margin-block-start: var(--esp-4);
+  color: var(--dom-trazo);
+}
+
+.entreno-aviso[data-dominio="neutro"] .entreno-aviso__icono {
+  color: var(--color-texto-2);
+}
+
+.entreno-aviso__texto {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-4);
+  min-inline-size: 0;
+}
+
+.entreno-aviso__texto strong {
+  font: var(--tipo-secundario-fuerte);
+}
+
+/* --- Carga --- */
+
+.entreno-carga {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--esp-12);
+  padding-block: var(--esp-48);
+  font: var(--tipo-cuerpo);
+  color: var(--color-texto-2);
+  animation: aparecer var(--mov-dur-rapida) linear;
+}
+
+/* --- Tira de la semana --- */
+
+.entreno-tira {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--esp-4);
+}
+
+.entreno-tira__dia {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--esp-4);
+  min-inline-size: 0;
+  min-block-size: var(--fila-alto-min);
+  padding-block: var(--esp-8);
+  border-radius: var(--radio-m);
+  background: var(--color-superficie-1);
+  box-shadow: inset 0 0 0 var(--grosor-filete) var(--color-borde);
+  color: var(--color-texto);
+  transition: background-color var(--mov-dur-rapida) linear, color var(--mov-dur-rapida) linear;
+}
+
+/* Hoy: contorno además del rótulo «hoy» (la señal no depende solo del color). */
+.entreno-tira__dia[data-hoy] {
+  box-shadow: inset 0 0 0 var(--grosor-contorno) var(--color-entreno-trazo);
+}
+
+.entreno-tira__dia[aria-pressed="true"] {
+  background: var(--color-entreno);
+  box-shadow: none;
+  color: var(--color-entreno-sobre);
+}
+
+.entreno-tira__semana {
+  font: var(--tipo-nota-fuerte);
+}
+
+.entreno-tira__dia:not([aria-pressed="true"]) .entreno-tira__semana {
+  color: var(--color-texto-2);
+}
+
+.entreno-tira__numero {
+  font: var(--tipo-cifra-fila);
+  font-variant-numeric: var(--cifra-numeros);
+}
+
+.entreno-tira__glifo {
+  display: grid;
+  place-items: center;
+  block-size: var(--icono-xs);
+}
+
+.entreno-tira__dia:not([aria-pressed="true"])[data-tipo="fuerza"] .entreno-tira__glifo {
+  color: var(--color-entreno-trazo);
+}
+
+.entreno-tira__dia:not([aria-pressed="true"])[data-tipo="cardio"] .entreno-tira__glifo {
+  color: var(--color-texto-2);
+}
+
+/* Descanso: un punto hueco (forma distinta de los iconos de sesión). */
+.entreno-tira__punto {
+  inline-size: var(--punto-s);
+  block-size: var(--punto-s);
+  border-radius: var(--radio-pildora);
+  box-shadow: inset 0 0 0 var(--grosor-filete) currentColor;
+  opacity: var(--opacidad-atenuado);
+}
+
+/* --- Tarjeta de la sesión del día --- */
+
+.entreno-sesion .tarjeta__contenido {
+  gap: var(--esp-12);
+}
+
+.entreno-sesion__etiquetas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-8);
+}
+
+.entreno-sesion__grupos {
+  font: var(--tipo-nota);
+  color: var(--color-texto-2);
+}
+
+.entreno-sesion__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-8);
+  margin-block-start: var(--esp-4);
+}
+
+.entreno-nota-experto {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--esp-12);
+  font: var(--tipo-cuerpo);
+  color: var(--color-texto);
+}
+
+/* --- Bloques de la sesión: calentamiento, ejercicios, vuelta a la calma --- */
+
+.entreno-bloque {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-8);
+}
+
+.entreno-bloque__titulo {
+  font: var(--tipo-etiqueta);
+  text-transform: uppercase;
+  letter-spacing: var(--texto-etiqueta-espaciado);
+  color: var(--color-texto-2);
+}
+
+.entreno-movilidad {
+  display: flex;
+  flex-direction: column;
+  padding-inline: var(--esp-20);
+  border-radius: var(--radio-l);
+  background: var(--color-superficie-1);
+  border: var(--grosor-filete) solid var(--color-borde);
+  --superficie-actual: var(--color-superficie-1);
+  --superficie-hijo: var(--color-superficie-2);
+}
+
+.entreno-movilidad > li + li {
+  border-block-start: var(--grosor-filete) solid var(--color-borde);
+}
+
+.entreno-ejercicios {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-8);
+}
+
+/* Fila pulsable: abre la ficha. */
+.entreno-fila {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--esp-12);
+  inline-size: 100%;
+  min-block-size: var(--fila-alto-min);
+  padding-block: var(--esp-12);
+  text-align: start;
+  color: var(--color-texto);
+}
+
+.entreno-fila::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radio-s);
+  background: var(--color-pulsado);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--mov-dur-toque) linear;
+}
+
+.entreno-fila[data-pulsado]::after {
+  opacity: 1;
+}
+
+.entreno-fila:disabled {
+  color: var(--color-texto-3);
+}
+
+.entreno-fila:disabled .entreno-ejercicio__nombre,
+.entreno-fila:disabled .entreno-ejercicio__apoyo {
+  color: var(--color-texto-3);
+}
+
+.entreno-fila__nombre {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  font: var(--tipo-cuerpo);
+}
+
+.entreno-fila__cifra {
+  font: var(--tipo-cifra-fila);
+  font-variant-numeric: var(--cifra-numeros);
+  white-space: nowrap;
+}
+
+.entreno-fila__flecha {
+  color: var(--color-texto-3);
+}
+
+.entreno-ejercicio {
+  display: flex;
+  flex-direction: column;
+  padding: var(--esp-4) var(--esp-20) var(--esp-8);
+  border-radius: var(--radio-l);
+  background: var(--color-superficie-1);
+  border: var(--grosor-filete) solid var(--color-borde);
+  box-shadow: var(--sombra-1);
+  --superficie-actual: var(--color-superficie-1);
+  --superficie-hijo: var(--color-superficie-2);
+}
+
+.entreno-ejercicio__textos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-4);
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+
+.entreno-ejercicio__nombre {
+  font: var(--tipo-cuerpo-fuerte);
+  color: var(--color-texto);
+}
+
+.entreno-ejercicio__prescripcion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--esp-12);
+  font: var(--tipo-secundario);
+  color: var(--color-texto-2);
+}
+
+.entreno-ejercicio__series {
+  font: var(--tipo-cifra-fila);
+  font-variant-numeric: var(--cifra-numeros);
+  color: var(--color-texto);
+}
+
+.entreno-ejercicio__carga {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--esp-8);
+  font: var(--tipo-secundario-fuerte);
+  color: var(--color-texto);
+}
+
+.entreno-ejercicio__apoyo {
+  font: var(--tipo-nota);
+  color: var(--color-texto-2);
+}
+
+.entreno-ejercicio__cambiar {
+  align-self: flex-end;
+}
+
+/* --- Volumen de la semana --- */
+
+.entreno-volumen .tarjeta__contenido {
+  gap: var(--esp-8);
+}
+
+.entreno-volumen__barras {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-16);
+  margin-block-start: var(--esp-8);
+}
+
+/* --- Botón principal fijo sobre la barra inferior (01, 6.3) --- */
+
+.entreno-empezar {
+  position: sticky;
+  /* WebKit mide el pegado desde el borde del contenido, no desde el de la pantalla: el
+     contenedor desplazable del armazón ya reserva abajo la barra más --esp-32. Así el botón
+     queda a --esp-12 por encima de la barra. */
+  inset-block-end: calc(var(--esp-12) - var(--esp-32));
+  z-index: var(--capa-fija);
+}
+
+.entreno-empezar .boton {
+  box-shadow: var(--sombra-2);
+}
+
+/* --- Hojas: ficha, cambiar ejercicio, mover de día --- */
+
+.entreno-hoja {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-12);
+  padding-block-end: var(--esp-8);
+  font: var(--tipo-cuerpo);
+  color: var(--color-texto);
+}
+
+.entreno-hoja__intro {
+  font: var(--tipo-secundario);
+  color: var(--color-texto-2);
+}
+
+.entreno-hoja__subtitulo {
+  margin-block-start: var(--esp-8);
+  font: var(--tipo-etiqueta);
+  text-transform: uppercase;
+  letter-spacing: var(--texto-etiqueta-espaciado);
+  color: var(--color-texto-2);
+}
+
+.entreno-hoja__mas {
+  align-self: center;
+}
+
+.entreno-ficha__nombre {
+  font: var(--tipo-titulo-2);
+}
+
+.entreno-ficha__etiquetas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-8);
+}
+
+.entreno-ficha__aviso {
+  font: var(--tipo-nota);
+  color: var(--color-texto-2);
+}
+
+.entreno-ficha__datos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-8);
+  margin: 0;
+}
+
+.entreno-ficha__datos dt {
+  font: var(--tipo-nota-fuerte);
+  color: var(--color-texto-2);
+}
+
+.entreno-ficha__datos dd {
+  margin: 0;
+  font: var(--tipo-cuerpo);
+}
+
+.entreno-ficha__pasos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-8);
+  padding-inline-start: var(--esp-24);
+  list-style: decimal;
+  font: var(--tipo-secundario);
+}
+
+.entreno-ficha__alternativas {
+  display: flex;
+  flex-direction: column;
+}
+
+.entreno-ficha__alternativas > li {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-4);
+  padding-block: var(--esp-12);
+}
+
+.entreno-ficha__alternativas > li + li {
+  border-block-start: var(--grosor-filete) solid var(--color-borde);
+}
+
+.entreno-ficha__no-encaja {
+  font: var(--tipo-nota);
+  color: var(--color-texto-2);
+}
+
+.entreno-opciones {
+  display: flex;
+  flex-direction: column;
+}
+
+.entreno-opciones > li + li {
+  border-block-start: var(--grosor-filete) solid var(--color-borde);
+}
+
+/* --- Sin plan --- */
+
+.entreno-sin-plan {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--esp-12);
+  padding: var(--esp-32) var(--esp-20);
+  border-radius: var(--radio-l);
+  background: var(--color-superficie-1);
+  border: var(--grosor-filete) solid var(--color-borde);
+  text-align: center;
+  --superficie-actual: var(--color-superficie-1);
+  --superficie-hijo: var(--color-superficie-2);
+}
+
+.entreno-sin-plan__icono {
+  color: var(--color-texto-3);
+}
+
+.entreno-sin-plan__titulo {
+  font: var(--tipo-titulo-2);
+  color: var(--color-texto);
+}
+
+.entreno-sin-plan__texto {
+  max-inline-size: var(--vacio-ancho-max);
+  font: var(--tipo-cuerpo);
+  color: var(--color-texto-2);
+}
+
+.entreno-sin-plan .entreno-aviso {
+  align-self: stretch;
+  text-align: start;
+}
+
+.entreno-sin-plan__accion {
+  align-self: stretch;
+  margin-block-start: var(--esp-8);
+}
+
+/* ==========================================================================
+   Modo sesión: pantalla completa, siempre en oscuro (data-tema="oscuro").
+   Solo lima, texto principal y texto secundario; nunca texto terciario.
+   ========================================================================== */
+
+.sesion {
+  position: fixed;
+  inset: 0;
+  z-index: var(--capa-completa);
+  display: flex;
+  justify-content: center;
+  background: var(--color-fondo);
+  color: var(--color-texto);
+  font: var(--tipo-cuerpo);
+  --superficie-actual: var(--color-fondo);
+  --superficie-hijo: var(--color-superficie-1);
+}
+
+.sesion__columna {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-16);
+  inline-size: 100%;
+  max-inline-size: var(--pantalla-ancho-max);
+  block-size: 100%;
+  overflow-y: auto;
+  padding:
+    calc(var(--zona-arriba) + var(--esp-8))
+    calc(var(--esp-margen) + var(--zona-derecha))
+    calc(var(--zona-abajo) + var(--esp-16))
+    calc(var(--esp-margen) + var(--zona-izquierda));
+}
+
+/* El temporizador trae su propio relleno con las zonas seguras. */
+.sesion__columna[data-descanso] {
+  padding: 0;
+}
+
+.sesion__barra {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--esp-16);
+  flex: none;
+}
+
+/* Botones de la barra: 64 × 64, sin contorno, con el icono grande. */
+.sesion__barra .boton--icono.boton--sesion {
+  box-shadow: none;
+}
+
+.sesion__aviso {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-4);
+  flex: none;
+  padding: var(--esp-16);
+  border-radius: var(--radio-l);
+  background: var(--color-superficie-1);
+  font: var(--tipo-secundario);
+}
+
+.sesion__aviso strong {
+  font: var(--tipo-secundario-fuerte);
+}
+
+/* Tercio superior: solo lectura. */
+.sesion__arriba {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-8);
+  flex: none;
+}
+
+.sesion__posicion {
+  font: var(--tipo-etiqueta);
+  text-transform: uppercase;
+  letter-spacing: var(--texto-etiqueta-espaciado);
+  color: var(--color-texto-2);
+}
+
+.sesion__nombre {
+  font: var(--tipo-titulo-1);
+  color: var(--color-texto);
+}
+
+.sesion__contador {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--esp-8);
+}
+
+.sesion__serie {
+  font: var(--tipo-cuerpo-fuerte);
+  font-variant-numeric: var(--cifra-numeros);
+  white-space: nowrap;
+}
+
+.sesion__marcas {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-8);
+}
+
+/* La forma dice el estado: círculo relleno (hecha), pastilla ancha (actual) y círculo hueco (pendiente). */
+.sesion__marca {
+  inline-size: var(--marca-serie);
+  block-size: var(--marca-serie);
+  border-radius: var(--radio-pildora);
+}
+
+.sesion__marca[data-estado="hecha"] {
+  background: var(--color-entreno-trazo);
+}
+
+.sesion__marca[data-estado="actual"] {
+  inline-size: calc(var(--marca-serie) * 2);
+  background: var(--color-texto);
+}
+
+.sesion__marca[data-estado="pendiente"] {
+  box-shadow: inset 0 0 0 var(--grosor-contorno) var(--color-borde-fuerte);
+}
+
+/* Centro: la cifra héroe de la serie. */
+.sesion__centro {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--esp-8);
+  flex: 1 0 auto;
+  padding: var(--esp-16);
+  text-align: center;
+}
+
+.sesion__destello {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radio-l);
+  background: var(--color-entreno);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.sesion__carga {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--esp-8);
+  font: var(--tipo-cuerpo-fuerte);
+}
+
+.sesion__heroe {
+  position: relative;
+}
+
+.sesion__heroe-linea {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  column-gap: var(--esp-8);
+  font: var(--tipo-cifra-heroe);
+  font-variant-numeric: var(--cifra-numeros);
+  color: var(--color-texto);
+}
+
+.sesion__unidad,
+.sesion__por {
+  font: var(--peso-fuerte) var(--unidad-heroe) / var(--cifra-interlineado) var(--fuente-cifras);
+  color: var(--color-texto-2);
+}
+
+.sesion__apoyo {
+  position: relative;
+  max-inline-size: var(--vacio-ancho-max);
+  font: var(--tipo-secundario);
+  color: var(--color-texto-2);
+}
+
+/* Tercio inferior: controles. */
+.sesion__abajo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-16);
+  flex: none;
+  margin-block-start: auto;
+}
+
+/* Paneles: calentamiento, lista, salir, fin. */
+.sesion__panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-12);
+  flex: 1 0 auto;
+}
+
+.sesion__titulo {
+  font: var(--tipo-titulo-1);
+  color: var(--color-texto);
+}
+
+.sesion__texto {
+  font: var(--tipo-cuerpo);
+  color: var(--color-texto-2);
+}
+
+.sesion__marca-fin {
+  display: grid;
+  place-items: center;
+  inline-size: var(--toque-sesion);
+  block-size: var(--toque-sesion);
+  border-radius: var(--radio-pildora);
+  background: var(--color-entreno);
+  color: var(--color-entreno-sobre);
+}
+
+.sesion__experto {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--esp-12);
+  font: var(--tipo-cuerpo);
+}
+
+.sesion__lista {
+  display: flex;
+  flex-direction: column;
+}
+
+.sesion__lista > li + li {
+  border-block-start: var(--grosor-filete) solid var(--color-borde);
+}
+
+.sesion__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--esp-12);
+  min-block-size: var(--fila-alto-min);
+}
+
+.sesion__item-cifra {
+  font: var(--tipo-cifra-fila);
+  font-variant-numeric: var(--cifra-numeros);
+  white-space: nowrap;
+}
+
+.sesion__opcion {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-16);
+  inline-size: 100%;
+  min-block-size: var(--toque-sesion);
+  padding-block: var(--esp-8);
+  text-align: start;
+}
+
+.sesion__opcion-numero {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: var(--avatar-m);
+  block-size: var(--avatar-m);
+  border-radius: var(--radio-pildora);
+  box-shadow: inset 0 0 0 var(--grosor-contorno) var(--color-borde-fuerte);
+  font: var(--tipo-cifra-fila);
+  font-variant-numeric: var(--cifra-numeros);
+}
+
+.sesion__opcion[data-estado="hecho"] .sesion__opcion-numero {
+  box-shadow: none;
+  background: var(--color-entreno-tenue);
+  color: var(--color-entreno-trazo);
+}
+
+.sesion__opcion[data-estado="actual"] .sesion__opcion-numero {
+  box-shadow: none;
+  background: var(--color-entreno);
+  color: var(--color-entreno-sobre);
+}
+
+.sesion__opcion-textos {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+  font: var(--tipo-cuerpo-fuerte);
+}
+
+.sesion__opcion-apoyo {
+  font: var(--tipo-secundario);
+  color: var(--color-texto-2);
+}

@@ -29,6 +29,12 @@ const PantallaDieta = import.meta.env.DEV
   ? lazy(() => import('../Dieta/PantallaDieta').then((modulo) => ({ default: modulo.PantallaDieta })))
   : null;
 
+// Pantallas de Entreno OCULTAS, con la misma técnica: solo en el servidor de desarrollo. Se quitará
+// esta condición cuando el revisor científico apruebe el motor de entrenamiento (docs/estado.md).
+const PantallaEntreno = import.meta.env.DEV
+  ? lazy(() => import('../Entreno/PantallaEntreno').then((modulo) => ({ default: modulo.PantallaEntreno })))
+  : null;
+
 /** Horas a las que cambia el saludo de Hoy (04-voz-y-expertos.md, 4.1). */
 const HORA_DE_TARDE = 13;
 const HORA_DE_NOCHE = 21;
@@ -149,6 +155,10 @@ export function Armazon({ perfil, alRepetirCuestionario, alRestaurar }: ArmazonP
             {pestana === 'dieta' && PantallaDieta ? (
               <Suspense fallback={null}>
                 <PantallaDieta perfil={perfil} alRepetirCuestionario={alRepetirCuestionario} />
+              </Suspense>
+            ) : pestana === 'entreno' && PantallaEntreno ? (
+              <Suspense fallback={null}>
+                <PantallaEntreno perfil={perfil} alRepetirCuestionario={alRepetirCuestionario} />
               </Suspense>
             ) : vacio ? (
               <EstadoVacio
