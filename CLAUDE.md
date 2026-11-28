@@ -69,7 +69,7 @@ El director de proyecto (la sesión principal) reparte el trabajo, integra y ver
 | Fase | Contenido | Estado |
 |---|---|---|
 | 0. Cimientos | Herramientas, GitHub, subagentes, app vacía publicada, sistema de diseño | Cerrada. Publicada en https://adriaxx9-ux.github.io/tandem/ (QA: apta con reservas). Probada por el propietario en su iPhone: instalación, animaciones, los dos temas, carga sin conexión y contraste de tarjetas, sin pegas |
-| 1. Motor y perfil | Fórmulas con pruebas y referencias, cuestionario, Perfil, copia de seguridad | En curso |
+| 1. Motor y perfil | Fórmulas con pruebas y referencias, cuestionario, Perfil, copia de seguridad | Publicada, sin cerrar. Motor aprobado por el revisor científico en dos pasadas. Faltan: QA, validación de los textos nuevos por el redactor, comprobación de los textos de salud por el revisor y la prueba del propietario en el iPhone |
 | 2. Dieta | Alimentos, plan mensual, compra, cambios, registro, escáner, agua, foto del plato con IA mínima | Pendiente |
 | 3. Entrenamiento | Ejercicios con demostraciones, prueba de nivel, plan semanal, modo sesión | Pendiente |
 | 4. Hoy y Progreso | Pantalla Hoy, peso, medidas, fotos, gráficos, rachas, recálculo semanal, vida real, calendario | Pendiente |
@@ -81,4 +81,6 @@ El director de proyecto (la sesión principal) reparte el trabajo, integra y ver
 - `npm run dev` — servidor de desarrollo.
 - `npm test` — pruebas de fórmulas y lógica.
 - `npm run build` — compilar la versión publicable.
+- `npm run test:e2e` — pruebas de extremo a extremo con Playwright (WebKit, 440 × 956). No se ejecutan en GitHub: hay que lanzarlas aquí antes de publicar cambios de pantallas.
+- `node herramientas/alimentos/generar.mjs` — regenera la base de alimentos a partir de `datos-crudos/` (fuera del repositorio).
 - En Windows PowerShell usar `npm.cmd` si la política de scripts bloquea `npm`.

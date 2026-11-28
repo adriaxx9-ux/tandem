@@ -51,3 +51,14 @@
 .simbolo--monocromo .simbolo__nutricion {
   stroke: var(--color-texto);
 }
+
+/* Versión reducida del anillo que se dibuja: aparece entero con un fundido. */
+.simbolo__fundido {
+  animation: aparecer var(--mov-dur-rapida) linear;
+}
+
+/* El punto crece desde su centro. */
+.simbolo__punto {
+  transform-box: fill-box;
+  transform-origin: center;
+}

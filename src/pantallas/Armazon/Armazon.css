@@ -1,0 +1,52 @@
+/* Armazón de la app: cabecera, contenido desplazable y barra inferior. Solo tokens. */
+
+.armazon {
+  position: fixed;
+  inset: 0;
+  max-inline-size: var(--pantalla-ancho-max);
+  margin-inline: auto;
+  background: var(--color-fondo);
+  overflow: hidden;
+  /* La cabecera y la barra (position: fixed) se colocan respecto a esta pantalla. */
+  contain: layout;
+}
+
+.armazon__raiz {
+  position: absolute;
+  inset: 0;
+}
+
+.armazon__desplazable {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-16);
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding-block: calc(var(--cabecera-total) + var(--esp-8)) calc(var(--barra-total) + var(--esp-32));
+  padding-inline: calc(var(--esp-margen) + var(--zona-izquierda)) calc(var(--esp-margen) + var(--zona-derecha));
+}
+
+.armazon__desplazable > * {
+  flex: none;
+}
+
+.armazon__fecha {
+  font: var(--tipo-secundario);
+  color: var(--color-texto-2);
+}
+
+.armazon__titulo {
+  font: var(--tipo-titulo-2);
+  color: var(--color-texto);
+}
+
+/* Perfil: un nivel por encima de la barra inferior, a pantalla completa. */
+.armazon__detalle {
+  position: absolute;
+  inset: 0;
+  z-index: var(--capa-completa);
+  background: var(--color-fondo);
+}

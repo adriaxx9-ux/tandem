@@ -9,6 +9,9 @@ playwright-report/
 .DS_Store
 Thumbs.db
 
+# Datos descargados sin procesar (USDA, free-exercise-db): no van al repositorio
+datos-crudos/
+
 # Datos personales: nunca al repositorio
 *.copia.json
 copias/

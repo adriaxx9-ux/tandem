@@ -1,0 +1,108 @@
+.campo {
+  display: flex;
+  flex-direction: column;
+  inline-size: 100%;
+}
+
+.campo__rotulo {
+  margin-block-end: var(--esp-8);
+  font: var(--tipo-secundario);
+  color: var(--color-texto-2);
+}
+
+.campo__caja {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.campo__entrada {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  inline-size: 100%;
+  block-size: var(--alto-control-m);
+  margin: 0;
+  padding-block: 0;
+  padding-inline: var(--esp-16);
+  border: 0;
+  border-radius: var(--radio-m);
+  /* Fondo: el nivel siguiente al del contenedor (superficie 2 sobre tarjeta, 3 dentro de una hoja). */
+  background: var(--superficie-hijo);
+  box-shadow: inset 0 0 0 var(--grosor-filete) var(--color-borde);
+  font: var(--tipo-cuerpo);
+  color: var(--color-texto);
+  -webkit-appearance: none;
+  appearance: none;
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.campo__entrada::placeholder {
+  color: var(--color-texto-3);
+  opacity: 1;
+}
+
+/* El foco se marca con el contorno del dominio, también al tocar (6.10). */
+.campo__entrada:focus,
+.campo__entrada:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 var(--grosor-contorno) var(--dom-trazo);
+}
+
+.campo__entrada:disabled {
+  box-shadow: none;
+  color: var(--color-texto-3);
+}
+
+/* Fecha: Safari centra el valor y le da su propio alto; se alinea como el resto de campos. */
+.campo__entrada[type='date'] {
+  display: flex;
+  align-items: center;
+  text-align: start;
+}
+
+.campo__entrada[type='date']::-webkit-date-and-time-value {
+  text-align: start;
+}
+
+/* Con icono a la derecha (aviso de error o calendario), el texto le deja sitio. */
+.campo[data-error] .campo__entrada,
+.campo[data-tipo='date'] .campo__entrada {
+  padding-inline-end: calc(var(--esp-16) + var(--icono-s) + var(--esp-8));
+}
+
+.campo[data-error] .campo__entrada {
+  box-shadow: inset 0 0 0 var(--grosor-contorno) var(--color-peligro-trazo);
+}
+
+.campo__adorno {
+  position: absolute;
+  inset-inline-end: var(--esp-16);
+  color: var(--color-texto-2);
+  pointer-events: none;
+}
+
+.campo__adorno--aviso {
+  color: var(--color-peligro-trazo);
+}
+
+/* El indicador de calendario propio del navegador se oculta: ya está el icono. */
+.campo__entrada[type='date']::-webkit-calendar-picker-indicator {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  margin: 0;
+  padding: 0;
+  opacity: 0;
+}
+
+.campo__nota {
+  margin-block-start: var(--esp-4);
+  font: var(--tipo-nota);
+  color: var(--color-texto-2);
+}
+
+.campo[data-error] .campo__nota {
+  color: var(--color-peligro-trazo);
+}

@@ -1,0 +1,388 @@
+import type { FormEvent } from 'react';
+import { LIMITES } from '../../motor/validacion';
+import { AvatarExperto } from '../../ui/AvatarExperto';
+import type { Experto } from '../../ui/AvatarExperto';
+import { Boton } from '../../ui/Boton';
+import { CampoTexto } from '../../ui/CampoTexto';
+import { formatearFecha, sumarDias } from '../../ui/fecha';
+import { formatearCifra } from '../../ui/formato';
+import { ControlDeLista, ControlDeNumero, ControlDeOpcion, ControlSiNo } from './Controles';
+import { VOZ } from './Pasos';
+import { DOMINIO_DE_TRAMO, Recuadro, Titulo } from './Piezas';
+import {
+  NOMBRE_DE_TRAMO,
+  conRitmoPrudente,
+  edadAdmitida,
+  estaCompleta,
+  evaluarPlazoElegido,
+  referenciaDelPesoDeseado,
+} from './preguntas';
+import type { Pregunta, PreguntaDeNumero, Tramo } from './preguntas';
+import type { Campo, Respuestas } from './respuestas';
+
+const EXPERTO_DE_TRAMO: Partial<Record<Tramo, Experto>> = { comida: 'nutricionista', entreno: 'entrenador' };
+
+/** Días de una semana, para pasar a fecha las semanas que da el motor. */
+const DIAS_POR_SEMANA = 7;
+
+/** Lo que cambia una respuesta: los campos que se fijan (o se borran, con `undefined`). */
+export type Cambio = Partial<{ [C in keyof Respuestas]: Respuestas[C] | undefined }>;
+
+interface PantallaDePreguntaProps {
+  pregunta: Pregunta;
+  /** Las respuestas, con la posición de partida ya puesta en la pregunta numérica que se está viendo. */
+  respuestas: Respuestas;
+  hoy: string;
+  /** Primera pregunta de su tramo: el experto lo presenta. */
+  abreTramo: boolean;
+  /** Se llegó desde el resumen: el botón guarda y vuelve a él. */
+  editando: boolean;
+  alCambiar: (cambio: Cambio) => void;
+  alContinuar: () => void;
+  alSaltar: () => void;
+  alIrA: (campo: Campo) => void;
+}
+
+/** Una pregunta del cuestionario: la pinta a partir de su definición con el control genérico de su tipo. */
+export function PantallaDePregunta({
+  pregunta,
+  respuestas,
+  hoy,
+  abreTramo,
+  editando,
+  alCambiar,
+  alContinuar,
+  alSaltar,
+  alIrA,
+}: PantallaDePreguntaProps) {
+  const dominio = DOMINIO_DE_TRAMO[pregunta.tramo];
+  const experto = EXPERTO_DE_TRAMO[pregunta.tramo];
+  const completa = estaCompleta(pregunta, respuestas, hoy);
+
+  const enviar = (evento: FormEvent): void => {
+    evento.preventDefault();
+    if (completa) alContinuar();
+  };
+
+  return (
+    <form className="arranque__lienzo" onSubmit={enviar} noValidate>
+      <div className="arranque__cuerpo">
+        {experto && abreTramo ? (
+          <div className="arranque__presenta">
+            <AvatarExperto experto={experto} decorativo />
+            <p className="arranque__presenta-texto">{VOZ[experto].tramo}</p>
+          </div>
+        ) : (
+          <p className="arranque__tramo" data-dominio={dominio}>
+            {experto && <AvatarExperto experto={experto} tamano="s" decorativo />}
+            {NOMBRE_DE_TRAMO[pregunta.tramo]}
+          </p>
+        )}
+
+        <Titulo>{pregunta.titulo}</Titulo>
+        {pregunta.ayuda && <p className="arranque__apoyo">{pregunta.ayuda}</p>}
+
+        <div className="arranque__control">
+          <Control pregunta={pregunta} respuestas={respuestas} hoy={hoy} alCambiar={alCambiar} />
+        </div>
+
+        {pregunta.campo === 'pesoDeseadoKg' && pregunta.tipo === 'numero' && (
+          <RespuestaAlPesoDeseado
+            pregunta={pregunta}
+            respuestas={respuestas}
+            hoy={hoy}
+            alCambiar={alCambiar}
+            alIrA={alIrA}
+          />
+        )}
+        {pregunta.campo === 'fechaLimite' && (
+          <RespuestaAlPlazo respuestas={respuestas} hoy={hoy} alCambiar={alCambiar} alIrA={alIrA} />
+        )}
+      </div>
+
+      <div className="arranque__pie">
+        {pregunta.opcional && (
+          <Boton variante="texto" onClick={alSaltar}>
+            Saltar por ahora
+          </Boton>
+        )}
+        <Boton type="submit" anchoCompleto dominio={dominio} disabled={!completa}>
+          {editando ? 'Guardar' : 'Continuar'}
+        </Boton>
+      </div>
+    </form>
+  );
+}
+
+interface ControlProps {
+  pregunta: Pregunta;
+  respuestas: Respuestas;
+  hoy: string;
+  alCambiar: (cambio: Cambio) => void;
+}
+
+function Control({ pregunta, respuestas, hoy, alCambiar }: ControlProps) {
+  const dominio = DOMINIO_DE_TRAMO[pregunta.tramo];
+
+  switch (pregunta.tipo) {
+    case 'texto':
+      return (
+        <CampoTexto
+          rotulo={pregunta.rotulo}
+          rotuloOculto
+          valor={respuestas[pregunta.campo] ?? ''}
+          alCambiar={(valor) => alCambiar({ [pregunta.campo]: valor })}
+          dominio={dominio}
+          placeholder={pregunta.ejemplo}
+          maxLength={pregunta.longitudMaxima}
+          autoComplete="off"
+          autoCapitalize="words"
+          enterKeyHint="next"
+        />
+      );
+
+    case 'sino':
+      return (
+        <ControlSiNo
+          etiqueta={pregunta.titulo}
+          valor={respuestas[pregunta.campo]}
+          alCambiar={(valor) => alCambiar({ [pregunta.campo]: valor })}
+          si={pregunta.si}
+          no={pregunta.no}
+          dominio={dominio}
+        />
+      );
+
+    case 'opcion':
+      return (
+        <ControlDeOpcion
+          etiqueta={pregunta.titulo}
+          opciones={pregunta.opciones}
+          valor={respuestas[pregunta.campo]}
+          alCambiar={(valor) => alCambiar({ [pregunta.campo]: valor })}
+          dominio={dominio}
+        />
+      );
+
+    case 'lista':
+      return (
+        <ControlDeLista
+          etiqueta={pregunta.titulo}
+          opciones={pregunta.opciones}
+          valor={respuestas[pregunta.campo] ?? []}
+          alCambiar={(valor) => alCambiar({ [pregunta.campo]: valor })}
+          conOtro={pregunta.conOtro}
+          longitudMaxima={pregunta.longitudMaxima}
+          dominio={dominio}
+        />
+      );
+
+    case 'numero': {
+      const limites = pregunta.limites(respuestas);
+      return (
+        <ControlDeNumero
+          etiqueta={pregunta.rotulo}
+          valor={respuestas[pregunta.campo] ?? pregunta.partida(respuestas, limites)}
+          alCambiar={(valor) => alCambiar({ [pregunta.campo]: valor })}
+          limites={limites}
+          paso={pregunta.paso}
+          pasoDeRegla={pregunta.pasoDeRegla}
+          decimales={pregunta.decimales}
+          unidad={pregunta.unidad}
+          dominio={dominio}
+        />
+      );
+    }
+
+    case 'fecha': {
+      const { min, max } = pregunta.limites(hoy);
+      const valor = respuestas[pregunta.campo] ?? '';
+      const fueraDeEdad = pregunta.campo === 'fechaNacimiento' && valor !== '' && !edadAdmitida(valor, hoy);
+      return (
+        <CampoTexto
+          type="date"
+          rotulo={pregunta.rotulo}
+          rotuloOculto
+          valor={valor}
+          // Al vaciar el campo, la respuesta se borra: una fecha a medias no es una respuesta.
+          alCambiar={(nuevo) => alCambiar({ [pregunta.campo]: nuevo === '' ? undefined : nuevo })}
+          dominio={dominio}
+          min={min}
+          max={max}
+          error={
+            fueraDeEdad
+              ? `La app está pensada para personas de ${LIMITES.edad.min} a ${LIMITES.edad.max} años. Revisa la fecha.`
+              : undefined
+          }
+        />
+      );
+    }
+  }
+}
+
+/** Redondea hacia arriba a los decimales que se muestran, para que el peso propuesto nunca quede por debajo del mínimo. */
+function porArriba(valor: number, decimales: number): number {
+  const factor = 10 ** decimales;
+  return Math.ceil(valor * factor - 1e-9) / factor;
+}
+
+/** Decimales con los que se escribe un peso corporal. */
+const DECIMALES_DE_PESO = 1;
+
+interface RespuestaAlPesoDeseadoProps {
+  pregunta: PreguntaDeNumero;
+  respuestas: Respuestas;
+  hoy: string;
+  alCambiar: (cambio: Cambio) => void;
+  alIrA: (campo: Campo) => void;
+}
+
+/** Lo que dice el motor del peso deseado, al momento. */
+function RespuestaAlPesoDeseado({ pregunta, respuestas, hoy, alCambiar, alIrA }: RespuestaAlPesoDeseadoProps) {
+  const referencia = referenciaDelPesoDeseado(respuestas, hoy);
+  if (!referencia) return null;
+
+  const cambiarObjetivo = (
+    <Boton variante="secundario" tamano="compacto" onClick={() => alIrA('objetivoTipo')}>
+      Cambiar objetivo
+    </Boton>
+  );
+
+  if (referencia.avisos.includes('peso-actual-bajo')) {
+    return (
+      <Recuadro estado="mal" accion={cambiarObjetivo}>
+        Tu peso actual ya es bajo para tu altura. En ese caso la app no planifica una pérdida de peso.
+      </Recuadro>
+    );
+  }
+
+  if (referencia.avisos.includes('peso-deseado-bajo')) {
+    const minimo = porArriba(referencia.pesoMinimoKg, DECIMALES_DE_PESO);
+    const minimoEnTexto = formatearCifra(minimo, DECIMALES_DE_PESO);
+    const cabe = minimo <= pregunta.limites(respuestas).max;
+    return (
+      <Recuadro
+        estado="mal"
+        accion={
+          cabe ? (
+            <Boton variante="secundario" tamano="compacto" onClick={() => alCambiar({ pesoDeseadoKg: minimo })}>
+              {`Usar ${minimoEnTexto} kg`}
+            </Boton>
+          ) : (
+            cambiarObjetivo
+          )
+        }
+      >
+        Ese peso es bajo para tu altura. El más bajo que la app acepta como objetivo son {minimoEnTexto}&nbsp;kg.
+      </Recuadro>
+    );
+  }
+
+  if (referencia.objetivo === 'mantener') return null;
+  return (
+    <Recuadro estado="nota">
+      Al ritmo recomendado serían unas {formatearCifra(referencia.semanasRecomendadas)}&nbsp;semanas.
+    </Recuadro>
+  );
+}
+
+interface RespuestaAlPlazoProps {
+  respuestas: Respuestas;
+  hoy: string;
+  alCambiar: (cambio: Cambio) => void;
+  alIrA: (campo: Campo) => void;
+}
+
+/** Lo que dice el motor del plazo elegido, al momento. Con un plazo no saludable ofrece el seguro. */
+function RespuestaAlPlazo({ respuestas, hoy, alCambiar, alIrA }: RespuestaAlPlazoProps) {
+  const referencia = referenciaDelPesoDeseado(respuestas, hoy);
+  if (!referencia) return null;
+  const fechaTras = (semanas: number): string => sumarDias(hoy, semanas * DIAS_POR_SEMANA);
+
+  if (respuestas.fechaLimite === undefined) {
+    const recomendada = fechaTras(referencia.semanasRecomendadas);
+    return (
+      <Recuadro
+        estado="nota"
+        accion={
+          <Boton variante="secundario" tamano="compacto" onClick={() => alCambiar({ fechaLimite: recomendada })}>
+            Usar esa fecha
+          </Boton>
+        }
+      >
+        Al ritmo recomendado serían unas {formatearCifra(referencia.semanasRecomendadas)}&nbsp;semanas: hasta el{' '}
+        {formatearFecha(recomendada)}.
+      </Recuadro>
+    );
+  }
+
+  const plazo = evaluarPlazoElegido(respuestas, hoy);
+  if (!plazo) return <Recuadro estado="mal">Esa fecha ya ha pasado. Elige una posterior a hoy.</Recuadro>;
+
+  const { evaluacion } = plazo;
+  const cambiarPeso = (
+    <Boton variante="secundario" tamano="compacto" onClick={() => alIrA('pesoDeseadoKg')}>
+      Cambiar el peso
+    </Boton>
+  );
+
+  if (!plazo.coherente || evaluacion.objetivo === 'mantener') {
+    return (
+      <Recuadro estado="mal" accion={cambiarPeso}>
+        El peso deseado no encaja con el objetivo que has elegido. Revísalo para poder seguir.
+      </Recuadro>
+    );
+  }
+  if (evaluacion.avisos.includes('peso-actual-bajo')) {
+    return (
+      <Recuadro
+        estado="mal"
+        accion={
+          <Boton variante="secundario" tamano="compacto" onClick={() => alIrA('objetivoTipo')}>
+            Cambiar objetivo
+          </Boton>
+        }
+      >
+        Tu peso actual ya es bajo para tu altura. En ese caso la app no planifica una pérdida de peso.
+      </Recuadro>
+    );
+  }
+  if (evaluacion.avisos.includes('peso-deseado-bajo')) {
+    return (
+      <Recuadro estado="mal" accion={cambiarPeso}>
+        El peso deseado es bajo para tu altura. El más bajo que la app acepta como objetivo son{' '}
+        {formatearCifra(porArriba(evaluacion.pesoMinimoKg, DECIMALES_DE_PESO), DECIMALES_DE_PESO)}&nbsp;kg.
+      </Recuadro>
+    );
+  }
+
+  const ritmo = formatearCifra(evaluacion.ritmoPctSemana, 2);
+  if (evaluacion.avisos.includes('ritmo-por-encima-del-maximo')) {
+    const segura = fechaTras(evaluacion.semanasMinimas);
+    return (
+      <Recuadro
+        estado="mal"
+        accion={
+          <Boton variante="secundario" tamano="compacto" onClick={() => alCambiar({ fechaLimite: segura })}>
+            Usar el plazo seguro
+          </Boton>
+        }
+      >
+        Ese plazo es demasiado corto: exige cambiar un {ritmo}&nbsp;% de tu peso cada semana, más de lo que la app
+        considera saludable{conRitmoPrudente(respuestas, hoy) ? ' con tu edad o con lo que has indicado sobre tu salud' : ''}.
+        El plazo seguro más corto son {formatearCifra(evaluacion.semanasMinimas)}&nbsp;semanas: hasta el{' '}
+        {formatearFecha(segura)}.
+      </Recuadro>
+    );
+  }
+
+  const verbo = evaluacion.objetivo === 'perder-grasa' ? 'Perder' : 'Ganar';
+  const kilos = formatearCifra(Math.abs(evaluacion.kgTotales), 1);
+  const semanas = formatearCifra(plazo.semanas, plazo.semanas < 1 ? 1 : 0);
+  return (
+    <Recuadro estado="bien">
+      Plazo saludable. {verbo} {kilos}&nbsp;kg en unas {semanas}&nbsp;semanas supone un {ritmo}&nbsp;% de tu peso cada
+      semana.
+    </Recuadro>
+  );
+}

@@ -1,0 +1,492 @@
+id	nombre	categoria	estado	fdcId	conjunto	descripcion en USDA	nutriente de energia	kcal	proteinaG	grasaG	carbohidratosG	fibraG	dieta mas estricta	alergenos	raciones	nota
+acelgas-crudas	Acelgas	verduras	crudo	169991	sr-legacy	Chard, swiss, raw	1008	19	1.8	0.2	3.74	1.6	vegana		1 ración=150	
+acelgas-cocidas	Acelgas	verduras	cocido	170401	sr-legacy	Chard, swiss, cooked, boiled, drained, without salt	1008	20	1.88	0.08	4.13	2.1	vegana		1 plato=200	
+ajo	Ajo	verduras	crudo	169230	sr-legacy	Garlic, raw	1008	149	6.36	0.5	33.1	2.1	vegana		1 diente=4	
+alcachofa-cruda	Alcachofa	verduras	crudo	169205	sr-legacy	Artichokes, (globe or french), raw	1008	47	3.27	0.15	10.5	5.4	vegana		1 alcachofa (parte comestible)=60; 1 ración=150	
+alcachofa-cocida	Alcachofa	verduras	cocido	168386	sr-legacy	Artichokes, (globe or french), cooked, boiled, drained, without salt	1008	53	2.89	0.34	12	5.7	vegana		1 ración=150	
+apio	Apio	verduras	crudo	169988	sr-legacy	Celery, raw	1008	14	0.69	0.17	2.97	1.6	vegana	apio	1 rama=40; 1 ración=100	
+berenjena-cruda	Berenjena	verduras	crudo	169228	sr-legacy	Eggplant, raw	1008	25	0.98	0.18	5.88	3	vegana		1 berenjena mediana=300; 1 ración=150	
+berenjena-cocida	Berenjena	verduras	cocido	169229	sr-legacy	Eggplant, cooked, boiled, drained, without salt	1008	35	0.83	0.23	8.73	2.5	vegana		1 ración=150	
+berros	Berros	verduras	crudo	170068	sr-legacy	Watercress, raw	1008	11	2.3	0.1	1.29	0.5	vegana		1 ración de ensalada=50	
+brocoli-crudo	Brócoli	verduras	crudo	170379	sr-legacy	Broccoli, raw	1008	34	2.82	0.37	6.64	2.6	vegana		1 ración=200	
+brocoli-cocido	Brócoli	verduras	cocido	169967	sr-legacy	Broccoli, cooked, boiled, drained, without salt	1008	35	2.38	0.41	7.18	3.3	vegana		1 plato=200	
+calabacin-crudo	Calabacín	verduras	crudo	169291	sr-legacy	Squash, summer, zucchini, includes skin, raw	1008	17	1.21	0.32	3.11	1	vegana		1 calabacín mediano=250; 1 ración=150	
+calabacin-cocido	Calabacín	verduras	cocido	169292	sr-legacy	Squash, summer, zucchini, includes skin, cooked, boiled, drained, without salt	1008	15	1.14	0.36	2.69	1	vegana		1 plato=200	
+calabaza-cruda	Calabaza	verduras	crudo	168448	sr-legacy	Pumpkin, raw	1008	26	1	0.1	6.5	0.5	vegana		1 ración=200	
+calabaza-cocida	Calabaza	verduras	cocido	168449	sr-legacy	Pumpkin, cooked, boiled, drained, without salt	1008	20	0.72	0.07	4.9	1.1	vegana		1 plato=200	
+calabaza-cacahuete-cruda	Calabaza cacahuete	verduras	crudo	169295	sr-legacy	Squash, winter, butternut, raw	1008	45	1	0.1	11.7	2	vegana		1 ración=200	
+calabaza-cacahuete-asada	Calabaza cacahuete	verduras	asado	169296	sr-legacy	Squash, winter, butternut, cooked, baked, without salt	1008	40	0.9	0.09	10.5	3.2	vegana		1 ración=200	
+canonigos	Canónigos	verduras	crudo	169219	sr-legacy	Cornsalad, raw	1008	21	2	0.4	3.6		vegana		1 ración de ensalada=50	
+cebolla-cruda	Cebolla	verduras	crudo	170000	sr-legacy	Onions, raw	1008	40	1.1	0.1	9.34	1.7	vegana		1 cebolla mediana=150; 1/2 cebolla=75	
+cebolla-cocida	Cebolla	verduras	cocido	170001	sr-legacy	Onions, cooked, boiled, drained, without salt	1008	44	1.36	0.19	10.2	1.4	vegana		1 ración=100	
+cebolla-morada	Cebolla morada	verduras	crudo	790577	foundation	Onions, red, raw	1008	44	0.94	0.1	9.93	2.2	vegana		1 cebolla mediana=150; 1/2 cebolla=75	
+cebolleta	Cebolleta	verduras	crudo	170005	sr-legacy	Onions, spring or scallions (includes tops and bulb), raw	1008	32	1.83	0.19	7.34	2.6	vegana		1 cebolleta=25	
+chalota	Chalota	verduras	crudo	170499	sr-legacy	Shallots, raw	1008	72	2.5	0.1	16.8	3.2	vegana		1 chalota=25	
+champinones-crudos	Champiñones	verduras	crudo	169251	sr-legacy	Mushrooms, white, raw	1008	22	3.09	0.34	3.26	1	vegana		1 ración=150	
+champinones-cocidos	Champiñones	verduras	cocido	169252	sr-legacy	Mushrooms, white, cooked, boiled, drained, without salt	1008	28	2.17	0.47	5.29	2.2	vegana		1 ración=150	
+champinones-conserva	Champiñones en conserva, escurridos	verduras	conserva	169254	sr-legacy	Mushrooms, canned, drained solids	1008	25	1.87	0.29	5.09	2.4	vegana		1 lata pequeña escurrida=115	
+setas-shiitake	Setas shiitake	verduras	crudo	169242	sr-legacy	Mushrooms, shiitake, raw	1008	34	2.24	0.49	6.79	2.5	vegana		1 ración=100	
+setas-de-ostra	Setas de ostra	verduras	crudo	168580	sr-legacy	Mushrooms, oyster, raw	1008	33	3.31	0.41	6.09	2.3	vegana		1 ración=150	
+setas-de-cardo	Setas de cardo	verduras	crudo	2003599	foundation	Mushroom, king oyster	2047	46.4	2.41	0.308	8.5	3.01	vegana		1 ración=150	La energía de este alimento es la de "Atwater General Factors" (Foundation Foods no trae el valor 1008).
+col-repollo-cruda	Repollo	verduras	crudo	169975	sr-legacy	Cabbage, raw	1008	25	1.28	0.1	5.8	2.5	vegana		1 ración=150	
+col-repollo-cocida	Repollo	verduras	cocido	169976	sr-legacy	Cabbage, cooked, boiled, drained, without salt	1008	23	1.27	0.06	5.51	1.9	vegana		1 plato=200	
+col-lombarda	Lombarda	verduras	crudo	169977	sr-legacy	Cabbage, red, raw	1008	31	1.43	0.16	7.37	2.1	vegana		1 ración=100	
+col-rizada	Col rizada	verduras	crudo	170388	sr-legacy	Cabbage, savoy, raw	1008	27	2	0.1	6.1	3.1	vegana		1 ración=150	
+kale	Kale	verduras	crudo	168421	sr-legacy	Kale, raw	1008	35	2.92	1.49	4.42	4.1	vegana		1 ración=80	
+coles-de-bruselas-crudas	Coles de Bruselas	verduras	crudo	170383	sr-legacy	Brussels sprouts, raw	1008	43	3.38	0.3	8.95	3.8	vegana		1 ración=150	
+coles-de-bruselas-cocidas	Coles de Bruselas	verduras	cocido	169971	sr-legacy	Brussels sprouts, cooked, boiled, drained, without salt	1008	36	2.55	0.5	7.1	2.6	vegana		1 ración=150	
+coliflor-cruda	Coliflor	verduras	crudo	169986	sr-legacy	Cauliflower, raw	1008	25	1.92	0.28	4.97	2	vegana		1 ración=200	
+coliflor-cocida	Coliflor	verduras	cocido	170397	sr-legacy	Cauliflower, cooked, boiled, drained, without salt	1008	23	1.84	0.45	4.11	2.3	vegana		1 plato=200	
+endibia	Endibia	verduras	crudo	170404	sr-legacy	Chicory, witloof, raw	1008	17	0.9	0.1	4	3.1	vegana		1 endibia=100	
+escarola	Escarola	verduras	crudo	168412	sr-legacy	Endive, raw	1008	17	1.25	0.2	3.35	3.1	vegana		1 ración de ensalada=80	
+esparragos-verdes-crudos	Espárragos verdes	verduras	crudo	168389	sr-legacy	Asparagus, raw	1008	20	2.2	0.12	3.88	2.1	vegana		1 manojo=250; 1 ración=150	
+esparragos-verdes-cocidos	Espárragos verdes	verduras	cocido	168390	sr-legacy	Asparagus, cooked, boiled, drained	1008	22	2.4	0.22	4.11	2	vegana		1 ración=150	
+espinacas-crudas	Espinacas	verduras	crudo	168462	sr-legacy	Spinach, raw	1008	23	2.86	0.39	3.63	2.2	vegana		1 ración de ensalada=50; 1 bolsa=300	
+espinacas-cocidas	Espinacas	verduras	cocido	168463	sr-legacy	Spinach, cooked, boiled, drained, without salt	1008	23	2.97	0.26	3.75	2.4	vegana		1 plato=200	
+espinacas-congeladas-cocidas	Espinacas congeladas	verduras	cocido	169288	sr-legacy	Spinach, frozen, chopped or leaf, cooked, boiled, drained, without salt	1008	34	4.01	0.87	4.8	3.7	vegana		1 plato=200	
+guisantes-crudos	Guisantes frescos	verduras	crudo	170419	sr-legacy	Peas, green, raw	1008	81	5.42	0.4	14.4	5.7	vegana		1 ración=120	
+guisantes-cocidos	Guisantes frescos	verduras	cocido	170420	sr-legacy	Peas, green, cooked, boiled, drained, without salt	1008	84	5.36	0.22	15.6	5.5	vegana		1 ración=150	
+guisantes-congelados-cocidos	Guisantes congelados	verduras	cocido	170017	sr-legacy	Peas, green, frozen, cooked, boiled, drained, without salt	1008	78	5.15	0.27	14.3	4.5	vegana		1 ración=150	
+guisantes-conserva	Guisantes en conserva, escurridos	verduras	conserva	170015	sr-legacy	Peas, green, canned, drained solids, rinsed in tap water	1008	71	4.33	0.95	11.8		vegana		1 ración=150	
+habas-frescas	Habas frescas	verduras	crudo	170377	sr-legacy	Broadbeans, immature seeds, raw	1008	72	5.6	0.6	11.7	4.2	vegana		1 ración=120	
+hinojo	Hinojo	verduras	crudo	169385	sr-legacy	Fennel, bulb, raw	1008	31	1.24	0.2	7.3	3.1	vegana		1 bulbo=230; 1 ración=100	
+judias-verdes-crudas	Judías verdes	verduras	crudo	169961	sr-legacy	Beans, snap, green, raw	1008	31	1.83	0.22	6.97	2.7	vegana		1 ración=200	
+judias-verdes-cocidas	Judías verdes	verduras	cocido	169141	sr-legacy	Beans, snap, green, cooked, boiled, drained, without salt	1008	35	1.89	0.28	7.88	3.2	vegana		1 plato=200	
+judias-verdes-conserva	Judías verdes en conserva, escurridas	verduras	conserva	169143	sr-legacy	Beans, snap, green, canned, regular pack, drained solids	1008	21	1.05	0.41	4.19	1.9	vegana		1 ración=150	
+lechuga-romana	Lechuga romana	verduras	crudo	169247	sr-legacy	Lettuce, cos or romaine, raw	1008	17	1.23	0.3	3.29	2.1	vegana		1 ración de ensalada=80	
+lechuga-iceberg	Lechuga iceberg	verduras	crudo	169248	sr-legacy	Lettuce, iceberg (includes crisphead types), raw	1008	14	0.9	0.14	2.97	1.2	vegana		1 ración de ensalada=80	
+maiz-dulce-cocido	Maíz dulce	verduras	cocido	169999	sr-legacy	Corn, sweet, yellow, cooked, boiled, drained, without salt	1008	96	3.41	1.5	21	2.4	vegana		1 mazorca (grano)=100	
+maiz-dulce-conserva	Maíz dulce en conserva, escurrido	verduras	conserva	169214	sr-legacy	Corn, sweet, yellow, canned, whole kernel, drained solids	1008	67	2.29	1.22	14.3	2	vegana		1 lata pequeña escurrida=140; 2 cucharadas=40	
+nabo	Nabo	verduras	crudo	170465	sr-legacy	Turnips, raw	1008	28	0.9	0.1	6.43	1.8	vegana		1 nabo=120	
+pepino-con-piel	Pepino con piel	verduras	crudo	168409	sr-legacy	Cucumber, with peel, raw	1008	15	0.65	0.11	3.63	0.5	vegana		1 pepino=200; 1 ración=100	
+pepino-pelado	Pepino pelado	verduras	crudo	169225	sr-legacy	Cucumber, peeled, raw	1008	10	0.59	0.16	2.16	0.7	vegana		1 pepino=180; 1 ración=100	
+pimiento-rojo-crudo	Pimiento rojo	verduras	crudo	170108	sr-legacy	Peppers, sweet, red, raw	1008	26	0.99	0.3	6.03	2.1	vegana		1 pimiento mediano=160; 1 ración=100	
+pimiento-rojo-cocido	Pimiento rojo	verduras	cocido	170110	sr-legacy	Peppers, sweet, red, cooked, boiled, drained, without salt	1008	28	0.92	0.2	6.7	1.2	vegana		1 ración=100	
+pimiento-verde-crudo	Pimiento verde	verduras	crudo	170427	sr-legacy	Peppers, sweet, green, raw	1008	20	0.86	0.17	4.64	1.7	vegana		1 pimiento italiano=70; 1 ración=100	
+pimiento-amarillo	Pimiento amarillo	verduras	crudo	169383	sr-legacy	Peppers, sweet, yellow, raw	1008	27	1	0.21	6.32	0.9	vegana		1 pimiento mediano=160; 1 ración=100	
+pimiento-rojo-conserva	Pimiento rojo en conserva	verduras	conserva	168559	sr-legacy	Pimento, canned	1008	23	1.1	0.3	5.1	1.9	vegana		1 ración=60	DUDOSO variedad: el dato es de pimiento morrón en lata de EE. UU.; el piquillo asado puede diferir.
+puerro-crudo	Puerro	verduras	crudo	169246	sr-legacy	Leeks, (bulb and lower leaf-portion), raw	1008	61	1.5	0.3	14.2	1.8	vegana		1 puerro (parte blanca)=90	
+puerro-cocido	Puerro	verduras	cocido	168426	sr-legacy	Leeks, (bulb and lower leaf-portion), cooked, boiled, drained, without salt	1008	31	0.81	0.2	7.62	1	vegana		1 ración=120	
+rabanos	Rábanos	verduras	crudo	169276	sr-legacy	Radishes, raw	1008	16	0.68	0.1	3.4	1.6	vegana		1 rábano=10; 1 ración=60	
+remolacha-cruda	Remolacha	verduras	crudo	169145	sr-legacy	Beets, raw	1008	43	1.61	0.17	9.56	2.8	vegana		1 remolacha=100	
+remolacha-cocida	Remolacha	verduras	cocido	169146	sr-legacy	Beets, cooked, boiled, drained	1008	44	1.68	0.18	9.96	2	vegana		1 remolacha=100	
+remolacha-conserva	Remolacha en conserva, escurrida	verduras	conserva	169966	sr-legacy	Beets, canned, drained solids	1008	31	0.91	0.14	7.21	1.8	vegana		1 ración=100	
+rucula	Rúcula	verduras	crudo	169387	sr-legacy	Arugula, raw	1008	25	2.58	0.66	3.65	1.6	vegana		1 ración de ensalada=40	
+tomate	Tomate	verduras	crudo	170457	sr-legacy	Tomatoes, red, ripe, raw, year round average	1008	18	0.88	0.2	3.89	1.2	vegana		1 tomate mediano=150; 1 rodaja=20	
+tomate-cherry	Tomate cherry	verduras	crudo	321360	foundation	Tomatoes, grape, raw	1008	27	0.83	0.63	5.51	2.1	vegana		1 unidad=12; 1 ración=120	El dato es de tomate tipo uva (grape), muy parecido al cherry.
+tomate-triturado-conserva	Tomate triturado en conserva	verduras	conserva	170501	sr-legacy	Tomatoes, crushed, canned	1008	32	1.64	0.28	7.29	1.9	vegana		1 lata=400; 1 ración=100	
+tomate-entero-conserva	Tomate entero pelado en conserva	verduras	conserva	170051	sr-legacy	Tomatoes, red, ripe, canned, packed in tomato juice	1008	16	0.79	0.25	3.47	1.9	vegana		1 lata=400; 1 ración=100	
+tomate-tamizado	Tomate tamizado (passata)	verduras	conserva	170460	sr-legacy	Tomato products, canned, puree, without salt added	1008	38	1.65	0.21	8.98	1.9	vegana		1 ración=100	
+tomate-concentrado	Tomate concentrado	verduras	conserva	170459	sr-legacy	Tomato products, canned, paste, without salt added (Includes foods for USDA's Food Distribution Program)	1008	82	4.32	0.47	18.9	4.1	vegana		1 cucharada=15	
+tomate-seco	Tomate seco	verduras	desecado	168567	sr-legacy	Tomatoes, sun-dried	1008	258	14.1	2.97	55.8	12.3	vegana	sulfitos	1 ración=20	DUDOSO sulfitos: muchos tomates secos los llevan como conservante; se declara por prudencia.
+tomate-seco-en-aceite	Tomate seco en aceite, escurrido	verduras	conserva	169384	sr-legacy	Tomatoes, sun-dried, packed in oil, drained	1008	213	5.06	14.1	23.3	5.8	vegana	sulfitos	1 ración=30	DUDOSO sulfitos: declarado por prudencia.
+zanahoria-cruda	Zanahoria	verduras	crudo	170393	sr-legacy	Carrots, raw	1008	41	0.93	0.24	9.58	2.8	vegana		1 zanahoria mediana=80	
+zanahoria-cocida	Zanahoria	verduras	cocido	170394	sr-legacy	Carrots, cooked, boiled, drained, without salt	1008	35	0.76	0.18	8.22	3	vegana		1 ración=150	
+perejil	Perejil fresco	verduras	crudo	170416	sr-legacy	Parsley, fresh	1008	36	2.97	0.79	6.33	3.3	vegana		1 cucharada picado=4	
+albahaca	Albahaca fresca	verduras	crudo	172232	sr-legacy	Basil, fresh	1008	23	3.15	0.64	2.65	1.6	vegana		1 cucharada picada=3	
+cilantro	Cilantro fresco	verduras	crudo	169997	sr-legacy	Coriander (cilantro) leaves, raw	1008	23	2.13	0.52	3.67	2.8	vegana		1 cucharada picado=3	
+jengibre-fresco	Jengibre fresco	verduras	crudo	169231	sr-legacy	Ginger root, raw	1008	80	1.82	0.75	17.8	2	vegana		1 cucharadita rallado=5	
+brotes-de-soja	Brotes de soja (judía mungo)	verduras	crudo	169957	sr-legacy	Mung beans, mature seeds, sprouted, raw	1008	30	3.04	0.18	5.94	1.8	vegana		1 ración=80	DUDOSO soja: en España se llama "brotes de soja" a los de judía mungo, que no es soja; no se declara el alérgeno.
+edamame-cocido	Edamame (soja verde)	verduras	cocido	169283	sr-legacy	Soybeans, green, cooked, boiled, drained, without salt	1008	141	12.4	6.4	11	4.2	vegana	soja	1 ración=80	
+palmitos-conserva	Palmitos en conserva	verduras	conserva	168569	sr-legacy	Hearts of palm, canned	1008	28	2.52	0.62	4.62	2.4	vegana		1 ración=100	
+pepinillos-en-vinagre	Pepinillos en vinagre	verduras	conserva	168558	sr-legacy	Pickles, cucumber, dill or kosher dill	1008	12	0.5	0.3	2.41	1	vegana	sulfitos	1 pepinillo=15; 1 ración=40	DUDOSO sulfitos: algunos encurtidos los llevan; declarado por prudencia. El dato es de pepinillo al eneldo de EE. UU.
+alcaparras	Alcaparras	verduras	conserva	172238	sr-legacy	Capers, canned	1008	23	2.36	0.86	4.89	3.2	vegana	sulfitos	1 cucharada=9	DUDOSO sulfitos: declarado por prudencia.
+patata-cruda	Patata	patatas	crudo	170026	sr-legacy	Potatoes, flesh and skin, raw	1008	77	2.05	0.09	17.5	2.1	vegana		1 patata mediana=170; 1 ración=200	
+patata-cocida	Patata cocida, sin piel	patatas	cocido	170440	sr-legacy	Potatoes, boiled, cooked without skin, flesh, without salt	1008	86	1.71	0.1	20	1.8	vegana		1 patata mediana=150; 1 ración=200	
+patata-cocida-con-piel	Patata cocida con piel	patatas	cocido	170438	sr-legacy	Potatoes, boiled, cooked in skin, flesh, without salt	1008	87	1.87	0.1	20.1	1.8	vegana		1 patata mediana=150; 1 ración=200	El dato es de la pulpa de la patata cocida con piel.
+patata-asada	Patata asada	patatas	asado	170033	sr-legacy	Potatoes, baked, flesh, without salt	1008	93	1.96	0.1	21.6	1.5	vegana		1 patata mediana=150; 1 ración=200	
+patatas-prefritas-horno	Patatas prefritas congeladas, al horno	patatas	asado	170118	sr-legacy	Potatoes, french fried, all types, salt not added in processing, frozen, oven-heated	1008	168	2.66	5.22	28.7	2.6	vegana		1 ración=120	Llevan el aceite de la prefritura.
+boniato-crudo	Boniato	patatas	crudo	168482	sr-legacy	Sweet potato, raw, unprepared (Includes foods for USDA's Food Distribution Program)	1008	86	1.57	0.05	20.1	3	vegana		1 boniato mediano=200; 1 ración=150	
+boniato-asado	Boniato asado	patatas	asado	168483	sr-legacy	Sweet potato, cooked, baked in skin, flesh, without salt	1008	90	2.01	0.15	20.7	3.3	vegana		1 boniato mediano=180; 1 ración=150	
+boniato-cocido	Boniato cocido	patatas	cocido	168484	sr-legacy	Sweet potato, cooked, boiled, without skin	1008	76	1.37	0.14	17.7	2.5	vegana		1 ración=150	
+yuca-cruda	Yuca	patatas	crudo	169985	sr-legacy	Cassava, raw	1008	160	1.36	0.28	38.1	1.8	vegana		1 ración=150	
+manzana-con-piel	Manzana con piel	frutas	crudo	171688	sr-legacy	Apples, raw, with skin (Includes foods for USDA's Food Distribution Program)	1008	52	0.26	0.17	13.8	2.4	vegana		1 manzana mediana=180	
+manzana-sin-piel	Manzana pelada	frutas	crudo	171689	sr-legacy	Apples, raw, without skin	1008	48	0.27	0.13	12.8	1.3	vegana		1 manzana mediana=160	
+pera	Pera	frutas	crudo	169118	sr-legacy	Pears, raw	1008	57	0.36	0.14	15.2	3.1	vegana		1 pera mediana=170	
+platano	Plátano	frutas	crudo	173944	sr-legacy	Bananas, raw	1008	89	1.09	0.33	22.8	2.6	vegana		1 plátano mediano (sin piel)=110	
+naranja	Naranja	frutas	crudo	169097	sr-legacy	Oranges, raw, all commercial varieties	1008	47	0.94	0.12	11.8	2.4	vegana		1 naranja mediana (sin piel)=180	
+mandarina	Mandarina	frutas	crudo	169105	sr-legacy	Tangerines, (mandarin oranges), raw	1008	53	0.81	0.31	13.3	1.8	vegana		1 mandarina (sin piel)=70	
+clementina	Clementina	frutas	crudo	168195	sr-legacy	Clementines, raw	1008	47	0.85	0.15	12	1.7	vegana		1 clementina (sin piel)=60	
+limon	Limón	frutas	crudo	167746	sr-legacy	Lemons, raw, without peel	1008	29	1.1	0.3	9.32	2.8	vegana		1 limón (sin piel)=60	
+lima	Lima	frutas	crudo	168155	sr-legacy	Limes, raw	1008	30	0.7	0.2	10.5	2.8	vegana		1 lima (sin piel)=50	
+pomelo	Pomelo rosa	frutas	crudo	174673	sr-legacy	Grapefruit, raw, pink and red, all areas	1008	42	0.77	0.14	10.7	1.6	vegana		1/2 pomelo=125	
+fresas	Fresas	frutas	crudo	167762	sr-legacy	Strawberries, raw	1008	32	0.67	0.3	7.68	2	vegana		1 ración (8 fresas)=150	
+fresas-congeladas	Fresas congeladas	frutas	congelado	168173	sr-legacy	Strawberries, frozen, unsweetened (Includes foods for USDA's Food Distribution Program)	1008	35	0.43	0.11	9.13	2.1	vegana		1 ración=150	
+frambuesas	Frambuesas	frutas	crudo	167755	sr-legacy	Raspberries, raw	1008	52	1.2	0.65	11.9	6.5	vegana		1 tarrina=125	
+frambuesas-congeladas	Frambuesas congeladas	frutas	congelado	168209	sr-legacy	Raspberries, frozen, red, unsweetened	1008	56	1.15	0.81	12.6	4.3	vegana		1 ración=125	
+arandanos	Arándanos	frutas	crudo	171711	sr-legacy	Blueberries, raw	1008	57	0.74	0.33	14.5	2.4	vegana		1 tarrina=125	
+arandanos-congelados	Arándanos congelados	frutas	congelado	173950	sr-legacy	Blueberries, frozen, unsweetened (Includes foods for USDA's Food Distribution Program)	1008	51	0.42	0.64	12.2	2.7	vegana		1 ración=125	
+moras	Moras	frutas	crudo	173946	sr-legacy	Blackberries, raw	1008	43	1.39	0.49	9.61	5.3	vegana		1 tarrina=125	
+cerezas	Cerezas	frutas	crudo	171719	sr-legacy	Cherries, sweet, raw	1008	63	1.06	0.2	16	2.1	vegana		1 ración (15 cerezas)=120	
+uvas	Uvas	frutas	crudo	174683	sr-legacy	Grapes, red or green (European type, such as Thompson seedless), raw	1008	69	0.72	0.16	18.1	0.9	vegana		1 racimo pequeño=125	
+melocoton	Melocotón	frutas	crudo	169928	sr-legacy	Peaches, yellow, raw	1008	39	0.91	0.25	9.54	1.5	vegana		1 melocotón mediano=150	
+nectarina	Nectarina	frutas	crudo	169914	sr-legacy	Nectarines, raw	1008	44	1.06	0.32	10.6	1.7	vegana		1 nectarina mediana=140	
+albaricoque	Albaricoque	frutas	crudo	171697	sr-legacy	Apricots, raw	1008	48	1.4	0.39	11.1	2	vegana		1 albaricoque=40; 1 ración (3 unidades)=120	
+ciruela	Ciruela	frutas	crudo	169949	sr-legacy	Plums, raw	1008	46	0.7	0.28	11.4	1.4	vegana		1 ciruela=65; 1 ración (2 unidades)=130	
+kiwi	Kiwi	frutas	crudo	168153	sr-legacy	Kiwifruit, green, raw	1008	61	1.14	0.52	14.7	3	vegana		1 kiwi (sin piel)=75	
+pina	Piña	frutas	crudo	169124	sr-legacy	Pineapple, raw, all varieties	1008	50	0.54	0.12	13.1	1.4	vegana		1 rodaja=100; 1 ración=150	
+mango	Mango	frutas	crudo	169910	sr-legacy	Mangos, raw	1008	60	0.82	0.38	15	1.6	vegana		1/2 mango=150	
+papaya	Papaya	frutas	crudo	169926	sr-legacy	Papayas, raw	1008	43	0.47	0.26	10.8	1.7	vegana		1 ración=150	
+melon	Melón	frutas	crudo	169911	sr-legacy	Melons, honeydew, raw	1008	36	0.54	0.14	9.09	0.8	vegana		1 tajada (sin corteza)=200	El dato es de melón de pulpa verde tipo honeydew; el piel de sapo es de la misma familia pero no idéntico.
+melon-cantalupo	Melón cantalupo	frutas	crudo	169092	sr-legacy	Melons, cantaloupe, raw	1008	34	0.84	0.19	8.16	0.9	vegana		1 tajada (sin corteza)=200	
+sandia	Sandía	frutas	crudo	167765	sr-legacy	Watermelon, raw	1008	30	0.61	0.15	7.55	0.4	vegana		1 tajada (sin corteza)=250	
+higos	Higos frescos	frutas	crudo	173021	sr-legacy	Figs, raw	1008	74	0.75	0.3	19.2	2.9	vegana		1 higo=50; 1 ración (3 higos)=150	
+granada	Granada	frutas	crudo	169134	sr-legacy	Pomegranates, raw	1008	83	1.67	1.17	18.7	4	vegana		1/2 granada (granos)=90	
+caqui	Caqui	frutas	crudo	169941	sr-legacy	Persimmons, japanese, raw	1008	70	0.58	0.19	18.6	3.6	vegana		1 caqui=170	
+chirimoya	Chirimoya	frutas	crudo	173953	sr-legacy	Cherimoya, raw	1008	75	1.57	0.68	17.7	3	vegana		1/2 chirimoya (pulpa)=150	
+nispero	Nísperos	frutas	crudo	169908	sr-legacy	Loquats, raw	1008	47	0.43	0.2	12.1	1.7	vegana		1 níspero (sin hueso)=20; 1 ración=120	
+aguacate	Aguacate	frutas	crudo	171705	sr-legacy	Avocados, raw, all commercial varieties	1008	160	2	14.7	8.53	6.7	vegana		1/2 aguacate=70; 1 aguacate (pulpa)=140	
+coco-fresco	Coco fresco	frutas	crudo	170169	sr-legacy	Nuts, coconut meat, raw	1008	354	3.33	33.5	15.2	9	vegana		1 trozo=40	DUDOSO frutos secos: el coco no figura entre los frutos de cáscara del Reglamento (UE) 1169/2011; no se declara.
+pasas	Uvas pasas	frutas	desecado	168165	sr-legacy	Raisins, dark, seedless (Includes foods for USDA's Food Distribution Program)	1008	299	3.3	0.25	79.3	4.5	vegana	sulfitos	1 puñado=30; 1 cucharada=10	DUDOSO sulfitos: las pasas oscuras no siempre los llevan; declarado por prudencia.
+orejones	Orejones de albaricoque	frutas	desecado	173941	sr-legacy	Apricots, dried, sulfured, uncooked	1008	241	3.39	0.51	62.6	7.3	vegana	sulfitos	1 orejón=8; 1 ración (5 unidades)=40	USDA indica "sulfured".
+ciruelas-pasas	Ciruelas pasas	frutas	desecado	168162	sr-legacy	Plums, dried (prunes), uncooked	1008	240	2.18	0.38	63.9	7.1	vegana	sulfitos	1 ciruela=10; 1 ración (4 unidades)=40	DUDOSO sulfitos: no siempre los llevan; declarado por prudencia.
+higos-secos	Higos secos	frutas	desecado	174665	sr-legacy	Figs, dried, uncooked	1008	249	3.3	0.93	63.9	9.8	vegana	sulfitos	1 higo=20; 1 ración (2 higos)=40	DUDOSO sulfitos: no siempre los llevan; declarado por prudencia.
+datiles	Dátiles	frutas	desecado	171726	sr-legacy	Dates, deglet noor	1008	282	2.45	0.39	75	8	vegana		1 dátil (sin hueso)=8; 1 ración (4 dátiles)=30	
+arandanos-rojos-deshidratados	Arándanos rojos deshidratados, azucarados	frutas	desecado	171723	sr-legacy	Cranberries, dried, sweetened (Includes foods for USDA's Food Distribution Program)	1008	308	0.17	1.09	82.8	5.3	vegana		1 puñado=30	
+pina-en-su-jugo	Piña en su jugo, escurrida	frutas	conserva	167767	sr-legacy	Pineapple, canned, juice pack, drained	1008	60	0.51	0.11	15.6	1.3	vegana		1 rodaja=40; 1 ración=120	
+melocoton-en-su-jugo	Melocotón en su jugo	frutas	conserva	169930	sr-legacy	Peaches, canned, juice pack, solids and liquids	1008	44	0.63	0.03	11.6	1.3	vegana		1 mitad con jugo=100	El dato incluye fruta y jugo.
+compota-de-manzana	Compota de manzana sin azúcar	frutas	conserva	171695	sr-legacy	Applesauce, canned, unsweetened, without added ascorbic acid (Includes foods for USDA's Food Distribution Program)	1008	42	0.17	0.1	11.3	1.1	vegana		1 tarrina=100	
+lentejas-secas	Lentejas	legumbres	seco	172420	sr-legacy	Lentils, raw	1008	352	24.6	1.06	63.4	10.7	vegana		1 ración=70	
+lentejas-cocidas	Lentejas	legumbres	cocido	172421	sr-legacy	Lentils, mature seeds, cooked, boiled, without salt	1008	116	9.02	0.38	20.1	7.9	vegana		1 plato=200	
+garbanzos-secos	Garbanzos	legumbres	seco	173756	sr-legacy	Chickpeas (garbanzo beans, bengal gram), mature seeds, raw	1008	378	20.5	6.04	63	12.2	vegana		1 ración=70	
+garbanzos-cocidos	Garbanzos	legumbres	cocido	173757	sr-legacy	Chickpeas (garbanzo beans, bengal gram), mature seeds, cooked, boiled, without salt	1008	164	8.86	2.59	27.4	7.6	vegana		1 plato=180	
+garbanzos-conserva	Garbanzos en conserva, escurridos	legumbres	conserva	173800	sr-legacy	Chickpeas (garbanzo beans, bengal gram), mature seeds, canned, drained solids	1008	139	7.05	2.77	22.5	6.4	vegana		1 ración=150; 1 bote escurrido=400	
+alubias-blancas-secas	Alubias blancas	legumbres	seco	175202	sr-legacy	Beans, white, mature seeds, raw	1008	333	23.4	0.85	60.3	15.2	vegana		1 ración=70	
+alubias-blancas-cocidas	Alubias blancas	legumbres	cocido	175203	sr-legacy	Beans, white, mature seeds, cooked, boiled, without salt	1008	139	9.73	0.35	25.1	6.3	vegana		1 plato=180	
+alubias-blancas-conserva	Alubias blancas en conserva	legumbres	conserva	175204	sr-legacy	Beans, white, mature seeds, canned	1008	114	7.26	0.29	21.2	4.8	vegana		1 ración=180	El dato incluye el líquido de la conserva.
+alubias-rojas-secas	Alubias rojas	legumbres	seco	173744	sr-legacy	Beans, kidney, red, mature seeds, raw	1008	337	22.5	1.06	61.3	15.2	vegana		1 ración=70	
+alubias-rojas-cocidas	Alubias rojas	legumbres	cocido	175194	sr-legacy	Beans, kidney, red, mature seeds, cooked, boiled, without salt	1008	127	8.67	0.5	22.8	7.4	vegana		1 plato=180	
+alubias-rojas-conserva	Alubias rojas en conserva, escurridas	legumbres	conserva	174285	sr-legacy	Beans, kidney, red, mature seeds, canned, drained solids	1008	124	7.98	1.05	21.5	5.5	vegana		1 ración=150	
+alubias-negras-secas	Alubias negras	legumbres	seco	173734	sr-legacy	Beans, black, mature seeds, raw	1008	341	21.6	1.42	62.4	15.5	vegana		1 ración=70	
+alubias-negras-cocidas	Alubias negras	legumbres	cocido	173735	sr-legacy	Beans, black, mature seeds, cooked, boiled, without salt	1008	132	8.86	0.54	23.7	8.7	vegana		1 plato=180	
+alubias-pintas-secas	Alubias pintas	legumbres	seco	175199	sr-legacy	Beans, pinto, mature seeds, raw (Includes foods for USDA's Food Distribution Program)	1008	347	21.4	1.23	62.6	15.5	vegana		1 ración=70	
+alubias-pintas-cocidas	Alubias pintas	legumbres	cocido	175200	sr-legacy	Beans, pinto, mature seeds, cooked, boiled, without salt	1008	143	9.01	0.65	26.2	9	vegana		1 plato=180	
+alubias-pintas-conserva	Alubias pintas en conserva, escurridas	legumbres	conserva	174286	sr-legacy	Beans, pinto, canned, drained solids	1008	114	6.99	0.9	20.2	5.5	vegana		1 ración=150	
+habas-secas	Habas secas	legumbres	seco	175205	sr-legacy	Broadbeans (fava beans), mature seeds, raw	1008	341	26.1	1.53	58.3	25	vegana		1 ración=70	
+habas-cocidas	Habas secas	legumbres	cocido	173753	sr-legacy	Broadbeans (fava beans), mature seeds, cooked, boiled, without salt	1008	110	7.6	0.4	19.6	5.4	vegana		1 plato=180	
+guisantes-secos-partidos	Guisantes secos partidos	legumbres	seco	172428	sr-legacy	Peas, green, split, mature seeds, raw	1008	364	23.1	3.89	61.6	22.2	vegana		1 ración=70	
+guisantes-secos-cocidos	Guisantes secos partidos	legumbres	cocido	172429	sr-legacy	Peas, split, mature seeds, cooked, boiled, without salt	1008	118	8.34	0.39	21.1	8.3	vegana		1 plato=180	
+judia-mungo-seca	Judía mungo (soja verde)	legumbres	seco	174256	sr-legacy	Mung beans, mature seeds, raw	1008	347	23.9	1.15	62.6	16.3	vegana		1 ración=70	DUDOSO soja: se vende como "soja verde" pero es judía mungo; no se declara el alérgeno.
+judia-mungo-cocida	Judía mungo (soja verde)	legumbres	cocido	174257	sr-legacy	Mung beans, mature seeds, cooked, boiled, without salt	1008	105	7.02	0.38	19.2	7.6	vegana		1 plato=180	DUDOSO soja: igual que la judía mungo seca.
+soja-seca	Soja en grano	legumbres	seco	174270	sr-legacy	Soybeans, mature seeds, raw	1008	446	36.5	19.9	30.2	9.3	vegana	soja	1 ración=60	
+soja-cocida	Soja en grano	legumbres	cocido	174271	sr-legacy	Soybeans, mature cooked, boiled, without salt	1008	172	18.2	8.97	8.36	6	vegana	soja	1 ración=150	
+altramuces-cocidos	Altramuces	legumbres	cocido	172424	sr-legacy	Lupins, mature seeds, cooked, boiled, without salt	1008	119	15.6	2.92	9.88	2.8	vegana	altramuces	1 ración de aperitivo=50	El dato es de altramuz cocido sin sal; los de aperitivo van en salmuera.
+tofu-firme	Tofu firme	legumbres	listo	172475	sr-legacy	Tofu, raw, firm, prepared with calcium sulfate	1008	144	17.3	8.72	2.78	2.3	vegana	soja	1 ración=125; 1 bloque=250	DUDOSO valores: el tofu varía mucho de una marca a otra; este dato (USDA, cuajado con sulfato cálcico) es de los más densos.
+tofu-blando	Tofu blando	legumbres	listo	172476	sr-legacy	Tofu, raw, regular, prepared with calcium sulfate	1008	76	8.08	4.78	1.87	0.3	vegana	soja	1 ración=125	
+tempeh	Tempeh	legumbres	listo	174272	sr-legacy	Tempeh	1008	192	20.3	10.8	7.64		vegana	soja	1 ración=100	
+hummus	Hummus	legumbres	listo	174289	sr-legacy	Hummus, commercial	1008	237	7.78	17.8	15	5.5	vegana	sesamo	1 cucharada=15; 1 ración=50	
+miso	Miso	legumbres	listo	172442	sr-legacy	Miso	1008	198	12.8	6.01	25.4	5.4	vegana	gluten, soja	1 cucharada=17	DUDOSO gluten: el miso de cebada lo lleva y el de arroz no; declarado por prudencia.
+arroz-blanco-largo-seco	Arroz blanco de grano largo	cereales	seco	169756	sr-legacy	Rice, white, long-grain, regular, raw, unenriched	1008	365	7.13	0.66	80	1.3	vegana		1 ración=70; 1 vaso=180	
+arroz-blanco-largo-cocido	Arroz blanco de grano largo	cereales	cocido	168878	sr-legacy	Rice, white, long-grain, regular, enriched, cooked	1008	130	2.69	0.28	28.2	0.4	vegana		1 plato=200	
+arroz-blanco-redondo-seco	Arroz blanco redondo	cereales	seco	168879	sr-legacy	Rice, white, medium-grain, raw, enriched	1008	360	6.61	0.58	79.3	1.4	vegana		1 ración=70; 1 vaso=190	El dato es de arroz de grano medio de EE. UU.
+arroz-blanco-redondo-cocido	Arroz blanco redondo	cereales	cocido	168880	sr-legacy	Rice, white, medium-grain, enriched, cooked	1008	130	2.38	0.21	28.6	0.3	vegana		1 plato=200	
+arroz-integral-seco	Arroz integral	cereales	seco	169703	sr-legacy	Rice, brown, long-grain, raw (Includes foods for USDA's Food Distribution Program)	1008	367	7.54	3.2	76.2	3.6	vegana		1 ración=70	
+arroz-integral-cocido	Arroz integral	cereales	cocido	169704	sr-legacy	Rice, brown, long-grain, cooked (Includes foods for USDA's Food Distribution Program)	1008	123	2.74	0.97	25.6	1.6	vegana		1 plato=200	
+pasta-seca	Pasta	cereales	seco	169736	sr-legacy	Pasta, dry, enriched	1008	371	13	1.51	74.7	3.2	vegana	gluten	1 ración=80	
+pasta-cocida	Pasta	cereales	cocido	169737	sr-legacy	Pasta, cooked, enriched, without added salt	1008	158	5.8	0.93	30.9	1.8	vegana	gluten	1 plato=200	
+pasta-integral-seca	Pasta integral	cereales	seco	169738	sr-legacy	Pasta, whole-wheat, dry (Includes foods for USDA's Food Distribution Program)	1008	352	13.9	2.93	73.4	9.2	vegana	gluten	1 ración=80	
+pasta-integral-cocida	Pasta integral	cereales	cocido	168910	sr-legacy	Pasta, whole-wheat, cooked (Includes foods for USDA's Food Distribution Program)	1008	149	5.99	1.71	30.1	3.9	vegana	gluten	1 plato=200	
+pasta-al-huevo-seca	Pasta al huevo	cereales	seco	169731	sr-legacy	Noodles, egg, dry, enriched	1008	384	14.2	4.44	71.3	3.3	vegetariana	gluten, huevo	1 ración=80	
+pasta-al-huevo-cocida	Pasta al huevo	cereales	cocido	169732	sr-legacy	Noodles, egg, enriched, cooked	1008	138	4.54	2.07	25.2	1.2	vegetariana	gluten, huevo	1 plato=200	
+fideos-de-arroz-secos	Fideos de arroz	cereales	seco	169742	sr-legacy	Rice noodles, dry	1008	364	5.95	0.56	80.2	1.6	vegana		1 ración=60	
+fideos-de-arroz-cocidos	Fideos de arroz	cereales	cocido	168914	sr-legacy	Rice noodles, cooked	1008	108	1.79	0.2	24	1	vegana		1 plato=180	
+cuscus-seco	Cuscús	cereales	seco	169699	sr-legacy	Couscous, dry	1008	376	12.8	0.64	77.4	5	vegana	gluten	1 ración=70	
+cuscus-cocido	Cuscús	cereales	cocido	169700	sr-legacy	Couscous, cooked	1008	112	3.79	0.16	23.2	1.4	vegana	gluten	1 plato=180	
+bulgur-seco	Bulgur	cereales	seco	170688	sr-legacy	Bulgur, dry	1008	342	12.3	1.33	75.9	12.5	vegana	gluten	1 ración=70	
+bulgur-cocido	Bulgur	cereales	cocido	170287	sr-legacy	Bulgur, cooked	1008	83	3.08	0.24	18.6	4.5	vegana	gluten	1 plato=180	
+quinoa-seca	Quinoa	cereales	seco	168874	sr-legacy	Quinoa, uncooked	1008	368	14.1	6.07	64.2	7	vegana		1 ración=60	
+quinoa-cocida	Quinoa	cereales	cocido	168917	sr-legacy	Quinoa, cooked	1008	120	4.4	1.92	21.3	2.8	vegana		1 plato=180	
+trigo-sarraceno	Trigo sarraceno en grano	cereales	seco	170286	sr-legacy	Buckwheat	1008	343	13.2	3.4	71.5	10	vegana		1 ración=60	Pese al nombre no es trigo ni lleva gluten.
+cebada-perlada-seca	Cebada perlada	cereales	seco	170284	sr-legacy	Barley, pearled, raw	1008	352	9.91	1.16	77.7	15.6	vegana	gluten	1 ración=60	
+cebada-perlada-cocida	Cebada perlada	cereales	cocido	170285	sr-legacy	Barley, pearled, cooked	1008	123	2.26	0.44	28.2	3.8	vegana	gluten	1 plato=180	
+copos-de-avena	Copos de avena	cereales	seco	173904	sr-legacy	Cereals, oats, regular and quick, not fortified, dry	1008	379	13.2	6.52	67.7	10.1	vegana	gluten	1 ración=40; 1 cucharada=10	La avena figura entre los cereales con gluten del Reglamento (UE) 1169/2011.
+avena-cocida-con-agua	Gachas de avena con agua	cereales	cocido	173905	sr-legacy	Cereals, oats, regular and quick, unenriched, cooked with water (includes boiling and microwaving), without salt	1008	71	2.54	1.52	12	1.7	vegana	gluten	1 cuenco=250	
+salvado-de-avena	Salvado de avena	cereales	seco	168872	sr-legacy	Oat bran, raw	1008	246	17.3	7.03	66.2	15.4	vegana	gluten	1 cucharada=7; 1 ración=20	
+salvado-de-trigo	Salvado de trigo	cereales	seco	169722	sr-legacy	Wheat bran, crude	1008	216	15.6	4.25	64.5	42.8	vegana	gluten	1 cucharada=4; 1 ración=15	
+germen-de-trigo	Germen de trigo	cereales	seco	168892	sr-legacy	Wheat germ, crude	1008	360	23.2	9.72	51.8	13.2	vegana	gluten	1 cucharada=7	
+harina-de-trigo	Harina de trigo	cereales	seco	790018	foundation	Flour, wheat, all-purpose, unenriched, unbleached	1008	362	12	1.7	74.6	3	vegana	gluten	1 cucharada=10; 1 taza=125	
+harina-de-trigo-integral	Harina de trigo integral	cereales	seco	790085	foundation	Flour, whole wheat, unenriched	1008	370	15.1	2.73	71.2	10.6	vegana	gluten	1 cucharada=10; 1 taza=120	
+harina-de-centeno	Harina de centeno	cereales	seco	168886	sr-legacy	Rye flour, medium	1008	349	10.9	1.52	75.4	11.8	vegana	gluten	1 cucharada=10; 1 taza=100	
+harina-de-maiz	Harina de maíz integral	cereales	seco	170290	sr-legacy	Corn flour, whole-grain, yellow	1008	361	6.93	3.86	76.8	7.3	vegana		1 cucharada=8; 1 taza=115	
+harina-de-arroz	Harina de arroz	cereales	seco	790214	foundation	Flour, rice, white, unenriched	1008	359	6.94	1.3	79.8	0.5	vegana		1 cucharada=10; 1 taza=150	
+maicena	Almidón de maíz (maicena)	cereales	seco	169698	sr-legacy	Cornstarch	1008	381	0.26	0.05	91.3	0.9	vegana		1 cucharada=8	
+polenta-seca	Polenta (sémola de maíz)	cereales	seco	169697	sr-legacy	Cornmeal, whole-grain, yellow	1008	362	8.12	3.59	76.9	7.3	vegana		1 ración=60	
+semola-de-trigo	Sémola de trigo	cereales	seco	169715	sr-legacy	Semolina, enriched	1008	360	12.7	1.05	72.8	3.9	vegana	gluten	1 ración=50	
+palomitas-sin-aceite	Palomitas de maíz hechas sin aceite	cereales	listo	167959	sr-legacy	Snacks, popcorn, air-popped	1008	387	12.9	4.54	77.8	14.5	vegana		1 cuenco=20	
+pan-de-barra	Pan blanco de barra	cereales	listo	172675	sr-legacy	Bread, french or vienna (includes sourdough)	1008	272	10.8	2.42	51.9	2.2	vegana	gluten	1 rebanada=30; 1/4 de barra=60	
+pan-integral-de-barra	Pan integral de barra	cereales	listo	174091	sr-legacy	Bread, french or vienna, whole wheat	1008	239	8.33	1.04	49.1	4.2	vegana	gluten	1 rebanada=30; 1/4 de barra=60	
+pan-de-molde-blanco	Pan de molde blanco	cereales	listo	174924	sr-legacy	Bread, white, commercially prepared (includes soft bread crumbs)	1008	266	8.85	3.33	49.4	2.7	vegetariana	gluten, soja, leche	1 rebanada=28	DUDOSO leche y soja: muchas marcas no los llevan; declarados por prudencia (por eso no figura como vegano). Mirar la etiqueta.
+pan-de-molde-integral	Pan de molde integral	cereales	listo	172688	sr-legacy	Bread, whole-wheat, commercially prepared	1008	252	12.4	3.5	42.7	6	vegetariana	gluten, soja, leche	1 rebanada=30	DUDOSO leche y soja: igual que el pan de molde blanco.
+pan-multicereales	Pan multicereales	cereales	listo	168013	sr-legacy	Bread, multi-grain (includes whole-grain)	1008	265	13.4	4.23	43.3	7.4	vegetariana	gluten, soja, leche, sesamo	1 rebanada=30	DUDOSO leche, soja y sésamo: dependen de la receta; declarados por prudencia.
+pan-de-centeno	Pan de centeno	cereales	listo	172684	sr-legacy	Bread, rye	1008	259	8.5	3.3	48.3	5.8	vegana	gluten	1 rebanada=35	DUDOSO leche: el pan de centeno de EE. UU. puede llevarla; el habitual en España no. No se declara.
+pan-de-pita	Pan de pita	cereales	listo	174915	sr-legacy	Bread, pita, white, enriched	1008	275	9.1	1.2	55.7	2.2	vegana	gluten	1 pan=60	
+pan-de-pita-integral	Pan de pita integral	cereales	listo	174916	sr-legacy	Bread, pita, whole-wheat	1008	262	9.8	1.71	55.9	6.1	vegana	gluten	1 pan=60	
+pan-rallado	Pan rallado	cereales	listo	174928	sr-legacy	Bread, crumbs, dry, grated, plain	1008	395	13.4	5.3	72	4.5	vegana	gluten	1 cucharada=10	DUDOSO leche: algunas marcas la llevan; no se declara.
+biscotes	Biscotes (pan tostado)	cereales	listo	174977	sr-legacy	Crackers, melba toast, plain	1008	390	12.1	3.2	76.6	6.3	vegana	gluten	1 biscote=8; 1 ración (4 biscotes)=32	DUDOSO leche y soja: algunas marcas los llevan; no se declaran. El dato es de tostadas tipo melba.
+tortilla-de-trigo	Tortilla de trigo	cereales	listo	175037	sr-legacy	Tortillas, ready-to-bake or -fry, flour, refrigerated	1008	306	8.2	7.99	49.4	3.5	vegana	gluten	1 tortilla mediana=40	
+tortilla-de-maiz	Tortilla de maíz	cereales	listo	175036	sr-legacy	Tortillas, ready-to-bake or -fry, corn	1008	218	5.7	2.85	44.6	6.3	vegana		1 tortilla=25	
+tortitas-de-arroz	Tortitas de arroz integral	cereales	listo	170250	sr-legacy	Snacks, rice cakes, brown rice, plain, unsalted	1008	387	8.2	2.8	81.5	4.2	vegana		1 tortita=9	
+tortitas-de-maiz	Tortitas de maíz	cereales	listo	168857	sr-legacy	Snacks, corn cakes	1008	387	8.1	2.4	83.4	1.9	vegana		1 tortita=9	
+galletas-maria	Galletas María	cereales	listo	171867	sr-legacy	Cookies, Marie biscuit	1008	406	7.05	10.6	70.5	3.5	vegetariana	gluten, soja, leche	1 galleta=6; 1 ración (5 galletas)=30	DUDOSO leche y soja: dependen de la marca; declarados por prudencia.
+cruasan	Cruasán de mantequilla	cereales	listo	174987	sr-legacy	Croissants, butter	1008	406	8.2	21	45.8	2.6	vegetariana	gluten, huevo, leche	1 cruasán=60	
+pollo-pechuga-cruda	Pechuga de pollo sin piel	carnes	crudo	171077	sr-legacy	Chicken, broiler or fryers, breast, skinless, boneless, meat only, raw	1008	120	22.5	2.62	0	0	omnivora		1 filete=125; 1 pechuga=200	
+pollo-pechuga-plancha	Pechuga de pollo sin piel	carnes	plancha	171534	sr-legacy	Chicken, broiler or fryers, breast, skinless, boneless, meat only, cooked, grilled	1008	151	30.5	3.17	0	0	omnivora		1 filete=100	
+pollo-pechuga-cocida	Pechuga de pollo sin piel	carnes	cocido	171140	sr-legacy	Chicken, broiler or fryers, breast, skinless, boneless, meat only, cooked, braised	1008	157	32.1	3.24	0	0	omnivora		1 ración=100	El dato es de pechuga guisada o cocida en líquido.
+pollo-contramuslo-crudo	Contramuslo de pollo sin piel	carnes	crudo	173627	sr-legacy	Chicken, broilers or fryers, dark meat, thigh, meat only, raw	1008	121	19.7	4.12	0	0	omnivora		1 contramuslo deshuesado=90	
+pollo-contramuslo-asado	Contramuslo de pollo sin piel	carnes	asado	172388	sr-legacy	Chicken, broilers or fryers, thigh, meat only, cooked, roasted	1008	179	24.8	8.15	0	0	omnivora		1 contramuslo deshuesado=70	
+pollo-contramuslo-con-piel-crudo	Contramuslo de pollo con piel	carnes	crudo	172385	sr-legacy	Chicken, broilers or fryers, thigh, meat and skin, raw	1008	221	16.5	16.6	0.25	0	omnivora		1 contramuslo deshuesado=110	
+pollo-contramuslo-con-piel-asado	Contramuslo de pollo con piel	carnes	asado	173625	sr-legacy	Chicken, broilers or fryers, thigh, meat and skin, cooked, roasted	1008	232	23.3	14.7	0	0	omnivora		1 contramuslo deshuesado=85	
+pollo-muslo-crudo	Muslo de pollo sin piel	carnes	crudo	173614	sr-legacy	Chicken, broilers or fryers, dark meat, drumstick, meat only, raw	1008	116	19.4	3.71	0	0	omnivora		1 muslo (sin hueso)=80	
+pollo-muslo-con-piel-crudo	Muslo de pollo con piel	carnes	crudo	172373	sr-legacy	Chicken, broilers or fryers, drumstick, meat and skin, raw	1008	161	18.1	9.2	0.11	0	omnivora		1 muslo (sin hueso)=95	
+pollo-muslo-con-piel-asado	Muslo de pollo con piel	carnes	asado	173612	sr-legacy	Chicken, broilers or fryers, drumstick, meat and skin, cooked, roasted	1008	191	23.4	10.2	0	0	omnivora		1 muslo (sin hueso)=75	
+pollo-alas-crudas	Alas de pollo con piel	carnes	crudo	172390	sr-legacy	Chicken, broilers or fryers, wing, meat and skin, raw	1008	191	17.5	12.8	0	0	omnivora		1 ala (sin hueso)=50	
+pollo-alas-asadas	Alas de pollo con piel	carnes	asado	173630	sr-legacy	Chicken, broilers or fryers, wing, meat and skin, cooked, roasted	1008	254	23.8	16.9	0	0	omnivora		1 ala (sin hueso)=35	
+pollo-entero-con-piel-asado	Pollo asado con piel	carnes	asado	171450	sr-legacy	Chicken, broilers or fryers, meat and skin, cooked, roasted	1008	239	27.3	13.6	0	0	omnivora		1 ración=125	Parte comestible, sin huesos.
+pollo-sin-piel-crudo	Carne de pollo sin piel	carnes	crudo	171052	sr-legacy	Chicken, broilers or fryers, meat only, raw	1008	119	21.4	3.08	0	0	omnivora		1 ración=125	
+pollo-sin-piel-asado	Pollo asado sin piel	carnes	asado	171054	sr-legacy	Chicken, broilers or fryers, meat only, cooked, roasted	1008	190	28.9	7.41	0	0	omnivora		1 ración=100	
+pollo-picado-crudo	Carne picada de pollo	carnes	crudo	171116	sr-legacy	Chicken, ground, raw	1008	143	17.4	8.1	0.04	0	omnivora		1 ración=125	
+pollo-higado	Hígado de pollo	carnes	crudo	171060	sr-legacy	Chicken, liver, all classes, raw	1008	119	16.9	4.83	0.73	0	omnivora		1 ración=100	
+pavo-pechuga-cruda	Pechuga de pavo	carnes	crudo	171098	sr-legacy	Turkey, whole, breast, meat only, raw	1008	114	23.7	1.48	0.14	0	omnivora		1 filete=125	
+pavo-pechuga-asada	Pechuga de pavo	carnes	asado	171496	sr-legacy	Turkey, whole, breast, meat only, cooked, roasted	1008	147	30.1	2.08	0	0	omnivora		1 ración=100	
+pavo-picado-crudo	Carne picada de pavo	carnes	crudo	171505	sr-legacy	Turkey, Ground, raw	1008	148	19.7	7.66	0	0	omnivora		1 ración=125	
+pavo-picado-cocinado	Carne picada de pavo	carnes	plancha	171506	sr-legacy	Turkey, Ground, cooked	1008	203	27.4	10.4	0	0	omnivora		1 ración=100	
+pato-sin-piel-crudo	Pato sin piel	carnes	crudo	172410	sr-legacy	Duck, domesticated, meat only, raw	1008	135	18.3	5.95	0.94	0	omnivora		1 ración=125	
+conejo-crudo	Conejo	carnes	crudo	172521	sr-legacy	Game meat, rabbit, domesticated, composite of cuts, raw	1008	136	20	5.55	0	0	omnivora		1 ración=150	
+conejo-asado	Conejo	carnes	asado	172522	sr-legacy	Game meat, rabbit, domesticated, composite of cuts, cooked, roasted	1008	197	29.1	8.05	0	0	omnivora		1 ración=120	
+cerdo-lomo-crudo	Lomo de cerdo magro	carnes	crudo	168251	sr-legacy	Pork, fresh, loin, top loin (chops), boneless, separable lean only, raw	1008	127	22.4	3.42	0	0	omnivora		1 filete=80; 1 ración=125	
+cerdo-lomo-plancha	Lomo de cerdo magro	carnes	plancha	168253	sr-legacy	Pork, fresh, loin, top loin (chops), boneless, separable lean only, cooked, broiled	1008	173	27.6	6.08	0	0	omnivora		1 filete=60; 1 ración=100	
+cerdo-solomillo-crudo	Solomillo de cerdo	carnes	crudo	168249	sr-legacy	Pork, fresh, loin, tenderloin, separable lean only, raw	1008	109	21	2.17	0	0	omnivora		1 ración=125	
+cerdo-solomillo-plancha	Solomillo de cerdo	carnes	plancha	168313	sr-legacy	Pork, fresh, loin, tenderloin, separable lean only, cooked, broiled	1008	187	30.4	6.33	0	0	omnivora		1 ración=100	
+cerdo-chuleta-cruda	Chuleta de cerdo	carnes	crudo	168238	sr-legacy	Pork, fresh, loin, center loin (chops), bone-in, separable lean and fat, raw	1008	170	20.7	9.03	0	0	omnivora		1 chuleta (sin hueso)=120	
+cerdo-chuleta-plancha	Chuleta de cerdo	carnes	plancha	167827	sr-legacy	Pork, fresh, loin, center loin (chops), bone-in, separable lean and fat, cooked, broiled	1008	209	25.6	11.1	0	0	omnivora		1 chuleta (sin hueso)=90	
+cerdo-aguja-cruda	Aguja de cerdo	carnes	crudo	167849	sr-legacy	Pork, fresh, shoulder, (Boston butt), blade (steaks), separable lean and fat, raw	1008	186	17.4	12.4	0	0	omnivora		1 ración=125	
+cerdo-magro-pierna-crudo	Magro de cerdo (pierna)	carnes	crudo	168224	sr-legacy	Pork, fresh, leg (ham), whole, separable lean only, raw	1008	136	20.5	5.41	0	0	omnivora		1 ración=125	
+cerdo-picada-cruda	Carne picada de cerdo	carnes	crudo	167902	sr-legacy	Pork, fresh, ground, raw	1008	263	16.9	21.2	0	0	omnivora		1 ración=125	
+cerdo-picada-cocinada	Carne picada de cerdo	carnes	plancha	167903	sr-legacy	Pork, fresh, ground, cooked	1008	297	25.7	20.8	0	0	omnivora		1 ración=100	
+cerdo-costillas-crudas	Costillas de cerdo	carnes	crudo	167853	sr-legacy	Pork, fresh, spareribs, separable lean and fat, raw	1008	277	15.5	23.4	0	0	omnivora		1 ración (sin hueso)=150	
+cerdo-panceta-cruda	Panceta fresca de cerdo	carnes	crudo	167812	sr-legacy	Pork, fresh, belly, raw	1008	518	9.34	53	0	0	omnivora		1 loncha=30; 1 ración=80	
+ternera-filete-crudo	Filete de ternera (tapa)	carnes	crudo	171757	sr-legacy	Beef, round, top round steak, boneless, separable lean only, trimmed to 0" fat, all grades, raw	1008	121	23.6	2.94	0	0	omnivora		1 filete=125	DUDOSO corte: USDA da vacuno adulto de EE. UU. (top round); la ternera española es más joven y algo distinta.
+ternera-filete-plancha	Filete de ternera (tapa)	carnes	plancha	168649	sr-legacy	Beef, round, top round steak, boneless, separable lean only, trimmed to 0" fat, all grades, cooked, grilled	1008	162	30.1	3.77	0	0	omnivora		1 filete=100	DUDOSO corte: igual que el filete crudo.
+ternera-solomillo-crudo	Solomillo de ternera	carnes	crudo	171767	sr-legacy	Beef, loin, tenderloin steak, boneless, separable lean only, trimmed to 0" fat, all grades, raw	1008	139	21.9	5.74	0	0	omnivora		1 ración=150	
+ternera-solomillo-plancha	Solomillo de ternera	carnes	plancha	170641	sr-legacy	Beef, loin, tenderloin steak, boneless, separable lean only, trimmed to 0" fat, all grades, cooked, grilled	1008	198	30.7	8.32	0	0	omnivora		1 ración=120	
+ternera-entrecot-crudo	Entrecot de ternera	carnes	crudo	173402	sr-legacy	Beef, rib eye steak, boneless, lip off, separable lean and fat, trimmed to 0" fat, all grades, raw	1008	228	19.3	16.7	0.12	0	omnivora		1 entrecot=200	
+ternera-entrecot-plancha	Entrecot de ternera	carnes	plancha	172164	sr-legacy	Beef, rib eye steak, boneless, lip off, separable lean and fat, trimmed to 0" fat, all grades, cooked, grilled	1008	271	24.8	19	0	0	omnivora		1 entrecot=160	
+ternera-para-guisar-cruda	Ternera para guisar	carnes	crudo	171206	sr-legacy	Beef, chuck for stew, separable lean and fat, all grades, raw	1008	128	21.8	4.48	0.16	0	omnivora		1 ración=150	
+ternera-guisada	Ternera guisada	carnes	cocido	171203	sr-legacy	Beef, chuck for stew, separable lean and fat, all grades, cooked, braised	1008	191	32.4	6.82	0	0	omnivora		1 ración=120	
+ternera-picada-5-cruda	Carne picada de ternera, 5 % de grasa	carnes	crudo	171790	sr-legacy	Beef, ground, 95% lean meat / 5% fat, raw	1008	137	21.4	5	0	0	omnivora		1 ración=125	
+ternera-picada-10-cruda	Carne picada de ternera, 10 % de grasa	carnes	crudo	174030	sr-legacy	Beef, ground, 90% lean meat / 10% fat, raw	1008	176	20	10	0	0	omnivora		1 ración=125	
+ternera-picada-15-cruda	Carne picada de ternera, 15 % de grasa	carnes	crudo	171796	sr-legacy	Beef, ground, 85% lean meat / 15% fat, raw (Includes foods for USDA's Food Distribution Program)	1008	215	18.6	15	0	0	omnivora		1 ración=125	
+ternera-picada-20-cruda	Carne picada de ternera, 20 % de grasa	carnes	crudo	174036	sr-legacy	Beef, ground, 80% lean meat / 20% fat, raw	1008	254	17.2	20	0	0	omnivora		1 ración=125	
+ternera-hamburguesa-10-plancha	Hamburguesa de ternera, 10 % de grasa	carnes	plancha	171793	sr-legacy	Beef, ground, 90% lean meat / 10% fat, patty, cooked, pan-broiled	1008	204	25.2	10.7	0	0	omnivora		1 hamburguesa=85	Solo carne, sin pan ni añadidos.
+ternera-hamburguesa-15-plancha	Hamburguesa de ternera, 15 % de grasa	carnes	plancha	174033	sr-legacy	Beef, ground, 85% lean meat / 15% fat, patty, cooked, pan-broiled	1008	232	24.6	14	0	0	omnivora		1 hamburguesa=85	Solo carne, sin pan ni añadidos.
+ternera-higado	Hígado de ternera	carnes	crudo	169451	sr-legacy	Beef, variety meats and by-products, liver, raw	1008	135	20.4	3.63	3.89	0	omnivora		1 filete=120	
+ternera-blanca-filete-crudo	Filete de ternera blanca	carnes	crudo	175269	sr-legacy	Veal, leg (top round), separable lean only, raw	1008	107	21.3	1.76	0	0	omnivora		1 filete=125	
+ternera-blanca-filete-plancha	Filete de ternera blanca	carnes	plancha	175272	sr-legacy	Veal, leg (top round), separable lean only, cooked, pan-fried, not breaded	1008	183	33.2	4.62	0	0	omnivora		1 filete=100	El dato es de filete hecho en sartén sin empanar.
+cordero-pierna-cruda	Pierna de cordero	carnes	crudo	174311	sr-legacy	Lamb, leg, whole (shank and sirloin), separable lean and fat, trimmed to 1/4" fat, choice, raw	1008	230	17.9	17.1	0	0	omnivora		1 ración (sin hueso)=150	DUDOSO: cordero de EE. UU., más grande y graso que el lechal o el recental españoles.
+cordero-pierna-asada	Pierna de cordero	carnes	asado	174312	sr-legacy	Lamb, leg, whole (shank and sirloin), separable lean and fat, trimmed to 1/4" fat, choice, cooked, roasted	1008	258	25.6	16.5	0	0	omnivora		1 ración (sin hueso)=120	DUDOSO: igual que la pierna cruda.
+cordero-chuletas-crudas	Chuletas de cordero	carnes	crudo	174321	sr-legacy	Lamb, rib, separable lean and fat, trimmed to 1/4" fat, choice, raw	1008	372	14.5	34.4	0	0	omnivora		1 chuleta (sin hueso)=40; 1 ración=120	DUDOSO: igual que la pierna de cordero.
+cordero-chuletas-plancha	Chuletas de cordero	carnes	plancha	174322	sr-legacy	Lamb, rib, separable lean and fat, trimmed to 1/4" fat, choice, cooked, broiled	1008	361	22.1	29.6	0	0	omnivora		1 chuleta (sin hueso)=30; 1 ración=90	DUDOSO: igual que la pierna de cordero.
+cordero-paletilla-cruda	Paletilla de cordero	carnes	crudo	172496	sr-legacy	Lamb, shoulder, whole (arm and blade), separable lean and fat, trimmed to 1/4" fat, choice, raw	1008	264	16.6	21.4	0	0	omnivora		1 ración (sin hueso)=150	DUDOSO: igual que la pierna de cordero.
+cordero-paletilla-asada	Paletilla de cordero	carnes	asado	174325	sr-legacy	Lamb, shoulder, whole (arm and blade), separable lean and fat, trimmed to 1/4" fat, choice, cooked, roasted	1008	276	22.5	20	0	0	omnivora		1 ración (sin hueso)=120	DUDOSO: igual que la pierna de cordero.
+jamon-cocido	Jamón cocido en lonchas	carnes	listo	173863	sr-legacy	Ham, sliced, pre-packaged, deli meat (96%fat free, water added)	1008	107	16.8	4.04	0.7	0	omnivora	soja, leche	1 loncha=20; 1 ración=40	DUDOSO leche y soja: muchos fiambres los llevan; declarados por prudencia. Mirar la etiqueta.
+pavo-fiambre	Pechuga de pavo en lonchas	carnes	listo	172941	sr-legacy	Turkey breast, sliced, prepackaged	1008	106	14.8	3.77	2.2	0	omnivora	soja, leche	1 loncha=20; 1 ración=40	DUDOSO leche y soja: igual que el jamón cocido.
+beicon-crudo	Beicon	carnes	crudo	168277	sr-legacy	Pork, cured, bacon, unprepared	1008	393	13.7	37.1	0	0	omnivora		1 loncha=20	
+beicon-cocinado	Beicon	carnes	asado	167914	sr-legacy	Pork, cured, bacon, cooked, baked	1008	548	35.7	43.3	1.35	0	omnivora		1 loncha=8	
+salami	Salami curado	carnes	curado	172938	sr-legacy	Salami, dry or hard, pork	1008	407	22.6	33.7	1.6	0	omnivora	soja, leche	1 rodaja=6; 1 ración=30	DUDOSO leche y soja: declarados por prudencia.
+mortadela	Mortadela	carnes	listo	174573	sr-legacy	Mortadella, beef, pork	1008	311	16.4	25.4	3.05	0	omnivora	soja, leche	1 loncha=15; 1 ración=40	DUDOSO leche y soja: declarados por prudencia.
+salchicha-frankfurt	Salchicha tipo Frankfurt de cerdo	carnes	listo	172964	sr-legacy	Frankfurter, pork	1008	269	12.8	23.7	0.28	0.1	omnivora	soja, leche, mostaza	1 salchicha=40	DUDOSO leche, soja y mostaza: declarados por prudencia.
+salchicha-fresca-cruda	Salchicha fresca de cerdo	carnes	crudo	172934	sr-legacy	Pork sausage, link/patty, unprepared	1008	288	15.4	24.8	0.93	0	omnivora	sulfitos	1 salchicha=40	DUDOSO sulfitos: los preparados de carne frescos pueden llevarlos; declarado por prudencia.
+salchicha-fresca-plancha	Salchicha fresca de cerdo	carnes	plancha	174578	sr-legacy	Pork sausage, link/patty, cooked, pan-fried	1008	325	18.5	27.2	1.42	0	omnivora	sulfitos	1 salchicha=30	DUDOSO sulfitos: igual que la salchicha cruda.
+bacalao-fresco-crudo	Bacalao fresco	pescados	crudo	171955	sr-legacy	Fish, cod, Atlantic, raw	1008	82	17.8	0.67	0	0	pescetariana	pescado	1 ración=150	
+bacalao-fresco-asado	Bacalao fresco	pescados	asado	171956	sr-legacy	Fish, cod, Atlantic, cooked, dry heat	1008	105	22.8	0.86	0	0	pescetariana	pescado	1 ración=125	
+bacalao-salado	Bacalao en salazón, sin desalar	pescados	curado	174190	sr-legacy	Fish, cod, Atlantic, dried and salted	1008	290	62.8	2.37	0	0	pescetariana	pescado	1 ración=60	Al desalarlo absorbe agua y pierde sal: las cifras por 100 g cambian.
+salmon-crudo	Salmón	pescados	crudo	175167	sr-legacy	Fish, salmon, Atlantic, farmed, raw	1008	208	20.4	13.4	0	0	pescetariana	pescado	1 ración=150	Salmón atlántico de piscifactoría.
+salmon-asado	Salmón	pescados	asado	175168	sr-legacy	Fish, salmon, Atlantic, farmed, cooked, dry heat	1008	206	22.1	12.4	0	0	pescetariana	pescado	1 ración=125	
+salmon-ahumado	Salmón ahumado	pescados	ahumado	173687	sr-legacy	Fish, salmon, chinook, smoked	1008	117	18.3	4.32	0	0	pescetariana	pescado	1 loncha=20; 1 ración=50	DUDOSO especie: el dato es de salmón real del Pacífico (chinook) ahumado, más magro que el atlántico habitual en España.
+atun-rojo-crudo	Atún rojo	pescados	crudo	173706	sr-legacy	Fish, tuna, fresh, bluefin, raw	1008	144	23.3	4.9	0	0	pescetariana	pescado	1 ración=150	
+atun-rojo-asado	Atún rojo	pescados	asado	173707	sr-legacy	Fish, tuna, fresh, bluefin, cooked, dry heat	1008	184	29.9	6.28	0	0	pescetariana	pescado	1 ración=125	
+atun-en-aceite	Atún claro en aceite, escurrido	pescados	conserva	173708	sr-legacy	Fish, tuna, light, canned in oil, drained solids	1008	198	29.1	8.21	0	0	pescetariana	pescado	1 lata pequeña escurrida=52; 1 lata escurrida=80	DUDOSO soja: el aceite de la conserva de USDA suele ser de soja; el aceite refinado está exento de declaración y en España es de oliva o girasol. No se declara.
+atun-al-natural	Atún claro al natural, escurrido	pescados	conserva	173709	sr-legacy	Fish, tuna, light, canned in water, drained solids (Includes foods for USDA's Food Distribution Program)	1008	86	19.4	0.96	0	0	pescetariana	pescado	1 lata pequeña escurrida=56; 1 lata escurrida=80	
+bonito-en-aceite	Bonito del norte en aceite, escurrido	pescados	conserva	175157	sr-legacy	Fish, tuna, white, canned in oil, drained solids	1008	186	26.5	8.08	0	0	pescetariana	pescado	1 lata pequeña escurrida=52; 1 lata escurrida=80	El dato es de atún blanco (albacora), la misma especie del bonito del norte.
+bonito-al-natural	Bonito del norte al natural, escurrido	pescados	conserva	175158	sr-legacy	Fish, tuna, white, canned in water, drained solids	1008	128	23.6	2.97	0	0	pescetariana	pescado	1 lata pequeña escurrida=56; 1 lata escurrida=80	
+caballa-cruda	Caballa	pescados	crudo	175119	sr-legacy	Fish, mackerel, Atlantic, raw	1008	205	18.6	13.9	0	0	pescetariana	pescado	1 ración=150	
+caballa-asada	Caballa	pescados	asado	175120	sr-legacy	Fish, mackerel, Atlantic, cooked, dry heat	1008	262	23.8	17.8	0	0	pescetariana	pescado	1 ración=125	
+sardinas-en-aceite	Sardinas en aceite, escurridas	pescados	conserva	175139	sr-legacy	Fish, sardine, Atlantic, canned in oil, drained solids with bone	1008	208	24.6	11.4	0	0	pescetariana	pescado	1 lata escurrida=85; 1 sardina=20	
+boquerones-crudos	Boquerones	pescados	crudo	174182	sr-legacy	Fish, anchovy, european, raw	1008	131	20.4	4.84	0	0	pescetariana	pescado	1 ración=150	
+anchoas-en-aceite	Anchoas en aceite, escurridas	pescados	conserva	174183	sr-legacy	Fish, anchovy, european, canned in oil, drained solids	1008	210	28.9	9.71	0	0	pescetariana	pescado	1 anchoa=4; 1 lata escurrida=30	
+trucha-cruda	Trucha	pescados	crudo	173717	sr-legacy	Fish, trout, rainbow, farmed, raw	1008	141	19.9	6.18	0	0	pescetariana	pescado	1 ración=150	
+trucha-asada	Trucha	pescados	asado	173718	sr-legacy	Fish, trout, rainbow, farmed, cooked, dry heat	1008	168	23.8	7.38	0	0	pescetariana	pescado	1 ración=125	
+lenguado-crudo	Lenguado y otros peces planos	pescados	crudo	174196	sr-legacy	Fish, flatfish (flounder and sole species), raw	1008	70	12.4	1.93	0	0	pescetariana	pescado	1 ración=150	
+lenguado-asado	Lenguado y otros peces planos	pescados	asado	174197	sr-legacy	Fish, flatfish (flounder and sole species), cooked, dry heat	1008	86	15.2	2.37	0	0	pescetariana	pescado	1 ración=125	
+rape-crudo	Rape	pescados	crudo	173676	sr-legacy	Fish, monkfish, raw	1008	76	14.5	1.52	0	0	pescetariana	pescado	1 ración=150	
+rape-asado	Rape	pescados	asado	171996	sr-legacy	Fish, monkfish, cooked, dry heat	1008	97	18.6	1.95	0	0	pescetariana	pescado	1 ración=125	
+pez-espada-crudo	Pez espada (emperador)	pescados	crudo	173703	sr-legacy	Fish, swordfish, raw	1008	144	19.7	6.65	0	0	pescetariana	pescado	1 ración=150	
+pez-espada-asado	Pez espada (emperador)	pescados	asado	173704	sr-legacy	Fish, swordfish, cooked, dry heat	1008	172	23.4	7.93	0	0	pescetariana	pescado	1 ración=125	
+rodaballo-crudo	Rodaballo	pescados	crudo	173710	sr-legacy	Fish, turbot, european, raw	1008	95	16	2.95	0	0	pescetariana	pescado	1 ración=150	
+rodaballo-asado	Rodaballo	pescados	asado	174245	sr-legacy	Fish, turbot, european, cooked, dry heat	1008	122	20.6	3.78	0	0	pescetariana	pescado	1 ración=125	
+abadejo-de-alaska-crudo	Abadejo de Alaska	pescados	crudo	173725	sr-legacy	Fish, pollock, Alaska, raw	1008	76	17.2	0.82	0		pescetariana	pescado	1 ración=150	
+palitos-de-surimi	Palitos de surimi	pescados	listo	174203	sr-legacy	Crustaceans, crab, alaska king, imitation, made from surimi	1008	95	7.62	0.46	15	0.5	pescetariana	gluten, crustaceos, huevo, pescado, soja	1 palito=16; 1 ración=80	DUDOSO crustáceos, huevo, gluten y soja: dependen de la marca; declarados por prudencia.
+gambas-crudas	Gambas o langostinos pelados	pescados	crudo	174210	sr-legacy	Crustaceans, shrimp, mixed species, raw (may contain additives to retain moisture)	1008	71	13.6	1.01	0.91	0	pescetariana	crustaceos, sulfitos	1 ración=120	DUDOSO sulfitos: es habitual tratarlos con sulfitos; declarado por prudencia.
+gambas-cocidas	Gambas o langostinos pelados	pescados	cocido	171971	sr-legacy	Crustaceans, shrimp, mixed species, cooked, moist heat (may contain additives to retain moisture)	1008	119	22.8	1.7	1.52	0	pescetariana	crustaceos, sulfitos	1 ración=100	DUDOSO sulfitos: igual que en crudo.
+bogavante-cocido	Bogavante	pescados	cocido	174209	sr-legacy	Crustaceans, lobster, northern, cooked, moist heat	1008	89	19	0.86	0	0	pescetariana	crustaceos	1 ración (carne)=120	
+cangrejo-cocido	Cangrejo	pescados	cocido	174205	sr-legacy	Crustaceans, crab, blue, cooked, moist heat	1008	83	17.9	0.74	0	0	pescetariana	crustaceos	1 ración (carne)=100	El dato es de cangrejo azul; buey de mar y nécora pueden diferir.
+mejillones-crudos	Mejillones	pescados	crudo	174216	sr-legacy	Mollusks, mussel, blue, raw	1008	86	11.9	2.24	3.69	0	pescetariana	moluscos	1 ración (sin concha)=100	
+mejillones-cocidos	Mejillones	pescados	cocido	174217	sr-legacy	Mollusks, mussel, blue, cooked, moist heat	1008	172	23.8	4.48	7.39	0	pescetariana	moluscos	1 ración (sin concha)=80	
+almejas-crudas	Almejas	pescados	crudo	174214	sr-legacy	Mollusks, clam, mixed species, raw	1008	86	14.7	0.96	3.57	0	pescetariana	moluscos	1 ración (sin concha)=80	
+almejas-cocidas	Almejas	pescados	cocido	171975	sr-legacy	Mollusks, clam, mixed species, cooked, moist heat	1008	148	25.6	1.95	5.13	0	pescetariana	moluscos	1 ración (sin concha)=60	
+almejas-conserva	Almejas en conserva, escurridas	pescados	conserva	171976	sr-legacy	Mollusks, clam, mixed species, canned, drained solids	1008	142	24.2	1.59	5.9	0	pescetariana	moluscos	1 lata escurrida=65	
+calamar-crudo	Calamar	pescados	crudo	174223	sr-legacy	Mollusks, squid, mixed species, raw	1008	92	15.6	1.38	3.08	0	pescetariana	moluscos	1 ración=150	
+calamar-frito	Calamar frito	pescados	frito	171982	sr-legacy	Mollusks, squid, mixed species, cooked, fried	1008	175	17.9	7.48	7.79	0	pescetariana	gluten, moluscos	1 ración=120	DUDOSO gluten: se fríe enharinado; declarado por prudencia.
+sepia-cruda	Sepia	pescados	crudo	174215	sr-legacy	Mollusks, cuttlefish, mixed species, raw	1008	79	16.2	0.7	0.82	0	pescetariana	moluscos	1 ración=150	
+pulpo-crudo	Pulpo	pescados	crudo	174218	sr-legacy	Mollusks, octopus, common, raw	1008	82	14.9	1.04	2.2	0	pescetariana	moluscos	1 ración=150	
+pulpo-cocido	Pulpo	pescados	cocido	174249	sr-legacy	Mollusks, octopus, common, cooked, moist heat	1008	164	29.8	2.08	4.4	0	pescetariana	moluscos	1 ración=100	
+vieiras-crudas	Vieiras	pescados	crudo	174220	sr-legacy	Mollusks, scallop, mixed species, raw	1008	69	12.1	0.49	3.18	0	pescetariana	moluscos	1 vieira (carne)=25; 1 ración=100	
+ostras-crudas	Ostras	pescados	crudo	174219	sr-legacy	Mollusks, oyster, Pacific, raw	1008	81	9.45	2.3	4.95	0	pescetariana	moluscos	1 ostra (carne)=15; 1 ración (6 ostras)=90	
+huevo-crudo	Huevo	huevos	crudo	171287	sr-legacy	Egg, whole, raw, fresh	1008	143	12.6	9.51	0.72	0	vegetariana	huevo	1 huevo mediano=50; 1 huevo grande=60	Peso sin cáscara.
+huevo-cocido	Huevo duro	huevos	cocido	173424	sr-legacy	Egg, whole, cooked, hard-boiled	1008	155	12.6	10.6	1.12	0	vegetariana	huevo	1 huevo mediano=50; 1 huevo grande=60	
+huevo-escalfado	Huevo escalfado	huevos	cocido	172186	sr-legacy	Egg, whole, cooked, poached	1008	143	12.5	9.47	0.71	0	vegetariana	huevo	1 huevo mediano=50	
+huevo-frito	Huevo frito	huevos	frito	173423	sr-legacy	Egg, whole, cooked, fried	1008	196	13.6	14.8	0.83	0	vegetariana	huevo	1 huevo=46	Incluye la grasa de freír que absorbe.
+huevo-revuelto	Huevo revuelto	huevos	plancha	172187	sr-legacy	Egg, whole, cooked, scrambled	1008	149	9.99	11	1.61	0	vegetariana	huevo, leche	1 huevo=60	DUDOSO leche: la receta de USDA lleva leche y grasa; declarada por prudencia.
+tortilla-francesa	Tortilla francesa	huevos	plancha	172185	sr-legacy	Egg, whole, cooked, omelet	1008	154	10.6	11.7	0.64	0	vegetariana	huevo	1 tortilla de 1 huevo=60; 1 tortilla de 2 huevos=120	Incluye la grasa de cocinado.
+clara-de-huevo	Clara de huevo	huevos	crudo	172183	sr-legacy	Egg, white, raw, fresh	1008	52	10.9	0.17	0.73	0	vegetariana	huevo	1 clara=33	
+clara-de-huevo-pasteurizada	Clara de huevo pasteurizada	huevos	listo	172203	sr-legacy	Egg, white, raw, frozen, pasteurized	1008	48	10.2	0	1.04	0	vegetariana	huevo	1 vaso=200; 1 clara=33	
+yema-de-huevo	Yema de huevo	huevos	crudo	172184	sr-legacy	Egg, yolk, raw, fresh	1008	322	15.9	26.5	3.59	0	vegetariana	huevo	1 yema=17	
+leche-entera	Leche entera	lacteos	listo	171265	sr-legacy	Milk, whole, 3.25% milkfat, with added vitamin D	1008	61	3.15	3.25	4.8	0	vegetariana	leche	1 vaso=250; 1 taza=200	
+leche-semidesnatada	Leche semidesnatada	lacteos	listo	171267	sr-legacy	Milk, reduced fat, fluid, 2% milkfat, with added vitamin A and vitamin D	1008	50	3.3	1.98	4.8	0	vegetariana	leche	1 vaso=250; 1 taza=200	El dato es de leche con 2 % de grasa; la semidesnatada española tiene entre 1,5 y 1,8 %.
+leche-desnatada	Leche desnatada	lacteos	listo	171269	sr-legacy	Milk, nonfat, fluid, with added vitamin A and vitamin D (fat free or skim)	1008	34	3.37	0.08	4.96	0	vegetariana	leche	1 vaso=250; 1 taza=200	
+leche-de-cabra	Leche de cabra	lacteos	listo	171278	sr-legacy	Milk, goat, fluid, with added vitamin D	1008	69	3.56	4.14	4.45	0	vegetariana	leche	1 vaso=250	
+leche-en-polvo-desnatada	Leche desnatada en polvo	lacteos	seco	170877	sr-legacy	Milk, dry, nonfat, regular, without added vitamin A and vitamin D	1008	362	36.2	0.77	52	0	vegetariana	leche	1 cucharada=7	
+leche-evaporada	Leche evaporada	lacteos	conserva	172194	sr-legacy	Milk, canned, evaporated, with added vitamin A	1008	134	6.81	7.56	10	0	vegetariana	leche	1 cucharada=15; 100 ml=106	
+leche-condensada	Leche condensada	lacteos	conserva	171275	sr-legacy	Milk, canned, condensed, sweetened	1008	321	7.91	8.7	54.4	0	vegetariana	leche	1 cucharada=20	
+yogur-natural	Yogur natural entero	lacteos	listo	171284	sr-legacy	Yogurt, plain, whole milk	1008	61	3.47	3.25	4.66	0	vegetariana	leche	1 yogur=125	
+yogur-natural-semidesnatado	Yogur natural semidesnatado	lacteos	listo	170886	sr-legacy	Yogurt, plain, low fat	1008	63	5.25	1.55	7.04	0	vegetariana	leche	1 yogur=125	DUDOSO valores: el yogur de EE. UU. lleva sólidos lácteos añadidos (más proteína y lactosa que el español).
+yogur-natural-desnatado	Yogur natural desnatado	lacteos	listo	170887	sr-legacy	Yogurt, plain, skim milk	1008	56	5.73	0.18	7.68	0	vegetariana	leche	1 yogur=125	DUDOSO valores: igual que el yogur semidesnatado.
+yogur-griego	Yogur griego natural	lacteos	listo	171304	sr-legacy	Yogurt, Greek, plain, whole milk	1008	97	9	5	3.98	0	vegetariana	leche	1 yogur=125	DUDOSO valores: es yogur griego colado de EE. UU. (5 % de grasa); el "griego" español suele llevar nata y unos 10 % de grasa.
+yogur-griego-2	Yogur griego natural semidesnatado	lacteos	listo	170903	sr-legacy	Yogurt, Greek, plain, lowfat	1008	73	9.95	1.92	3.94	0	vegetariana	leche	1 yogur=125	
+yogur-griego-desnatado	Yogur griego natural desnatado	lacteos	listo	170894	sr-legacy	Yogurt, Greek, plain, nonfat (Includes foods for USDA's Food Distribution Program)	1008	59	10.2	0.39	3.6	0	vegetariana	leche	1 yogur=125	
+queso-mozzarella	Mozzarella	lacteos	listo	170845	sr-legacy	Cheese, mozzarella, whole milk	1008	299	22.2	22.1	2.4	0	vegetariana	leche	1 bola=125; 1 ración=60	DUDOSO valores: es mozzarella de EE. UU., más seca y grasa que la fresca en suero que se vende en España. DUDOSO dieta: ver nota general sobre el cuajo.
+queso-parmesano	Parmesano	lacteos	listo	170848	sr-legacy	Cheese, parmesan, hard	1008	392	35.8	25	3.22	0	vegetariana	leche	1 ración=30	DUDOSO dieta: el parmesano auténtico se hace con cuajo animal; un vegetariano estricto no lo toma.
+queso-parmesano-rallado	Parmesano rallado	lacteos	listo	171247	sr-legacy	Cheese, parmesan, grated	1008	420	28.4	27.8	13.9	0	vegetariana	leche	1 cucharada=5	DUDOSO dieta: igual que el parmesano.
+requeson	Requesón (ricotta)	lacteos	listo	170851	sr-legacy	Cheese, ricotta, whole milk	1008	150	7.54	10.2	7.27	0	vegetariana	leche	1 ración=100	
+queso-cottage	Queso cottage	lacteos	listo	172179	sr-legacy	Cheese, cottage, creamed, large or small curd	1008	98	11.1	4.3	3.38	0	vegetariana	leche	1 ración=100; 1 tarrina=200	
+queso-cottage-desnatado	Queso cottage bajo en grasa	lacteos	listo	173417	sr-legacy	Cheese, cottage, lowfat, 1% milkfat	1008	72	12.4	1.02	2.72	0	vegetariana	leche	1 ración=100; 1 tarrina=200	
+queso-de-cabra-rulo	Queso de cabra tierno (rulo)	lacteos	listo	173435	sr-legacy	Cheese, goat, soft type	1008	264	18.5	21.1	0	0	vegetariana	leche	1 rodaja=30	
+queso-de-cabra-semicurado	Queso de cabra semicurado	lacteos	listo	173433	sr-legacy	Cheese, goat, semisoft type	1008	364	21.6	29.8	0.12	0	vegetariana	leche	1 ración=40	
+queso-de-cabra-curado	Queso de cabra curado	lacteos	listo	172197	sr-legacy	Cheese, goat, hard type	1008	452	30.5	35.6	2.17	0	vegetariana	leche	1 ración=40	
+queso-cheddar	Cheddar	lacteos	listo	173414	sr-legacy	Cheese, cheddar (Includes foods for USDA's Food Distribution Program)	1008	403	22.9	33.3	3.37	0	vegetariana	leche	1 loncha=20; 1 ración=40	
+queso-gouda	Gouda	lacteos	listo	171241	sr-legacy	Cheese, gouda	1008	356	24.9	27.4	2.22	0	vegetariana	leche	1 loncha=20; 1 ración=40	
+queso-edam	Edam (queso de bola)	lacteos	listo	173419	sr-legacy	Cheese, edam	1008	357	25	28.6	1.43	0	vegetariana	leche	1 loncha=20; 1 ración=40	
+queso-emmental	Emmental	lacteos	listo	171251	sr-legacy	Cheese, swiss	1008	393	27	31	1.44	0	vegetariana	leche	1 loncha=20; 1 ración=40	
+queso-gruyere	Gruyer	lacteos	listo	171242	sr-legacy	Cheese, gruyere	1008	413	29.8	32.3	0.36	0	vegetariana	leche	1 ración=40	
+queso-brie	Brie	lacteos	listo	172177	sr-legacy	Cheese, brie	1008	334	20.8	27.7	0.45	0	vegetariana	leche	1 ración=40	
+queso-camembert	Camembert	lacteos	listo	172178	sr-legacy	Cheese, camembert	1008	300	19.8	24.3	0.46	0	vegetariana	leche	1 ración=40	
+queso-azul	Queso azul	lacteos	listo	172175	sr-legacy	Cheese, blue	1008	353	21.4	28.7	2.34	0	vegetariana	leche	1 ración=30	
+queso-roquefort	Roquefort	lacteos	listo	171250	sr-legacy	Cheese, roquefort	1008	369	21.5	30.6	2	0	vegetariana	leche	1 ración=30	
+queso-feta	Feta	lacteos	listo	173420	sr-legacy	Cheese, feta	1008	265	14.2	21.5	3.88	0	vegetariana	leche	1 ración=50	
+queso-crema	Queso crema para untar	lacteos	listo	173418	sr-legacy	Cheese, cream	1008	350	6.15	34.4	5.52	0	vegetariana	leche	1 cucharada=15; 1 ración=30	
+nata-para-montar	Nata para montar (36 % de grasa)	lacteos	listo	170859	sr-legacy	Cream, fluid, heavy whipping	1008	340	2.84	36.1	2.84	0	vegetariana	leche	1 cucharada=15; 100 ml=100	
+nata-para-cocinar	Nata para cocinar (19 % de grasa)	lacteos	listo	170857	sr-legacy	Cream, fluid, light (coffee cream or table cream)	1008	195	2.96	19.1	3.66	0	vegetariana	leche	1 cucharada=15; 100 ml=100	
+almendras	Almendras	frutos-secos	crudo	170567	sr-legacy	Nuts, almonds	1008	579	21.2	49.9	21.6	12.5	vegana	frutos-secos	1 puñado=25	
+almendras-tostadas	Almendras tostadas sin sal	frutos-secos	tostado	170158	sr-legacy	Nuts, almonds, dry roasted, without salt added	1008	598	21	52.5	21	10.9	vegana	frutos-secos	1 puñado=25	
+anacardos	Anacardos	frutos-secos	crudo	170162	sr-legacy	Nuts, cashew nuts, raw	1008	553	18.2	43.8	30.2	3.3	vegana	frutos-secos	1 puñado=25	
+anacardos-tostados	Anacardos tostados sin sal	frutos-secos	tostado	170571	sr-legacy	Nuts, cashew nuts, dry roasted, without salt added	1008	574	15.3	46.4	32.7	3	vegana	frutos-secos	1 puñado=25	
+avellanas	Avellanas	frutos-secos	crudo	170581	sr-legacy	Nuts, hazelnuts or filberts	1008	628	15	60.8	16.7	9.7	vegana	frutos-secos	1 puñado=25	
+avellanas-tostadas	Avellanas tostadas sin sal	frutos-secos	tostado	170583	sr-legacy	Nuts, hazelnuts or filberts, dry roasted, without salt added	1008	646	15	62.4	17.6	9.4	vegana	frutos-secos	1 puñado=25	
+nueces	Nueces	frutos-secos	crudo	170187	sr-legacy	Nuts, walnuts, english	1008	654	15.2	65.2	13.7	6.7	vegana	frutos-secos	1 puñado (5 nueces)=25	
+nueces-de-brasil	Nueces de Brasil	frutos-secos	crudo	170569	sr-legacy	Nuts, brazilnuts, dried, unblanched	1008	659	14.3	67.1	11.7	7.5	vegana	frutos-secos	1 nuez=5; 1 puñado=25	
+nueces-de-macadamia	Nueces de macadamia	frutos-secos	crudo	170178	sr-legacy	Nuts, macadamia nuts, raw	1008	718	7.91	75.8	13.8	8.6	vegana	frutos-secos	1 puñado=25	
+pistachos	Pistachos	frutos-secos	crudo	170184	sr-legacy	Nuts, pistachio nuts, raw	1008	560	20.2	45.3	27.2	10.6	vegana	frutos-secos	1 puñado (sin cáscara)=25	
+pistachos-tostados	Pistachos tostados sin sal	frutos-secos	tostado	170185	sr-legacy	Nuts, pistachio nuts, dry roasted, without salt added	1008	572	21	45.8	28.3	10.3	vegana	frutos-secos	1 puñado (sin cáscara)=25	
+pinones	Piñones	frutos-secos	crudo	170591	sr-legacy	Nuts, pine nuts, dried	1008	673	13.7	68.4	13.1	3.7	vegana	frutos-secos	1 cucharada=10	DUDOSO frutos secos: el piñón no figura en la lista del Reglamento (UE) 1169/2011; se declara por prudencia.
+castanas	Castañas	frutos-secos	crudo	170575	sr-legacy	Nuts, chestnuts, european, raw, peeled	1008	196	1.63	1.25	44.2		vegana	frutos-secos	1 castaña (pelada)=10; 1 ración=60	DUDOSO frutos secos: la castaña no figura en la lista del Reglamento (UE) 1169/2011; se declara por prudencia.
+castanas-asadas	Castañas asadas	frutos-secos	asado	170190	sr-legacy	Nuts, chestnuts, european, roasted	1008	245	3.17	2.2	53	5.1	vegana	frutos-secos	1 castaña (pelada)=8; 1 ración=60	DUDOSO frutos secos: igual que la castaña cruda.
+cacahuetes	Cacahuetes	frutos-secos	crudo	172430	sr-legacy	Peanuts, all types, raw	1008	567	25.8	49.2	16.1	8.5	vegana	cacahuete	1 puñado=25	
+cacahuetes-tostados	Cacahuetes tostados sin sal	frutos-secos	tostado	173806	sr-legacy	Peanuts, all types, dry-roasted, without salt	1008	587	24.4	49.7	21.3	8.4	vegana	cacahuete	1 puñado=25	
+crema-de-cacahuete	Crema de cacahuete	frutos-secos	listo	172470	sr-legacy	Peanut butter, smooth style, without salt	1008	598	22.2	51.4	22.3	5	vegana	cacahuete	1 cucharada=16; 1 cucharadita=8	
+crema-de-almendra	Crema de almendra	frutos-secos	listo	168588	sr-legacy	Nuts, almond butter, plain, without salt added	1008	614	21	55.5	18.8	10.3	vegana	frutos-secos	1 cucharada=16; 1 cucharadita=8	
+tahini	Tahini (pasta de sésamo)	frutos-secos	listo	168604	sr-legacy	Seeds, sesame butter, tahini, type of kernels unspecified	1008	592	17.4	53	21.5	4.7	vegana	sesamo	1 cucharada=15	
+frutos-secos-variados	Frutos secos variados tostados sin sal, con cacahuete	frutos-secos	tostado	170585	sr-legacy	Nuts, mixed nuts, dry roasted, with peanuts, without salt added	1008	607	19.5	53.5	22.4	6.4	vegana	cacahuete, frutos-secos	1 puñado=25	
+pipas-de-girasol	Pipas de girasol peladas	frutos-secos	crudo	170562	sr-legacy	Seeds, sunflower seed kernels, dried	1008	584	20.8	51.5	20	8.6	vegana		1 cucharada=10; 1 puñado=25	
+pipas-de-girasol-tostadas	Pipas de girasol peladas, tostadas sin sal	frutos-secos	tostado	170563	sr-legacy	Seeds, sunflower seed kernels, dry roasted, without salt	1008	582	19.3	49.8	24.1	11.1	vegana		1 cucharada=10; 1 puñado=25	
+pipas-de-calabaza	Pipas de calabaza peladas	frutos-secos	crudo	170556	sr-legacy	Seeds, pumpkin and squash seed kernels, dried	1008	559	30.2	49	10.7	6	vegana		1 cucharada=10; 1 puñado=25	
+pipas-de-calabaza-tostadas	Pipas de calabaza peladas, tostadas sin sal	frutos-secos	tostado	170557	sr-legacy	Seeds, pumpkin and squash seed kernels, roasted, without salt	1008	574	29.8	49	14.7	6.5	vegana		1 cucharada=10; 1 puñado=25	
+semillas-de-sesamo	Semillas de sésamo	frutos-secos	crudo	170150	sr-legacy	Seeds, sesame seeds, whole, dried	1008	573	17.7	49.7	23.4	11.8	vegana	sesamo	1 cucharada=9	
+semillas-de-lino	Semillas de lino	frutos-secos	crudo	169414	sr-legacy	Seeds, flaxseed	1008	534	18.3	42.2	28.9	27.3	vegana		1 cucharada=10	
+semillas-de-chia	Semillas de chía	frutos-secos	crudo	170554	sr-legacy	Seeds, chia seeds, dried	1008	486	16.5	30.7	42.1	34.4	vegana		1 cucharada=12	
+semillas-de-canamo	Semillas de cáñamo peladas	frutos-secos	crudo	170148	sr-legacy	Seeds, hemp seed, hulled	1008	553	31.6	48.8	8.67	4	vegana		1 cucharada=10	
+coco-rallado	Coco rallado	frutos-secos	desecado	170170	sr-legacy	Nuts, coconut meat, dried (desiccated), not sweetened	1008	660	6.88	64.5	23.6	16.3	vegana		1 cucharada=6	DUDOSO frutos secos: igual que el coco fresco; no se declara.
+aceite-de-oliva	Aceite de oliva	aceites	listo	171413	sr-legacy	Oil, olive, salad or cooking	1008	884	0	100	0	0	vegana		1 cucharada sopera=10; 1 cucharadita=5	Vale para virgen extra, virgen y suave: la energía y la grasa total son las mismas.
+aceite-de-girasol	Aceite de girasol	aceites	listo	171025	sr-legacy	Oil, sunflower, linoleic, (approx. 65%)	1008	884	0	100	0	0	vegana		1 cucharada sopera=10; 1 cucharadita=5	
+aceite-de-girasol-alto-oleico	Aceite de girasol alto oleico	aceites	listo	172338	sr-legacy	Oil, sunflower, high oleic (70% and over)	1008	884	0	100	0	0	vegana		1 cucharada sopera=10; 1 cucharadita=5	
+aceite-de-colza	Aceite de colza	aceites	listo	172336	sr-legacy	Oil, canola	1008	884	0	100	0	0	vegana		1 cucharada sopera=10; 1 cucharadita=5	
+aceite-de-coco	Aceite de coco	aceites	listo	171412	sr-legacy	Oil, coconut	1008	892	0	99.1	0	0	vegana		1 cucharada sopera=10; 1 cucharadita=5	
+aceite-de-sesamo	Aceite de sésamo	aceites	listo	171016	sr-legacy	Oil, sesame, salad or cooking	1008	884	0	100	0	0	vegana	sesamo	1 cucharada sopera=10; 1 cucharadita=5	
+aceite-de-lino	Aceite de lino	aceites	listo	167702	sr-legacy	Oil, flaxseed, cold pressed	1008	884	0.11	100	0	0	vegana		1 cucharada sopera=10; 1 cucharadita=5	
+mantequilla	Mantequilla	aceites	listo	173430	sr-legacy	Butter, without salt	1008	717	0.85	81.1	0.06	0	vegetariana	leche	1 nuez (porción)=10; 1 cucharada=15	
+mantequilla-clarificada	Mantequilla clarificada (ghee)	aceites	listo	171314	sr-legacy	Butter, Clarified butter (ghee)	1008	900	0	100	0	0	vegetariana	leche	1 cucharadita=5; 1 cucharada=13	
+margarina	Margarina (80 % de grasa)	aceites	listo	172349	sr-legacy	Margarine, regular, 80% fat, composite, tub, without salt	1008	713	0.22	80.2	0.75	0	vegetariana	soja, leche	1 porción=10	DUDOSO leche y soja: muchas margarinas son 100 % vegetales y sin soja; declarados por prudencia (por eso no figura como vegana).
+manteca-de-cerdo	Manteca de cerdo	aceites	listo	171401	sr-legacy	Lard	1008	902	0	100	0	0	omnivora		1 cucharada=13	
+mayonesa	Mayonesa	aceites	listo	171009	sr-legacy	Salad dressing, mayonnaise, regular	1008	680	0.96	74.8	0.57	0	vegetariana	huevo, mostaza	1 cucharada=15; 1 cucharadita=5	DUDOSO mostaza: muchas la llevan; declarada por prudencia.
+azucar-blanco	Azúcar blanco	despensa	listo	169655	sr-legacy	Sugars, granulated	1008	387	0	0	100	0	vegana		1 cucharadita=4; 1 sobre=8	
+azucar-moreno	Azúcar moreno	despensa	listo	168833	sr-legacy	Sugars, brown	1008	380	0.12	0	98.1	0	vegana		1 cucharadita=4	
+miel	Miel	despensa	listo	169640	sr-legacy	Honey	1008	304	0.3	0	82.4	0.2	vegetariana		1 cucharadita=7; 1 cucharada=21	
+mermelada	Mermelada	despensa	listo	169641	sr-legacy	Jams and preserves	1008	278	0.37	0.07	68.9	1.1	vegana		1 cucharada=20; 1 porción individual=25	
+sal	Sal	despensa	listo	173468	sr-legacy	Salt, table	1008	0	0	0	0	0	vegana		1 pizca=1; 1 cucharadita=6	
+vinagre-de-vino	Vinagre de vino	despensa	listo	172240	sr-legacy	Vinegar, red wine	1008	19	0.04	0	0.27	0	vegana	sulfitos	1 cucharada=15	
+vinagre-de-manzana	Vinagre de manzana	despensa	listo	173469	sr-legacy	Vinegar, cider	1008	21	0	0	0.93	0	vegana	sulfitos	1 cucharada=15	DUDOSO sulfitos: declarado por prudencia.
+vinagre-balsamico	Vinagre balsámico	despensa	listo	172241	sr-legacy	Vinegar, balsamic	1008	88	0.49	0	17		vegana	sulfitos	1 cucharada=16	
+salsa-de-soja	Salsa de soja	despensa	listo	174277	sr-legacy	Soy sauce made from soy and wheat (shoyu)	1008	53	8.14	0.57	4.93	0.8	vegana	gluten, soja	1 cucharada=16	
+mostaza	Mostaza	despensa	listo	172234	sr-legacy	Mustard, prepared, yellow	1008	60	3.74	3.34	5.83	4	vegana	mostaza, sulfitos	1 cucharadita=5	DUDOSO sulfitos: algunas mostazas los llevan; declarado por prudencia.
+ketchup	Kétchup	despensa	listo	168556	sr-legacy	Catsup	1008	101	1.04	0.1	27.4	0.3	vegana		1 cucharada=17	DUDOSO apio: algunas marcas llevan extracto de apio; no se declara.
+salsa-pesto	Salsa pesto	despensa	listo	171580	sr-legacy	Sauce, pesto, ready-to-serve, shelf stable	1008	426	5	42.4	6.14	1.7	vegetariana	leche, frutos-secos	1 cucharada=15	DUDOSO frutos secos y dieta: lleva queso (cuajo animal en el parmesano) y piñones o anacardos según la marca.
+aceitunas-verdes	Aceitunas verdes	despensa	conserva	169096	sr-legacy	Olives, pickled, canned or bottled, green	1008	145	1.03	15.3	3.84	3.3	vegana		1 aceituna (sin hueso)=4; 1 ración (10 aceitunas)=40	
+aceitunas-negras	Aceitunas negras	despensa	conserva	169094	sr-legacy	Olives, ripe, canned (small-extra large)	1008	116	0.84	10.9	6.04	1.6	vegana		1 aceituna (sin hueso)=4; 1 ración (10 aceitunas)=40	
+aceitunas-rellenas-de-pimiento	Aceitunas verdes rellenas de pimiento	despensa	conserva	332791	foundation	Olives, green, Manzanilla, stuffed with pimiento	1008	130	1.15	12.9	4.96	4	vegana		1 aceituna=4; 1 ración (10 aceitunas)=40	DUDOSO: en España son más habituales las rellenas de anchoa (llevan pescado), que NO son este alimento.
+cacao-puro-en-polvo	Cacao puro en polvo, sin azúcar	despensa	listo	169593	sr-legacy	Cocoa, dry powder, unsweetened	1008	228	19.6	13.7	57.9	37	vegana		1 cucharadita=3; 1 cucharada=6	
+chocolate-negro-70	Chocolate negro (70-85 % de cacao)	despensa	listo	170273	sr-legacy	Chocolate, dark, 70-85% cacao solids	1008	598	7.79	42.6	45.9	10.9	vegetariana	soja, leche	1 onza=10; 1 ración=30	DUDOSO leche y soja: muchos chocolates negros no llevan leche (y serían veganos); declarados por prudencia por las trazas y la lecitina de soja.
+chocolate-negro-50	Chocolate negro (45-59 % de cacao)	despensa	listo	170271	sr-legacy	Chocolate, dark, 45- 59% cacao solids	1008	546	4.88	31.3	61.2	7	vegetariana	soja, leche	1 onza=10; 1 ración=30	DUDOSO leche y soja: igual que el chocolate negro del 70 %.
+chocolate-con-leche	Chocolate con leche	despensa	listo	167587	sr-legacy	Candies, milk chocolate	1008	535	7.65	29.7	59.4	3.4	vegetariana	soja, leche	1 onza=10; 1 ración=30	
+chocolate-blanco	Chocolate blanco	despensa	listo	167571	sr-legacy	Candies, white chocolate	1008	539	5.87	32.1	59.2	0.2	vegetariana	soja, leche	1 onza=10; 1 ración=30	
+crema-de-cacao-y-avellanas	Crema de cacao y avellanas	despensa	listo	168000	sr-legacy	Chocolate-flavored hazelnut spread	1008	539	5.41	29.7	62.4	5.4	vegetariana	soja, leche, frutos-secos	1 cucharada=15	
+gelatina-neutra	Gelatina neutra en polvo	despensa	seco	169599	sr-legacy	Gelatins, dry powder, unsweetened	1008	335	85.6	0.1	0	0	omnivora		1 sobre=10	Es de origen animal (cerdo o vacuno, a veces pescado).
+levadura-fresca	Levadura fresca de panadería	despensa	listo	175042	sr-legacy	Leavening agents, yeast, baker's, compressed	1008	105	8.4	1.9	18.1	8.1	vegana		1 pastilla=25	
+levadura-seca	Levadura seca de panadería	despensa	seco	175043	sr-legacy	Leavening agents, yeast, baker's, active dry	1008	325	40.4	7.61	41.2	26.9	vegana		1 sobre=7	
+levadura-quimica	Levadura química (polvo de hornear)	despensa	seco	172804	sr-legacy	Leavening agents, baking powder, double-acting, straight phosphate	1008	51	0.1	0	24.1	0.2	vegana		1 cucharadita=4; 1 sobre=16	
+bicarbonato	Bicarbonato sódico	despensa	seco	175040	sr-legacy	Leavening agents, baking soda	1008	0	0	0	0	0	vegana		1 cucharadita=5	
+caldo-de-pollo	Caldo de pollo	despensa	listo	174536	sr-legacy	Soup, chicken broth, ready-to-serve	1008	6	0.64	0.21	0.44	0	omnivora	apio	1 taza=250	DUDOSO apio: la mayoría de caldos envasados lo llevan; declarado por prudencia.
+caldo-de-carne	Caldo de carne	despensa	listo	171538	sr-legacy	Soup, beef broth or bouillon canned, ready-to-serve	1008	7	1.14	0.22	0.04	0	omnivora	apio	1 taza=250	DUDOSO apio: igual que el caldo de pollo.
+caldo-de-verduras	Caldo de verduras	despensa	listo	171583	sr-legacy	Soup, vegetable broth, ready to serve	1008	5	0.24	0.07	0.93	0	vegana	apio	1 taza=250	DUDOSO apio: igual que el caldo de pollo.
+leche-de-coco	Leche de coco en lata	despensa	conserva	170173	sr-legacy	Nuts, coconut milk, canned (liquid expressed from grated meat and water)	1008	197	2.02	21.3	2.81		vegana		1 cucharada=15; 100 ml=100	DUDOSO frutos secos: igual que el coco fresco; no se declara.
+patatas-fritas-de-bolsa	Patatas fritas de bolsa	despensa	listo	169677	sr-legacy	Snacks, potato chips, plain, salted	1008	532	6.39	34	53.8	3.1	vegana		1 bolsa pequeña=30	
+pimenton	Pimentón	despensa	seco	171329	sr-legacy	Spices, paprika	1008	282	14.1	12.9	54	34.9	vegana		1 cucharadita=2	
+pimienta-negra	Pimienta negra	despensa	seco	170931	sr-legacy	Spices, pepper, black	1008	251	10.4	3.26	64	25.3	vegana		1 pizca=1; 1 cucharadita=2	
+canela	Canela molida	despensa	seco	171320	sr-legacy	Spices, cinnamon, ground	1008	247	3.99	1.24	80.6	53.1	vegana		1 cucharadita=3	
+oregano	Orégano seco	despensa	seco	171328	sr-legacy	Spices, oregano, dried	1008	265	9	4.28	68.9	42.5	vegana		1 cucharadita=1	
+comino	Comino	despensa	seco	170923	sr-legacy	Spices, cumin seed	1008	375	17.8	22.3	44.2	10.5	vegana		1 cucharadita=2	
+curcuma	Cúrcuma molida	despensa	seco	172231	sr-legacy	Spices, turmeric, ground	1008	312	9.68	3.25	67.1	22.7	vegana		1 cucharadita=3	
+curry	Curry en polvo	despensa	seco	170924	sr-legacy	Spices, curry powder	1008	325	14.3	14	55.8	53.2	vegana	apio, mostaza	1 cucharadita=2	DUDOSO mostaza y apio: muchas mezclas de curry los llevan; declarados por prudencia.
+ajo-en-polvo	Ajo en polvo	despensa	seco	171325	sr-legacy	Spices, garlic powder	1008	331	16.6	0.73	72.7	9	vegana		1 cucharadita=3	
+nuez-moscada	Nuez moscada molida	despensa	seco	171326	sr-legacy	Spices, nutmeg, ground	1008	525	5.84	36.3	49.3	20.8	vegana		1 pizca=1	No es un fruto de cáscara pese al nombre.
+laurel	Laurel	despensa	seco	170917	sr-legacy	Spices, bay leaf	1008	313	7.61	8.36	75	26.3	vegana		1 hoja=1	
+tomillo	Tomillo seco	despensa	seco	170938	sr-legacy	Spices, thyme, dried	1008	276	9.11	7.43	63.9	37	vegana		1 cucharadita=1	
+romero	Romero seco	despensa	seco	171333	sr-legacy	Spices, rosemary, dried	1008	331	4.88	15.2	64.1	42.6	vegana		1 cucharadita=1	
+agua	Agua	bebidas	listo	173647	sr-legacy	Beverages, water, tap, drinking	1008	0	0	0	0	0	vegana		1 vaso=250; 1 botella=500	
+cafe	Café solo	bebidas	listo	171890	sr-legacy	Beverages, coffee, brewed, prepared with tap water	1008	1	0.12	0.02	0	0	vegana		1 taza=150	
+cafe-expreso	Café expreso	bebidas	listo	171891	sr-legacy	Beverages, coffee, brewed, espresso, restaurant-prepared	1008	9	0.12	0.18	1.67	0	vegana		1 taza de expreso=40	
+te-negro	Té negro (infusión)	bebidas	listo	173227	sr-legacy	Beverages, tea, black, brewed, prepared with tap water	1008	1	0	0	0.3	0	vegana		1 taza=200	
+te-verde	Té verde (infusión)	bebidas	listo	171917	sr-legacy	Beverages, tea, green, brewed, regular	1008	1	0.22	0	0	0	vegana		1 taza=200	
+zumo-de-naranja-natural	Zumo de naranja recién exprimido	bebidas	listo	169098	sr-legacy	Orange juice, raw (Includes foods for USDA's Food Distribution Program)	1008	45	0.7	0.2	10.4	0.2	vegana		1 vaso=200	
+zumo-de-naranja-envasado	Zumo de naranja envasado	bebidas	listo	169100	sr-legacy	Orange juice, chilled, includes from concentrate	1008	49	0.68	0.12	11.5	0.3	vegana		1 vaso=200	
+zumo-de-manzana	Zumo de manzana envasado	bebidas	listo	173933	sr-legacy	Apple juice, canned or bottled, unsweetened, without added ascorbic acid	1008	46	0.1	0.13	11.3	0.2	vegana		1 vaso=200	
+zumo-de-pina	Zumo de piña envasado	bebidas	listo	169947	sr-legacy	Pineapple juice, canned or bottled, unsweetened, without added ascorbic acid	1008	53	0.36	0.12	12.9	0.2	vegana		1 vaso=200	
+zumo-de-uva	Mosto (zumo de uva)	bebidas	listo	173042	sr-legacy	Grape juice, canned or bottled, unsweetened, without added ascorbic acid	1008	60	0.37	0.13	14.8	0.2	vegana		1 vaso=200	DUDOSO sulfitos: el mosto puede llevarlos; no se declara.
+zumo-de-limon	Zumo de limón	bebidas	listo	167747	sr-legacy	Lemon juice, raw	1008	22	0.35	0.24	6.9	0.3	vegana		1 cucharada=15; zumo de 1 limón=45	
+bebida-de-soja	Bebida de soja sin azúcar	bebidas	listo	175215	sr-legacy	Soymilk (all flavors), unsweetened, with added calcium, vitamins A and D	1008	33	2.86	1.61	1.74	0.5	vegana	soja	1 vaso=250; 1 taza=200	
+bebida-de-almendra	Bebida de almendra sin azúcar	bebidas	listo	174832	sr-legacy	Beverages, almond milk, unsweetened, shelf stable	1008	15	0.4	0.96	1.31	0.2	vegana	frutos-secos	1 vaso=250; 1 taza=200	
+bebida-de-avena	Bebida de avena sin azúcar	bebidas	listo	2257046	foundation	Oat milk, unsweetened, plain, refrigerated	2047	48.3	0.797	2.75	5.1	0	vegana	gluten	1 vaso=250; 1 taza=200	La energía de este alimento es la de "Atwater General Factors" (Foundation Foods no trae el valor 1008).
+bebida-de-arroz	Bebida de arroz sin azúcar	bebidas	listo	171942	sr-legacy	Beverages, rice milk, unsweetened	1008	47	0.28	0.97	9.17	0.3	vegana		1 vaso=250; 1 taza=200	
+refresco-de-cola	Refresco de cola	bebidas	listo	174852	sr-legacy	Beverages, carbonated, cola, regular	1008	42	0	0.25	10.4	0	vegana		1 lata=330; 1 vaso=250	
+cerveza	Cerveza	bebidas	listo	168746	sr-legacy	Alcoholic beverage, beer, regular, all	1008	43	0.46	0	3.55	0	vegana	gluten	1 caña=200; 1 tercio=330	Lleva alcohol. DUDOSO dieta y sulfitos: algunas cervezas se clarifican con productos animales o declaran sulfitos; no se tiene en cuenta.
+vino-tinto	Vino tinto	bebidas	listo	173190	sr-legacy	Alcoholic beverage, wine, table, red	1008	85	0.07	0	2.61	0	vegana	sulfitos	1 copa=125	Lleva alcohol. DUDOSO dieta: algunos vinos se clarifican con clara de huevo, caseína o cola de pescado; no se tiene en cuenta.
+vino-blanco	Vino blanco	bebidas	listo	174837	sr-legacy	Alcoholic beverage, wine, table, white	1008	82	0.07	0	2.6	0	vegana	sulfitos	1 copa=125	Lleva alcohol. DUDOSO dieta: igual que el vino tinto.
+destilados	Bebida destilada de 40° (ginebra, ron, vodka, whisky)	bebidas	listo	174815	sr-legacy	Alcoholic beverage, distilled, all (gin, rum, vodka, whiskey) 80 proof	1008	231	0	0	0	0	vegana		1 chupito=30; 1 copa=50	Lleva alcohol. DUDOSO gluten: los destilados de cereal se consideran sin gluten tras la destilación; no se declara.

@@ -435,6 +435,9 @@
   --halo: 320px;                    /* 3.3: halo detrás de la cifra héroe */
   --indicador-giratorio: 20px;      /* 6.2 */
   --indicador-giratorio-trazo: 2.5px;
+  --vacio-ancho-max: 320px;         /* 6.23: ancho máximo del texto de un estado vacío */
+  --regla-mando: 28px;              /* 7.1 de identidad: mando de la regla deslizante del cuestionario */
+  --simbolo-bienvenida: 160px;      /* 7.1 de identidad: símbolo de la bienvenida y de la guía de instalación */
 
   /* --- Tiempos del catálogo (03-movimiento.md, apartado 3). */
   --mov-dur-giro: 800ms;            /* 3.19 y 6.20 de interfaz: una vuelta del indicador y del arco «pensando» */

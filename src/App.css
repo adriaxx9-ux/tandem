@@ -1,0 +1,12 @@
+/* Pantalla de error al arrancar, antes de saber si hay perfil. Solo tokens. */
+
+.app-aviso {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  max-inline-size: var(--pantalla-ancho-max);
+  margin-inline: auto;
+  padding: calc(var(--esp-margen) + var(--zona-arriba)) var(--esp-margen) calc(var(--esp-margen) + var(--zona-abajo));
+  background: var(--color-fondo);
+}

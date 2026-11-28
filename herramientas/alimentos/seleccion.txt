@@ -1,0 +1,541 @@
+# Selección de alimentos de la app
+#
+# Cada línea es un alimento de la app y dice de qué alimento de USDA FoodData Central
+# (por su número fdcId) se copian las calorías y los macros. El guion `generar.mjs`
+# lee este archivo y los dos JSON de `datos-crudos/` y escribe `src/datos/alimentos/alimentos.json`.
+#
+# Columnas, separadas por barras verticales:
+#
+#   id | nombre | estado | fdcId | dieta | alérgenos | raciones | nota
+#
+# - id: identificador estable en minúsculas y con guiones. No se cambia una vez publicado.
+# - nombre: como se dice en la compra, en español de España.
+# - estado: crudo, seco, cocido, asado, plancha, frito, tostado, conserva, congelado,
+#   curado, ahumado, desecado o listo (tal cual se compra). Cambia mucho las cifras.
+# - fdcId: número del alimento en USDA FoodData Central (SR Legacy o Foundation Foods).
+# - dieta: la dieta MÁS ESTRICTA que lo admite: vegana, vegetariana, pescetariana u omnivora.
+#   (vegana = vale para las cuatro; vegetariana = todas menos vegana; etc.)
+# - alérgenos: de la lista de 14 de `src/datos/perfil.ts`, separados por comas; un guion si no hay.
+# - raciones: una o dos, con el formato `nombre=gramos`, separadas por punto y coma.
+#   Si se deja vacío se usa la ración por defecto de la sección.
+# - nota: opcional. Si empieza por "DUDOSO", el caso va a la lista para el revisor científico.
+#
+# Las líneas `## categoría | ración por defecto` abren una sección.
+# OJO: estado, dieta, alérgenos y raciones NO vienen de USDA: son clasificación de este proyecto.
+
+## verduras | 1 ración=150
+acelgas-crudas | Acelgas | crudo | 169991 | vegana | - | |
+acelgas-cocidas | Acelgas | cocido | 170401 | vegana | - | 1 plato=200 |
+ajo | Ajo | crudo | 169230 | vegana | - | 1 diente=4 |
+alcachofa-cruda | Alcachofa | crudo | 169205 | vegana | - | 1 alcachofa (parte comestible)=60; 1 ración=150 |
+alcachofa-cocida | Alcachofa | cocido | 168386 | vegana | - | 1 ración=150 |
+apio | Apio | crudo | 169988 | vegana | apio | 1 rama=40; 1 ración=100 |
+berenjena-cruda | Berenjena | crudo | 169228 | vegana | - | 1 berenjena mediana=300; 1 ración=150 |
+berenjena-cocida | Berenjena | cocido | 169229 | vegana | - | 1 ración=150 |
+berros | Berros | crudo | 170068 | vegana | - | 1 ración de ensalada=50 |
+brocoli-crudo | Brócoli | crudo | 170379 | vegana | - | 1 ración=200 |
+brocoli-cocido | Brócoli | cocido | 169967 | vegana | - | 1 plato=200 |
+calabacin-crudo | Calabacín | crudo | 169291 | vegana | - | 1 calabacín mediano=250; 1 ración=150 |
+calabacin-cocido | Calabacín | cocido | 169292 | vegana | - | 1 plato=200 |
+calabaza-cruda | Calabaza | crudo | 168448 | vegana | - | 1 ración=200 |
+calabaza-cocida | Calabaza | cocido | 168449 | vegana | - | 1 plato=200 |
+calabaza-cacahuete-cruda | Calabaza cacahuete | crudo | 169295 | vegana | - | 1 ración=200 |
+calabaza-cacahuete-asada | Calabaza cacahuete | asado | 169296 | vegana | - | 1 ración=200 |
+canonigos | Canónigos | crudo | 169219 | vegana | - | 1 ración de ensalada=50 |
+cebolla-cruda | Cebolla | crudo | 170000 | vegana | - | 1 cebolla mediana=150; 1/2 cebolla=75 |
+cebolla-cocida | Cebolla | cocido | 170001 | vegana | - | 1 ración=100 |
+cebolla-morada | Cebolla morada | crudo | 790577 | vegana | - | 1 cebolla mediana=150; 1/2 cebolla=75 |
+cebolleta | Cebolleta | crudo | 170005 | vegana | - | 1 cebolleta=25 |
+chalota | Chalota | crudo | 170499 | vegana | - | 1 chalota=25 |
+champinones-crudos | Champiñones | crudo | 169251 | vegana | - | |
+champinones-cocidos | Champiñones | cocido | 169252 | vegana | - | |
+champinones-conserva | Champiñones en conserva, escurridos | conserva | 169254 | vegana | - | 1 lata pequeña escurrida=115 |
+setas-shiitake | Setas shiitake | crudo | 169242 | vegana | - | 1 ración=100 |
+setas-de-ostra | Setas de ostra | crudo | 168580 | vegana | - | |
+setas-de-cardo | Setas de cardo | crudo | 2003599 | vegana | - | | La energía de este alimento es la de "Atwater General Factors" (Foundation Foods no trae el valor 1008).
+col-repollo-cruda | Repollo | crudo | 169975 | vegana | - | |
+col-repollo-cocida | Repollo | cocido | 169976 | vegana | - | 1 plato=200 |
+col-lombarda | Lombarda | crudo | 169977 | vegana | - | 1 ración=100 |
+col-rizada | Col rizada | crudo | 170388 | vegana | - | |
+kale | Kale | crudo | 168421 | vegana | - | 1 ración=80 |
+coles-de-bruselas-crudas | Coles de Bruselas | crudo | 170383 | vegana | - | |
+coles-de-bruselas-cocidas | Coles de Bruselas | cocido | 169971 | vegana | - | |
+coliflor-cruda | Coliflor | crudo | 169986 | vegana | - | 1 ración=200 |
+coliflor-cocida | Coliflor | cocido | 170397 | vegana | - | 1 plato=200 |
+endibia | Endibia | crudo | 170404 | vegana | - | 1 endibia=100 |
+escarola | Escarola | crudo | 168412 | vegana | - | 1 ración de ensalada=80 |
+esparragos-verdes-crudos | Espárragos verdes | crudo | 168389 | vegana | - | 1 manojo=250; 1 ración=150 |
+esparragos-verdes-cocidos | Espárragos verdes | cocido | 168390 | vegana | - | 1 ración=150 |
+espinacas-crudas | Espinacas | crudo | 168462 | vegana | - | 1 ración de ensalada=50; 1 bolsa=300 |
+espinacas-cocidas | Espinacas | cocido | 168463 | vegana | - | 1 plato=200 |
+espinacas-congeladas-cocidas | Espinacas congeladas | cocido | 169288 | vegana | - | 1 plato=200 |
+guisantes-crudos | Guisantes frescos | crudo | 170419 | vegana | - | 1 ración=120 |
+guisantes-cocidos | Guisantes frescos | cocido | 170420 | vegana | - | 1 ración=150 |
+guisantes-congelados-cocidos | Guisantes congelados | cocido | 170017 | vegana | - | 1 ración=150 |
+guisantes-conserva | Guisantes en conserva, escurridos | conserva | 170015 | vegana | - | 1 ración=150 |
+habas-frescas | Habas frescas | crudo | 170377 | vegana | - | 1 ración=120 |
+hinojo | Hinojo | crudo | 169385 | vegana | - | 1 bulbo=230; 1 ración=100 |
+judias-verdes-crudas | Judías verdes | crudo | 169961 | vegana | - | 1 ración=200 |
+judias-verdes-cocidas | Judías verdes | cocido | 169141 | vegana | - | 1 plato=200 |
+judias-verdes-conserva | Judías verdes en conserva, escurridas | conserva | 169143 | vegana | - | 1 ración=150 |
+lechuga-romana | Lechuga romana | crudo | 169247 | vegana | - | 1 ración de ensalada=80 |
+lechuga-iceberg | Lechuga iceberg | crudo | 169248 | vegana | - | 1 ración de ensalada=80 |
+maiz-dulce-cocido | Maíz dulce | cocido | 169999 | vegana | - | 1 mazorca (grano)=100 |
+maiz-dulce-conserva | Maíz dulce en conserva, escurrido | conserva | 169214 | vegana | - | 1 lata pequeña escurrida=140; 2 cucharadas=40 |
+nabo | Nabo | crudo | 170465 | vegana | - | 1 nabo=120 |
+pepino-con-piel | Pepino con piel | crudo | 168409 | vegana | - | 1 pepino=200; 1 ración=100 |
+pepino-pelado | Pepino pelado | crudo | 169225 | vegana | - | 1 pepino=180; 1 ración=100 |
+pimiento-rojo-crudo | Pimiento rojo | crudo | 170108 | vegana | - | 1 pimiento mediano=160; 1 ración=100 |
+pimiento-rojo-cocido | Pimiento rojo | cocido | 170110 | vegana | - | 1 ración=100 |
+pimiento-verde-crudo | Pimiento verde | crudo | 170427 | vegana | - | 1 pimiento italiano=70; 1 ración=100 |
+pimiento-amarillo | Pimiento amarillo | crudo | 169383 | vegana | - | 1 pimiento mediano=160; 1 ración=100 |
+pimiento-rojo-conserva | Pimiento rojo en conserva | conserva | 168559 | vegana | - | 1 ración=60 | DUDOSO variedad: el dato es de pimiento morrón en lata de EE. UU.; el piquillo asado puede diferir.
+puerro-crudo | Puerro | crudo | 169246 | vegana | - | 1 puerro (parte blanca)=90 |
+puerro-cocido | Puerro | cocido | 168426 | vegana | - | 1 ración=120 |
+rabanos | Rábanos | crudo | 169276 | vegana | - | 1 rábano=10; 1 ración=60 |
+remolacha-cruda | Remolacha | crudo | 169145 | vegana | - | 1 remolacha=100 |
+remolacha-cocida | Remolacha | cocido | 169146 | vegana | - | 1 remolacha=100 |
+remolacha-conserva | Remolacha en conserva, escurrida | conserva | 169966 | vegana | - | 1 ración=100 |
+rucula | Rúcula | crudo | 169387 | vegana | - | 1 ración de ensalada=40 |
+tomate | Tomate | crudo | 170457 | vegana | - | 1 tomate mediano=150; 1 rodaja=20 |
+tomate-cherry | Tomate cherry | crudo | 321360 | vegana | - | 1 unidad=12; 1 ración=120 | El dato es de tomate tipo uva (grape), muy parecido al cherry.
+tomate-triturado-conserva | Tomate triturado en conserva | conserva | 170501 | vegana | - | 1 lata=400; 1 ración=100 |
+tomate-entero-conserva | Tomate entero pelado en conserva | conserva | 170051 | vegana | - | 1 lata=400; 1 ración=100 |
+tomate-tamizado | Tomate tamizado (passata) | conserva | 170460 | vegana | - | 1 ración=100 |
+tomate-concentrado | Tomate concentrado | conserva | 170459 | vegana | - | 1 cucharada=15 |
+tomate-seco | Tomate seco | desecado | 168567 | vegana | sulfitos | 1 ración=20 | DUDOSO sulfitos: muchos tomates secos los llevan como conservante; se declara por prudencia.
+tomate-seco-en-aceite | Tomate seco en aceite, escurrido | conserva | 169384 | vegana | sulfitos | 1 ración=30 | DUDOSO sulfitos: declarado por prudencia.
+zanahoria-cruda | Zanahoria | crudo | 170393 | vegana | - | 1 zanahoria mediana=80 |
+zanahoria-cocida | Zanahoria | cocido | 170394 | vegana | - | 1 ración=150 |
+perejil | Perejil fresco | crudo | 170416 | vegana | - | 1 cucharada picado=4 |
+albahaca | Albahaca fresca | crudo | 172232 | vegana | - | 1 cucharada picada=3 |
+cilantro | Cilantro fresco | crudo | 169997 | vegana | - | 1 cucharada picado=3 |
+jengibre-fresco | Jengibre fresco | crudo | 169231 | vegana | - | 1 cucharadita rallado=5 |
+brotes-de-soja | Brotes de soja (judía mungo) | crudo | 169957 | vegana | - | 1 ración=80 | DUDOSO soja: en España se llama "brotes de soja" a los de judía mungo, que no es soja; no se declara el alérgeno.
+edamame-cocido | Edamame (soja verde) | cocido | 169283 | vegana | soja | 1 ración=80 |
+palmitos-conserva | Palmitos en conserva | conserva | 168569 | vegana | - | 1 ración=100 |
+pepinillos-en-vinagre | Pepinillos en vinagre | conserva | 168558 | vegana | sulfitos | 1 pepinillo=15; 1 ración=40 | DUDOSO sulfitos: algunos encurtidos los llevan; declarado por prudencia. El dato es de pepinillo al eneldo de EE. UU.
+alcaparras | Alcaparras | conserva | 172238 | vegana | sulfitos | 1 cucharada=9 | DUDOSO sulfitos: declarado por prudencia.
+
+## patatas | 1 ración=200
+patata-cruda | Patata | crudo | 170026 | vegana | - | 1 patata mediana=170; 1 ración=200 |
+patata-cocida | Patata cocida, sin piel | cocido | 170440 | vegana | - | 1 patata mediana=150; 1 ración=200 |
+patata-cocida-con-piel | Patata cocida con piel | cocido | 170438 | vegana | - | 1 patata mediana=150; 1 ración=200 | El dato es de la pulpa de la patata cocida con piel.
+patata-asada | Patata asada | asado | 170033 | vegana | - | 1 patata mediana=150; 1 ración=200 |
+patatas-prefritas-horno | Patatas prefritas congeladas, al horno | asado | 170118 | vegana | - | 1 ración=120 | Llevan el aceite de la prefritura.
+boniato-crudo | Boniato | crudo | 168482 | vegana | - | 1 boniato mediano=200; 1 ración=150 |
+boniato-asado | Boniato asado | asado | 168483 | vegana | - | 1 boniato mediano=180; 1 ración=150 |
+boniato-cocido | Boniato cocido | cocido | 168484 | vegana | - | 1 ración=150 |
+yuca-cruda | Yuca | crudo | 169985 | vegana | - | 1 ración=150 |
+
+## frutas | 1 pieza mediana=150
+manzana-con-piel | Manzana con piel | crudo | 171688 | vegana | - | 1 manzana mediana=180 |
+manzana-sin-piel | Manzana pelada | crudo | 171689 | vegana | - | 1 manzana mediana=160 |
+pera | Pera | crudo | 169118 | vegana | - | 1 pera mediana=170 |
+platano | Plátano | crudo | 173944 | vegana | - | 1 plátano mediano (sin piel)=110 |
+naranja | Naranja | crudo | 169097 | vegana | - | 1 naranja mediana (sin piel)=180 |
+mandarina | Mandarina | crudo | 169105 | vegana | - | 1 mandarina (sin piel)=70 |
+clementina | Clementina | crudo | 168195 | vegana | - | 1 clementina (sin piel)=60 |
+limon | Limón | crudo | 167746 | vegana | - | 1 limón (sin piel)=60 |
+lima | Lima | crudo | 168155 | vegana | - | 1 lima (sin piel)=50 |
+pomelo | Pomelo rosa | crudo | 174673 | vegana | - | 1/2 pomelo=125 |
+fresas | Fresas | crudo | 167762 | vegana | - | 1 ración (8 fresas)=150 |
+fresas-congeladas | Fresas congeladas | congelado | 168173 | vegana | - | 1 ración=150 |
+frambuesas | Frambuesas | crudo | 167755 | vegana | - | 1 tarrina=125 |
+frambuesas-congeladas | Frambuesas congeladas | congelado | 168209 | vegana | - | 1 ración=125 |
+arandanos | Arándanos | crudo | 171711 | vegana | - | 1 tarrina=125 |
+arandanos-congelados | Arándanos congelados | congelado | 173950 | vegana | - | 1 ración=125 |
+moras | Moras | crudo | 173946 | vegana | - | 1 tarrina=125 |
+cerezas | Cerezas | crudo | 171719 | vegana | - | 1 ración (15 cerezas)=120 |
+uvas | Uvas | crudo | 174683 | vegana | - | 1 racimo pequeño=125 |
+melocoton | Melocotón | crudo | 169928 | vegana | - | 1 melocotón mediano=150 |
+nectarina | Nectarina | crudo | 169914 | vegana | - | 1 nectarina mediana=140 |
+albaricoque | Albaricoque | crudo | 171697 | vegana | - | 1 albaricoque=40; 1 ración (3 unidades)=120 |
+ciruela | Ciruela | crudo | 169949 | vegana | - | 1 ciruela=65; 1 ración (2 unidades)=130 |
+kiwi | Kiwi | crudo | 168153 | vegana | - | 1 kiwi (sin piel)=75 |
+pina | Piña | crudo | 169124 | vegana | - | 1 rodaja=100; 1 ración=150 |
+mango | Mango | crudo | 169910 | vegana | - | 1/2 mango=150 |
+papaya | Papaya | crudo | 169926 | vegana | - | 1 ración=150 |
+melon | Melón | crudo | 169911 | vegana | - | 1 tajada (sin corteza)=200 | El dato es de melón de pulpa verde tipo honeydew; el piel de sapo es de la misma familia pero no idéntico.
+melon-cantalupo | Melón cantalupo | crudo | 169092 | vegana | - | 1 tajada (sin corteza)=200 |
+sandia | Sandía | crudo | 167765 | vegana | - | 1 tajada (sin corteza)=250 |
+higos | Higos frescos | crudo | 173021 | vegana | - | 1 higo=50; 1 ración (3 higos)=150 |
+granada | Granada | crudo | 169134 | vegana | - | 1/2 granada (granos)=90 |
+caqui | Caqui | crudo | 169941 | vegana | - | 1 caqui=170 |
+chirimoya | Chirimoya | crudo | 173953 | vegana | - | 1/2 chirimoya (pulpa)=150 |
+nispero | Nísperos | crudo | 169908 | vegana | - | 1 níspero (sin hueso)=20; 1 ración=120 |
+aguacate | Aguacate | crudo | 171705 | vegana | - | 1/2 aguacate=70; 1 aguacate (pulpa)=140 |
+coco-fresco | Coco fresco | crudo | 170169 | vegana | - | 1 trozo=40 | DUDOSO frutos secos: el coco no figura entre los frutos de cáscara del Reglamento (UE) 1169/2011; no se declara.
+pasas | Uvas pasas | desecado | 168165 | vegana | sulfitos | 1 puñado=30; 1 cucharada=10 | DUDOSO sulfitos: las pasas oscuras no siempre los llevan; declarado por prudencia.
+orejones | Orejones de albaricoque | desecado | 173941 | vegana | sulfitos | 1 orejón=8; 1 ración (5 unidades)=40 | USDA indica "sulfured".
+ciruelas-pasas | Ciruelas pasas | desecado | 168162 | vegana | sulfitos | 1 ciruela=10; 1 ración (4 unidades)=40 | DUDOSO sulfitos: no siempre los llevan; declarado por prudencia.
+higos-secos | Higos secos | desecado | 174665 | vegana | sulfitos | 1 higo=20; 1 ración (2 higos)=40 | DUDOSO sulfitos: no siempre los llevan; declarado por prudencia.
+datiles | Dátiles | desecado | 171726 | vegana | - | 1 dátil (sin hueso)=8; 1 ración (4 dátiles)=30 |
+arandanos-rojos-deshidratados | Arándanos rojos deshidratados, azucarados | desecado | 171723 | vegana | - | 1 puñado=30 |
+pina-en-su-jugo | Piña en su jugo, escurrida | conserva | 167767 | vegana | - | 1 rodaja=40; 1 ración=120 |
+melocoton-en-su-jugo | Melocotón en su jugo | conserva | 169930 | vegana | - | 1 mitad con jugo=100 | El dato incluye fruta y jugo.
+compota-de-manzana | Compota de manzana sin azúcar | conserva | 171695 | vegana | - | 1 tarrina=100 |
+
+## legumbres | 1 ración=70
+lentejas-secas | Lentejas | seco | 172420 | vegana | - | 1 ración=70 |
+lentejas-cocidas | Lentejas | cocido | 172421 | vegana | - | 1 plato=200 |
+garbanzos-secos | Garbanzos | seco | 173756 | vegana | - | 1 ración=70 |
+garbanzos-cocidos | Garbanzos | cocido | 173757 | vegana | - | 1 plato=180 |
+garbanzos-conserva | Garbanzos en conserva, escurridos | conserva | 173800 | vegana | - | 1 ración=150; 1 bote escurrido=400 |
+alubias-blancas-secas | Alubias blancas | seco | 175202 | vegana | - | 1 ración=70 |
+alubias-blancas-cocidas | Alubias blancas | cocido | 175203 | vegana | - | 1 plato=180 |
+alubias-blancas-conserva | Alubias blancas en conserva | conserva | 175204 | vegana | - | 1 ración=180 | El dato incluye el líquido de la conserva.
+alubias-rojas-secas | Alubias rojas | seco | 173744 | vegana | - | 1 ración=70 |
+alubias-rojas-cocidas | Alubias rojas | cocido | 175194 | vegana | - | 1 plato=180 |
+alubias-rojas-conserva | Alubias rojas en conserva, escurridas | conserva | 174285 | vegana | - | 1 ración=150 |
+alubias-negras-secas | Alubias negras | seco | 173734 | vegana | - | 1 ración=70 |
+alubias-negras-cocidas | Alubias negras | cocido | 173735 | vegana | - | 1 plato=180 |
+alubias-pintas-secas | Alubias pintas | seco | 175199 | vegana | - | 1 ración=70 |
+alubias-pintas-cocidas | Alubias pintas | cocido | 175200 | vegana | - | 1 plato=180 |
+alubias-pintas-conserva | Alubias pintas en conserva, escurridas | conserva | 174286 | vegana | - | 1 ración=150 |
+habas-secas | Habas secas | seco | 175205 | vegana | - | 1 ración=70 |
+habas-cocidas | Habas secas | cocido | 173753 | vegana | - | 1 plato=180 |
+guisantes-secos-partidos | Guisantes secos partidos | seco | 172428 | vegana | - | 1 ración=70 |
+guisantes-secos-cocidos | Guisantes secos partidos | cocido | 172429 | vegana | - | 1 plato=180 |
+judia-mungo-seca | Judía mungo (soja verde) | seco | 174256 | vegana | - | 1 ración=70 | DUDOSO soja: se vende como "soja verde" pero es judía mungo; no se declara el alérgeno.
+judia-mungo-cocida | Judía mungo (soja verde) | cocido | 174257 | vegana | - | 1 plato=180 | DUDOSO soja: igual que la judía mungo seca.
+soja-seca | Soja en grano | seco | 174270 | vegana | soja | 1 ración=60 |
+soja-cocida | Soja en grano | cocido | 174271 | vegana | soja | 1 ración=150 |
+altramuces-cocidos | Altramuces | cocido | 172424 | vegana | altramuces | 1 ración de aperitivo=50 | El dato es de altramuz cocido sin sal; los de aperitivo van en salmuera.
+tofu-firme | Tofu firme | listo | 172475 | vegana | soja | 1 ración=125; 1 bloque=250 | DUDOSO valores: el tofu varía mucho de una marca a otra; este dato (USDA, cuajado con sulfato cálcico) es de los más densos.
+tofu-blando | Tofu blando | listo | 172476 | vegana | soja | 1 ración=125 |
+tempeh | Tempeh | listo | 174272 | vegana | soja | 1 ración=100 |
+hummus | Hummus | listo | 174289 | vegana | sesamo | 1 cucharada=15; 1 ración=50 |
+miso | Miso | listo | 172442 | vegana | soja, gluten | 1 cucharada=17 | DUDOSO gluten: el miso de cebada lo lleva y el de arroz no; declarado por prudencia.
+
+## cereales | 1 ración=70
+arroz-blanco-largo-seco | Arroz blanco de grano largo | seco | 169756 | vegana | - | 1 ración=70; 1 vaso=180 |
+arroz-blanco-largo-cocido | Arroz blanco de grano largo | cocido | 168878 | vegana | - | 1 plato=200 |
+arroz-blanco-redondo-seco | Arroz blanco redondo | seco | 168879 | vegana | - | 1 ración=70; 1 vaso=190 | El dato es de arroz de grano medio de EE. UU.
+arroz-blanco-redondo-cocido | Arroz blanco redondo | cocido | 168880 | vegana | - | 1 plato=200 |
+arroz-integral-seco | Arroz integral | seco | 169703 | vegana | - | 1 ración=70 |
+arroz-integral-cocido | Arroz integral | cocido | 169704 | vegana | - | 1 plato=200 |
+pasta-seca | Pasta | seco | 169736 | vegana | gluten | 1 ración=80 |
+pasta-cocida | Pasta | cocido | 169737 | vegana | gluten | 1 plato=200 |
+pasta-integral-seca | Pasta integral | seco | 169738 | vegana | gluten | 1 ración=80 |
+pasta-integral-cocida | Pasta integral | cocido | 168910 | vegana | gluten | 1 plato=200 |
+pasta-al-huevo-seca | Pasta al huevo | seco | 169731 | vegetariana | gluten, huevo | 1 ración=80 |
+pasta-al-huevo-cocida | Pasta al huevo | cocido | 169732 | vegetariana | gluten, huevo | 1 plato=200 |
+fideos-de-arroz-secos | Fideos de arroz | seco | 169742 | vegana | - | 1 ración=60 |
+fideos-de-arroz-cocidos | Fideos de arroz | cocido | 168914 | vegana | - | 1 plato=180 |
+cuscus-seco | Cuscús | seco | 169699 | vegana | gluten | 1 ración=70 |
+cuscus-cocido | Cuscús | cocido | 169700 | vegana | gluten | 1 plato=180 |
+bulgur-seco | Bulgur | seco | 170688 | vegana | gluten | 1 ración=70 |
+bulgur-cocido | Bulgur | cocido | 170287 | vegana | gluten | 1 plato=180 |
+quinoa-seca | Quinoa | seco | 168874 | vegana | - | 1 ración=60 |
+quinoa-cocida | Quinoa | cocido | 168917 | vegana | - | 1 plato=180 |
+trigo-sarraceno | Trigo sarraceno en grano | seco | 170286 | vegana | - | 1 ración=60 | Pese al nombre no es trigo ni lleva gluten.
+cebada-perlada-seca | Cebada perlada | seco | 170284 | vegana | gluten | 1 ración=60 |
+cebada-perlada-cocida | Cebada perlada | cocido | 170285 | vegana | gluten | 1 plato=180 |
+copos-de-avena | Copos de avena | seco | 173904 | vegana | gluten | 1 ración=40; 1 cucharada=10 | La avena figura entre los cereales con gluten del Reglamento (UE) 1169/2011.
+avena-cocida-con-agua | Gachas de avena con agua | cocido | 173905 | vegana | gluten | 1 cuenco=250 |
+salvado-de-avena | Salvado de avena | seco | 168872 | vegana | gluten | 1 cucharada=7; 1 ración=20 |
+salvado-de-trigo | Salvado de trigo | seco | 169722 | vegana | gluten | 1 cucharada=4; 1 ración=15 |
+germen-de-trigo | Germen de trigo | seco | 168892 | vegana | gluten | 1 cucharada=7 |
+harina-de-trigo | Harina de trigo | seco | 790018 | vegana | gluten | 1 cucharada=10; 1 taza=125 |
+harina-de-trigo-integral | Harina de trigo integral | seco | 790085 | vegana | gluten | 1 cucharada=10; 1 taza=120 |
+harina-de-centeno | Harina de centeno | seco | 168886 | vegana | gluten | 1 cucharada=10; 1 taza=100 |
+harina-de-maiz | Harina de maíz integral | seco | 170290 | vegana | - | 1 cucharada=8; 1 taza=115 |
+harina-de-arroz | Harina de arroz | seco | 790214 | vegana | - | 1 cucharada=10; 1 taza=150 |
+maicena | Almidón de maíz (maicena) | seco | 169698 | vegana | - | 1 cucharada=8 |
+polenta-seca | Polenta (sémola de maíz) | seco | 169697 | vegana | - | 1 ración=60 |
+semola-de-trigo | Sémola de trigo | seco | 169715 | vegana | gluten | 1 ración=50 |
+palomitas-sin-aceite | Palomitas de maíz hechas sin aceite | listo | 167959 | vegana | - | 1 cuenco=20 |
+pan-de-barra | Pan blanco de barra | listo | 172675 | vegana | gluten | 1 rebanada=30; 1/4 de barra=60 |
+pan-integral-de-barra | Pan integral de barra | listo | 174091 | vegana | gluten | 1 rebanada=30; 1/4 de barra=60 |
+pan-de-molde-blanco | Pan de molde blanco | listo | 174924 | vegetariana | gluten, leche, soja | 1 rebanada=28 | DUDOSO leche y soja: muchas marcas no los llevan; declarados por prudencia (por eso no figura como vegano). Mirar la etiqueta.
+pan-de-molde-integral | Pan de molde integral | listo | 172688 | vegetariana | gluten, leche, soja | 1 rebanada=30 | DUDOSO leche y soja: igual que el pan de molde blanco.
+pan-multicereales | Pan multicereales | listo | 168013 | vegetariana | gluten, leche, soja, sesamo | 1 rebanada=30 | DUDOSO leche, soja y sésamo: dependen de la receta; declarados por prudencia.
+pan-de-centeno | Pan de centeno | listo | 172684 | vegana | gluten | 1 rebanada=35 | DUDOSO leche: el pan de centeno de EE. UU. puede llevarla; el habitual en España no. No se declara.
+pan-de-pita | Pan de pita | listo | 174915 | vegana | gluten | 1 pan=60 |
+pan-de-pita-integral | Pan de pita integral | listo | 174916 | vegana | gluten | 1 pan=60 |
+pan-rallado | Pan rallado | listo | 174928 | vegana | gluten | 1 cucharada=10 | DUDOSO leche: algunas marcas la llevan; no se declara.
+biscotes | Biscotes (pan tostado) | listo | 174977 | vegana | gluten | 1 biscote=8; 1 ración (4 biscotes)=32 | DUDOSO leche y soja: algunas marcas los llevan; no se declaran. El dato es de tostadas tipo melba.
+tortilla-de-trigo | Tortilla de trigo | listo | 175037 | vegana | gluten | 1 tortilla mediana=40 |
+tortilla-de-maiz | Tortilla de maíz | listo | 175036 | vegana | - | 1 tortilla=25 |
+tortitas-de-arroz | Tortitas de arroz integral | listo | 170250 | vegana | - | 1 tortita=9 |
+tortitas-de-maiz | Tortitas de maíz | listo | 168857 | vegana | - | 1 tortita=9 |
+galletas-maria | Galletas María | listo | 171867 | vegetariana | gluten, leche, soja | 1 galleta=6; 1 ración (5 galletas)=30 | DUDOSO leche y soja: dependen de la marca; declarados por prudencia.
+cruasan | Cruasán de mantequilla | listo | 174987 | vegetariana | gluten, leche, huevo | 1 cruasán=60 |
+
+## carnes | 1 ración=125
+pollo-pechuga-cruda | Pechuga de pollo sin piel | crudo | 171077 | omnivora | - | 1 filete=125; 1 pechuga=200 |
+pollo-pechuga-plancha | Pechuga de pollo sin piel | plancha | 171534 | omnivora | - | 1 filete=100 |
+pollo-pechuga-cocida | Pechuga de pollo sin piel | cocido | 171140 | omnivora | - | 1 ración=100 | El dato es de pechuga guisada o cocida en líquido.
+pollo-contramuslo-crudo | Contramuslo de pollo sin piel | crudo | 173627 | omnivora | - | 1 contramuslo deshuesado=90 |
+pollo-contramuslo-asado | Contramuslo de pollo sin piel | asado | 172388 | omnivora | - | 1 contramuslo deshuesado=70 |
+pollo-contramuslo-con-piel-crudo | Contramuslo de pollo con piel | crudo | 172385 | omnivora | - | 1 contramuslo deshuesado=110 |
+pollo-contramuslo-con-piel-asado | Contramuslo de pollo con piel | asado | 173625 | omnivora | - | 1 contramuslo deshuesado=85 |
+pollo-muslo-crudo | Muslo de pollo sin piel | crudo | 173614 | omnivora | - | 1 muslo (sin hueso)=80 |
+pollo-muslo-con-piel-crudo | Muslo de pollo con piel | crudo | 172373 | omnivora | - | 1 muslo (sin hueso)=95 |
+pollo-muslo-con-piel-asado | Muslo de pollo con piel | asado | 173612 | omnivora | - | 1 muslo (sin hueso)=75 |
+pollo-alas-crudas | Alas de pollo con piel | crudo | 172390 | omnivora | - | 1 ala (sin hueso)=50 |
+pollo-alas-asadas | Alas de pollo con piel | asado | 173630 | omnivora | - | 1 ala (sin hueso)=35 |
+pollo-entero-con-piel-asado | Pollo asado con piel | asado | 171450 | omnivora | - | 1 ración=125 | Parte comestible, sin huesos.
+pollo-sin-piel-crudo | Carne de pollo sin piel | crudo | 171052 | omnivora | - | 1 ración=125 |
+pollo-sin-piel-asado | Pollo asado sin piel | asado | 171054 | omnivora | - | 1 ración=100 |
+pollo-picado-crudo | Carne picada de pollo | crudo | 171116 | omnivora | - | 1 ración=125 |
+pollo-higado | Hígado de pollo | crudo | 171060 | omnivora | - | 1 ración=100 |
+pavo-pechuga-cruda | Pechuga de pavo | crudo | 171098 | omnivora | - | 1 filete=125 |
+pavo-pechuga-asada | Pechuga de pavo | asado | 171496 | omnivora | - | 1 ración=100 |
+pavo-picado-crudo | Carne picada de pavo | crudo | 171505 | omnivora | - | 1 ración=125 |
+pavo-picado-cocinado | Carne picada de pavo | plancha | 171506 | omnivora | - | 1 ración=100 |
+pato-sin-piel-crudo | Pato sin piel | crudo | 172410 | omnivora | - | 1 ración=125 |
+conejo-crudo | Conejo | crudo | 172521 | omnivora | - | 1 ración=150 |
+conejo-asado | Conejo | asado | 172522 | omnivora | - | 1 ración=120 |
+cerdo-lomo-crudo | Lomo de cerdo magro | crudo | 168251 | omnivora | - | 1 filete=80; 1 ración=125 |
+cerdo-lomo-plancha | Lomo de cerdo magro | plancha | 168253 | omnivora | - | 1 filete=60; 1 ración=100 |
+cerdo-solomillo-crudo | Solomillo de cerdo | crudo | 168249 | omnivora | - | 1 ración=125 |
+cerdo-solomillo-plancha | Solomillo de cerdo | plancha | 168313 | omnivora | - | 1 ración=100 |
+cerdo-chuleta-cruda | Chuleta de cerdo | crudo | 168238 | omnivora | - | 1 chuleta (sin hueso)=120 |
+cerdo-chuleta-plancha | Chuleta de cerdo | plancha | 167827 | omnivora | - | 1 chuleta (sin hueso)=90 |
+cerdo-aguja-cruda | Aguja de cerdo | crudo | 167849 | omnivora | - | 1 ración=125 |
+cerdo-magro-pierna-crudo | Magro de cerdo (pierna) | crudo | 168224 | omnivora | - | 1 ración=125 |
+cerdo-picada-cruda | Carne picada de cerdo | crudo | 167902 | omnivora | - | 1 ración=125 |
+cerdo-picada-cocinada | Carne picada de cerdo | plancha | 167903 | omnivora | - | 1 ración=100 |
+cerdo-costillas-crudas | Costillas de cerdo | crudo | 167853 | omnivora | - | 1 ración (sin hueso)=150 |
+cerdo-panceta-cruda | Panceta fresca de cerdo | crudo | 167812 | omnivora | - | 1 loncha=30; 1 ración=80 |
+ternera-filete-crudo | Filete de ternera (tapa) | crudo | 171757 | omnivora | - | 1 filete=125 | DUDOSO corte: USDA da vacuno adulto de EE. UU. (top round); la ternera española es más joven y algo distinta.
+ternera-filete-plancha | Filete de ternera (tapa) | plancha | 168649 | omnivora | - | 1 filete=100 | DUDOSO corte: igual que el filete crudo.
+ternera-solomillo-crudo | Solomillo de ternera | crudo | 171767 | omnivora | - | 1 ración=150 |
+ternera-solomillo-plancha | Solomillo de ternera | plancha | 170641 | omnivora | - | 1 ración=120 |
+ternera-entrecot-crudo | Entrecot de ternera | crudo | 173402 | omnivora | - | 1 entrecot=200 |
+ternera-entrecot-plancha | Entrecot de ternera | plancha | 172164 | omnivora | - | 1 entrecot=160 |
+ternera-para-guisar-cruda | Ternera para guisar | crudo | 171206 | omnivora | - | 1 ración=150 |
+ternera-guisada | Ternera guisada | cocido | 171203 | omnivora | - | 1 ración=120 |
+ternera-picada-5-cruda | Carne picada de ternera, 5 % de grasa | crudo | 171790 | omnivora | - | 1 ración=125 |
+ternera-picada-10-cruda | Carne picada de ternera, 10 % de grasa | crudo | 174030 | omnivora | - | 1 ración=125 |
+ternera-picada-15-cruda | Carne picada de ternera, 15 % de grasa | crudo | 171796 | omnivora | - | 1 ración=125 |
+ternera-picada-20-cruda | Carne picada de ternera, 20 % de grasa | crudo | 174036 | omnivora | - | 1 ración=125 |
+ternera-hamburguesa-10-plancha | Hamburguesa de ternera, 10 % de grasa | plancha | 171793 | omnivora | - | 1 hamburguesa=85 | Solo carne, sin pan ni añadidos.
+ternera-hamburguesa-15-plancha | Hamburguesa de ternera, 15 % de grasa | plancha | 174033 | omnivora | - | 1 hamburguesa=85 | Solo carne, sin pan ni añadidos.
+ternera-higado | Hígado de ternera | crudo | 169451 | omnivora | - | 1 filete=120 |
+ternera-blanca-filete-crudo | Filete de ternera blanca | crudo | 175269 | omnivora | - | 1 filete=125 |
+ternera-blanca-filete-plancha | Filete de ternera blanca | plancha | 175272 | omnivora | - | 1 filete=100 | El dato es de filete hecho en sartén sin empanar.
+cordero-pierna-cruda | Pierna de cordero | crudo | 174311 | omnivora | - | 1 ración (sin hueso)=150 | DUDOSO: cordero de EE. UU., más grande y graso que el lechal o el recental españoles.
+cordero-pierna-asada | Pierna de cordero | asado | 174312 | omnivora | - | 1 ración (sin hueso)=120 | DUDOSO: igual que la pierna cruda.
+cordero-chuletas-crudas | Chuletas de cordero | crudo | 174321 | omnivora | - | 1 chuleta (sin hueso)=40; 1 ración=120 | DUDOSO: igual que la pierna de cordero.
+cordero-chuletas-plancha | Chuletas de cordero | plancha | 174322 | omnivora | - | 1 chuleta (sin hueso)=30; 1 ración=90 | DUDOSO: igual que la pierna de cordero.
+cordero-paletilla-cruda | Paletilla de cordero | crudo | 172496 | omnivora | - | 1 ración (sin hueso)=150 | DUDOSO: igual que la pierna de cordero.
+cordero-paletilla-asada | Paletilla de cordero | asado | 174325 | omnivora | - | 1 ración (sin hueso)=120 | DUDOSO: igual que la pierna de cordero.
+jamon-cocido | Jamón cocido en lonchas | listo | 173863 | omnivora | leche, soja | 1 loncha=20; 1 ración=40 | DUDOSO leche y soja: muchos fiambres los llevan; declarados por prudencia. Mirar la etiqueta.
+pavo-fiambre | Pechuga de pavo en lonchas | listo | 172941 | omnivora | leche, soja | 1 loncha=20; 1 ración=40 | DUDOSO leche y soja: igual que el jamón cocido.
+beicon-crudo | Beicon | crudo | 168277 | omnivora | - | 1 loncha=20 |
+beicon-cocinado | Beicon | asado | 167914 | omnivora | - | 1 loncha=8 |
+salami | Salami curado | curado | 172938 | omnivora | leche, soja | 1 rodaja=6; 1 ración=30 | DUDOSO leche y soja: declarados por prudencia.
+mortadela | Mortadela | listo | 174573 | omnivora | leche, soja | 1 loncha=15; 1 ración=40 | DUDOSO leche y soja: declarados por prudencia.
+salchicha-frankfurt | Salchicha tipo Frankfurt de cerdo | listo | 172964 | omnivora | leche, soja, mostaza | 1 salchicha=40 | DUDOSO leche, soja y mostaza: declarados por prudencia.
+salchicha-fresca-cruda | Salchicha fresca de cerdo | crudo | 172934 | omnivora | sulfitos | 1 salchicha=40 | DUDOSO sulfitos: los preparados de carne frescos pueden llevarlos; declarado por prudencia.
+salchicha-fresca-plancha | Salchicha fresca de cerdo | plancha | 174578 | omnivora | sulfitos | 1 salchicha=30 | DUDOSO sulfitos: igual que la salchicha cruda.
+
+## pescados | 1 ración=150
+bacalao-fresco-crudo | Bacalao fresco | crudo | 171955 | pescetariana | pescado | 1 ración=150 |
+bacalao-fresco-asado | Bacalao fresco | asado | 171956 | pescetariana | pescado | 1 ración=125 |
+bacalao-salado | Bacalao en salazón, sin desalar | curado | 174190 | pescetariana | pescado | 1 ración=60 | Al desalarlo absorbe agua y pierde sal: las cifras por 100 g cambian.
+salmon-crudo | Salmón | crudo | 175167 | pescetariana | pescado | 1 ración=150 | Salmón atlántico de piscifactoría.
+salmon-asado | Salmón | asado | 175168 | pescetariana | pescado | 1 ración=125 |
+salmon-ahumado | Salmón ahumado | ahumado | 173687 | pescetariana | pescado | 1 loncha=20; 1 ración=50 | DUDOSO especie: el dato es de salmón real del Pacífico (chinook) ahumado, más magro que el atlántico habitual en España.
+atun-rojo-crudo | Atún rojo | crudo | 173706 | pescetariana | pescado | 1 ración=150 |
+atun-rojo-asado | Atún rojo | asado | 173707 | pescetariana | pescado | 1 ración=125 |
+atun-en-aceite | Atún claro en aceite, escurrido | conserva | 173708 | pescetariana | pescado | 1 lata pequeña escurrida=52; 1 lata escurrida=80 | DUDOSO soja: el aceite de la conserva de USDA suele ser de soja; el aceite refinado está exento de declaración y en España es de oliva o girasol. No se declara.
+atun-al-natural | Atún claro al natural, escurrido | conserva | 173709 | pescetariana | pescado | 1 lata pequeña escurrida=56; 1 lata escurrida=80 |
+bonito-en-aceite | Bonito del norte en aceite, escurrido | conserva | 175157 | pescetariana | pescado | 1 lata pequeña escurrida=52; 1 lata escurrida=80 | El dato es de atún blanco (albacora), la misma especie del bonito del norte.
+bonito-al-natural | Bonito del norte al natural, escurrido | conserva | 175158 | pescetariana | pescado | 1 lata pequeña escurrida=56; 1 lata escurrida=80 |
+caballa-cruda | Caballa | crudo | 175119 | pescetariana | pescado | 1 ración=150 |
+caballa-asada | Caballa | asado | 175120 | pescetariana | pescado | 1 ración=125 |
+sardinas-en-aceite | Sardinas en aceite, escurridas | conserva | 175139 | pescetariana | pescado | 1 lata escurrida=85; 1 sardina=20 |
+boquerones-crudos | Boquerones | crudo | 174182 | pescetariana | pescado | 1 ración=150 |
+anchoas-en-aceite | Anchoas en aceite, escurridas | conserva | 174183 | pescetariana | pescado | 1 anchoa=4; 1 lata escurrida=30 |
+trucha-cruda | Trucha | crudo | 173717 | pescetariana | pescado | 1 ración=150 |
+trucha-asada | Trucha | asado | 173718 | pescetariana | pescado | 1 ración=125 |
+lenguado-crudo | Lenguado y otros peces planos | crudo | 174196 | pescetariana | pescado | 1 ración=150 |
+lenguado-asado | Lenguado y otros peces planos | asado | 174197 | pescetariana | pescado | 1 ración=125 |
+rape-crudo | Rape | crudo | 173676 | pescetariana | pescado | 1 ración=150 |
+rape-asado | Rape | asado | 171996 | pescetariana | pescado | 1 ración=125 |
+pez-espada-crudo | Pez espada (emperador) | crudo | 173703 | pescetariana | pescado | 1 ración=150 |
+pez-espada-asado | Pez espada (emperador) | asado | 173704 | pescetariana | pescado | 1 ración=125 |
+rodaballo-crudo | Rodaballo | crudo | 173710 | pescetariana | pescado | 1 ración=150 |
+rodaballo-asado | Rodaballo | asado | 174245 | pescetariana | pescado | 1 ración=125 |
+abadejo-de-alaska-crudo | Abadejo de Alaska | crudo | 173725 | pescetariana | pescado | 1 ración=150 |
+palitos-de-surimi | Palitos de surimi | listo | 174203 | pescetariana | pescado, crustaceos, huevo, gluten, soja | 1 palito=16; 1 ración=80 | DUDOSO crustáceos, huevo, gluten y soja: dependen de la marca; declarados por prudencia.
+gambas-crudas | Gambas o langostinos pelados | crudo | 174210 | pescetariana | crustaceos, sulfitos | 1 ración=120 | DUDOSO sulfitos: es habitual tratarlos con sulfitos; declarado por prudencia.
+gambas-cocidas | Gambas o langostinos pelados | cocido | 171971 | pescetariana | crustaceos, sulfitos | 1 ración=100 | DUDOSO sulfitos: igual que en crudo.
+bogavante-cocido | Bogavante | cocido | 174209 | pescetariana | crustaceos | 1 ración (carne)=120 |
+cangrejo-cocido | Cangrejo | cocido | 174205 | pescetariana | crustaceos | 1 ración (carne)=100 | El dato es de cangrejo azul; buey de mar y nécora pueden diferir.
+mejillones-crudos | Mejillones | crudo | 174216 | pescetariana | moluscos | 1 ración (sin concha)=100 |
+mejillones-cocidos | Mejillones | cocido | 174217 | pescetariana | moluscos | 1 ración (sin concha)=80 |
+almejas-crudas | Almejas | crudo | 174214 | pescetariana | moluscos | 1 ración (sin concha)=80 |
+almejas-cocidas | Almejas | cocido | 171975 | pescetariana | moluscos | 1 ración (sin concha)=60 |
+almejas-conserva | Almejas en conserva, escurridas | conserva | 171976 | pescetariana | moluscos | 1 lata escurrida=65 |
+calamar-crudo | Calamar | crudo | 174223 | pescetariana | moluscos | 1 ración=150 |
+calamar-frito | Calamar frito | frito | 171982 | pescetariana | moluscos, gluten | 1 ración=120 | DUDOSO gluten: se fríe enharinado; declarado por prudencia.
+sepia-cruda | Sepia | crudo | 174215 | pescetariana | moluscos | 1 ración=150 |
+pulpo-crudo | Pulpo | crudo | 174218 | pescetariana | moluscos | 1 ración=150 |
+pulpo-cocido | Pulpo | cocido | 174249 | pescetariana | moluscos | 1 ración=100 |
+vieiras-crudas | Vieiras | crudo | 174220 | pescetariana | moluscos | 1 vieira (carne)=25; 1 ración=100 |
+ostras-crudas | Ostras | crudo | 174219 | pescetariana | moluscos | 1 ostra (carne)=15; 1 ración (6 ostras)=90 |
+
+## huevos | 1 huevo mediano=50
+huevo-crudo | Huevo | crudo | 171287 | vegetariana | huevo | 1 huevo mediano=50; 1 huevo grande=60 | Peso sin cáscara.
+huevo-cocido | Huevo duro | cocido | 173424 | vegetariana | huevo | 1 huevo mediano=50; 1 huevo grande=60 |
+huevo-escalfado | Huevo escalfado | cocido | 172186 | vegetariana | huevo | 1 huevo mediano=50 |
+huevo-frito | Huevo frito | frito | 173423 | vegetariana | huevo | 1 huevo=46 | Incluye la grasa de freír que absorbe.
+huevo-revuelto | Huevo revuelto | plancha | 172187 | vegetariana | huevo, leche | 1 huevo=60 | DUDOSO leche: la receta de USDA lleva leche y grasa; declarada por prudencia.
+tortilla-francesa | Tortilla francesa | plancha | 172185 | vegetariana | huevo | 1 tortilla de 1 huevo=60; 1 tortilla de 2 huevos=120 | Incluye la grasa de cocinado.
+clara-de-huevo | Clara de huevo | crudo | 172183 | vegetariana | huevo | 1 clara=33 |
+clara-de-huevo-pasteurizada | Clara de huevo pasteurizada | listo | 172203 | vegetariana | huevo | 1 vaso=200; 1 clara=33 |
+yema-de-huevo | Yema de huevo | crudo | 172184 | vegetariana | huevo | 1 yema=17 |
+
+## lacteos | 1 vaso=250
+leche-entera | Leche entera | listo | 171265 | vegetariana | leche | 1 vaso=250; 1 taza=200 |
+leche-semidesnatada | Leche semidesnatada | listo | 171267 | vegetariana | leche | 1 vaso=250; 1 taza=200 | El dato es de leche con 2 % de grasa; la semidesnatada española tiene entre 1,5 y 1,8 %.
+leche-desnatada | Leche desnatada | listo | 171269 | vegetariana | leche | 1 vaso=250; 1 taza=200 |
+leche-de-cabra | Leche de cabra | listo | 171278 | vegetariana | leche | 1 vaso=250 |
+leche-en-polvo-desnatada | Leche desnatada en polvo | seco | 170877 | vegetariana | leche | 1 cucharada=7 |
+leche-evaporada | Leche evaporada | conserva | 172194 | vegetariana | leche | 1 cucharada=15; 100 ml=106 |
+leche-condensada | Leche condensada | conserva | 171275 | vegetariana | leche | 1 cucharada=20 |
+yogur-natural | Yogur natural entero | listo | 171284 | vegetariana | leche | 1 yogur=125 |
+yogur-natural-semidesnatado | Yogur natural semidesnatado | listo | 170886 | vegetariana | leche | 1 yogur=125 | DUDOSO valores: el yogur de EE. UU. lleva sólidos lácteos añadidos (más proteína y lactosa que el español).
+yogur-natural-desnatado | Yogur natural desnatado | listo | 170887 | vegetariana | leche | 1 yogur=125 | DUDOSO valores: igual que el yogur semidesnatado.
+yogur-griego | Yogur griego natural | listo | 171304 | vegetariana | leche | 1 yogur=125 | DUDOSO valores: es yogur griego colado de EE. UU. (5 % de grasa); el "griego" español suele llevar nata y unos 10 % de grasa.
+yogur-griego-2 | Yogur griego natural semidesnatado | listo | 170903 | vegetariana | leche | 1 yogur=125 |
+yogur-griego-desnatado | Yogur griego natural desnatado | listo | 170894 | vegetariana | leche | 1 yogur=125 |
+queso-mozzarella | Mozzarella | listo | 170845 | vegetariana | leche | 1 bola=125; 1 ración=60 | DUDOSO valores: es mozzarella de EE. UU., más seca y grasa que la fresca en suero que se vende en España. DUDOSO dieta: ver nota general sobre el cuajo.
+queso-parmesano | Parmesano | listo | 170848 | vegetariana | leche | 1 ración=30 | DUDOSO dieta: el parmesano auténtico se hace con cuajo animal; un vegetariano estricto no lo toma.
+queso-parmesano-rallado | Parmesano rallado | listo | 171247 | vegetariana | leche | 1 cucharada=5 | DUDOSO dieta: igual que el parmesano.
+requeson | Requesón (ricotta) | listo | 170851 | vegetariana | leche | 1 ración=100 |
+queso-cottage | Queso cottage | listo | 172179 | vegetariana | leche | 1 ración=100; 1 tarrina=200 |
+queso-cottage-desnatado | Queso cottage bajo en grasa | listo | 173417 | vegetariana | leche | 1 ración=100; 1 tarrina=200 |
+queso-de-cabra-rulo | Queso de cabra tierno (rulo) | listo | 173435 | vegetariana | leche | 1 rodaja=30 |
+queso-de-cabra-semicurado | Queso de cabra semicurado | listo | 173433 | vegetariana | leche | 1 ración=40 |
+queso-de-cabra-curado | Queso de cabra curado | listo | 172197 | vegetariana | leche | 1 ración=40 |
+queso-cheddar | Cheddar | listo | 173414 | vegetariana | leche | 1 loncha=20; 1 ración=40 |
+queso-gouda | Gouda | listo | 171241 | vegetariana | leche | 1 loncha=20; 1 ración=40 |
+queso-edam | Edam (queso de bola) | listo | 173419 | vegetariana | leche | 1 loncha=20; 1 ración=40 |
+queso-emmental | Emmental | listo | 171251 | vegetariana | leche | 1 loncha=20; 1 ración=40 |
+queso-gruyere | Gruyer | listo | 171242 | vegetariana | leche | 1 ración=40 |
+queso-brie | Brie | listo | 172177 | vegetariana | leche | 1 ración=40 |
+queso-camembert | Camembert | listo | 172178 | vegetariana | leche | 1 ración=40 |
+queso-azul | Queso azul | listo | 172175 | vegetariana | leche | 1 ración=30 |
+queso-roquefort | Roquefort | listo | 171250 | vegetariana | leche | 1 ración=30 |
+queso-feta | Feta | listo | 173420 | vegetariana | leche | 1 ración=50 |
+queso-crema | Queso crema para untar | listo | 173418 | vegetariana | leche | 1 cucharada=15; 1 ración=30 |
+nata-para-montar | Nata para montar (36 % de grasa) | listo | 170859 | vegetariana | leche | 1 cucharada=15; 100 ml=100 |
+nata-para-cocinar | Nata para cocinar (19 % de grasa) | listo | 170857 | vegetariana | leche | 1 cucharada=15; 100 ml=100 |
+
+## frutos-secos | 1 puñado=25
+almendras | Almendras | crudo | 170567 | vegana | frutos-secos | 1 puñado=25 |
+almendras-tostadas | Almendras tostadas sin sal | tostado | 170158 | vegana | frutos-secos | 1 puñado=25 |
+anacardos | Anacardos | crudo | 170162 | vegana | frutos-secos | 1 puñado=25 |
+anacardos-tostados | Anacardos tostados sin sal | tostado | 170571 | vegana | frutos-secos | 1 puñado=25 |
+avellanas | Avellanas | crudo | 170581 | vegana | frutos-secos | 1 puñado=25 |
+avellanas-tostadas | Avellanas tostadas sin sal | tostado | 170583 | vegana | frutos-secos | 1 puñado=25 |
+nueces | Nueces | crudo | 170187 | vegana | frutos-secos | 1 puñado (5 nueces)=25 |
+nueces-de-brasil | Nueces de Brasil | crudo | 170569 | vegana | frutos-secos | 1 nuez=5; 1 puñado=25 |
+nueces-de-macadamia | Nueces de macadamia | crudo | 170178 | vegana | frutos-secos | 1 puñado=25 |
+pistachos | Pistachos | crudo | 170184 | vegana | frutos-secos | 1 puñado (sin cáscara)=25 |
+pistachos-tostados | Pistachos tostados sin sal | tostado | 170185 | vegana | frutos-secos | 1 puñado (sin cáscara)=25 |
+pinones | Piñones | crudo | 170591 | vegana | frutos-secos | 1 cucharada=10 | DUDOSO frutos secos: el piñón no figura en la lista del Reglamento (UE) 1169/2011; se declara por prudencia.
+castanas | Castañas | crudo | 170575 | vegana | frutos-secos | 1 castaña (pelada)=10; 1 ración=60 | DUDOSO frutos secos: la castaña no figura en la lista del Reglamento (UE) 1169/2011; se declara por prudencia.
+castanas-asadas | Castañas asadas | asado | 170190 | vegana | frutos-secos | 1 castaña (pelada)=8; 1 ración=60 | DUDOSO frutos secos: igual que la castaña cruda.
+cacahuetes | Cacahuetes | crudo | 172430 | vegana | cacahuete | 1 puñado=25 |
+cacahuetes-tostados | Cacahuetes tostados sin sal | tostado | 173806 | vegana | cacahuete | 1 puñado=25 |
+crema-de-cacahuete | Crema de cacahuete | listo | 172470 | vegana | cacahuete | 1 cucharada=16; 1 cucharadita=8 |
+crema-de-almendra | Crema de almendra | listo | 168588 | vegana | frutos-secos | 1 cucharada=16; 1 cucharadita=8 |
+tahini | Tahini (pasta de sésamo) | listo | 168604 | vegana | sesamo | 1 cucharada=15 |
+frutos-secos-variados | Frutos secos variados tostados sin sal, con cacahuete | tostado | 170585 | vegana | frutos-secos, cacahuete | 1 puñado=25 |
+pipas-de-girasol | Pipas de girasol peladas | crudo | 170562 | vegana | - | 1 cucharada=10; 1 puñado=25 |
+pipas-de-girasol-tostadas | Pipas de girasol peladas, tostadas sin sal | tostado | 170563 | vegana | - | 1 cucharada=10; 1 puñado=25 |
+pipas-de-calabaza | Pipas de calabaza peladas | crudo | 170556 | vegana | - | 1 cucharada=10; 1 puñado=25 |
+pipas-de-calabaza-tostadas | Pipas de calabaza peladas, tostadas sin sal | tostado | 170557 | vegana | - | 1 cucharada=10; 1 puñado=25 |
+semillas-de-sesamo | Semillas de sésamo | crudo | 170150 | vegana | sesamo | 1 cucharada=9 |
+semillas-de-lino | Semillas de lino | crudo | 169414 | vegana | - | 1 cucharada=10 |
+semillas-de-chia | Semillas de chía | crudo | 170554 | vegana | - | 1 cucharada=12 |
+semillas-de-canamo | Semillas de cáñamo peladas | crudo | 170148 | vegana | - | 1 cucharada=10 |
+coco-rallado | Coco rallado | desecado | 170170 | vegana | - | 1 cucharada=6 | DUDOSO frutos secos: igual que el coco fresco; no se declara.
+
+## aceites | 1 cucharada sopera=10
+aceite-de-oliva | Aceite de oliva | listo | 171413 | vegana | - | 1 cucharada sopera=10; 1 cucharadita=5 | Vale para virgen extra, virgen y suave: la energía y la grasa total son las mismas.
+aceite-de-girasol | Aceite de girasol | listo | 171025 | vegana | - | 1 cucharada sopera=10; 1 cucharadita=5 |
+aceite-de-girasol-alto-oleico | Aceite de girasol alto oleico | listo | 172338 | vegana | - | 1 cucharada sopera=10; 1 cucharadita=5 |
+aceite-de-colza | Aceite de colza | listo | 172336 | vegana | - | 1 cucharada sopera=10; 1 cucharadita=5 |
+aceite-de-coco | Aceite de coco | listo | 171412 | vegana | - | 1 cucharada sopera=10; 1 cucharadita=5 |
+aceite-de-sesamo | Aceite de sésamo | listo | 171016 | vegana | sesamo | 1 cucharada sopera=10; 1 cucharadita=5 |
+aceite-de-lino | Aceite de lino | listo | 167702 | vegana | - | 1 cucharada sopera=10; 1 cucharadita=5 |
+mantequilla | Mantequilla | listo | 173430 | vegetariana | leche | 1 nuez (porción)=10; 1 cucharada=15 |
+mantequilla-clarificada | Mantequilla clarificada (ghee) | listo | 171314 | vegetariana | leche | 1 cucharadita=5; 1 cucharada=13 |
+margarina | Margarina (80 % de grasa) | listo | 172349 | vegetariana | leche, soja | 1 porción=10 | DUDOSO leche y soja: muchas margarinas son 100 % vegetales y sin soja; declarados por prudencia (por eso no figura como vegana).
+manteca-de-cerdo | Manteca de cerdo | listo | 171401 | omnivora | - | 1 cucharada=13 |
+mayonesa | Mayonesa | listo | 171009 | vegetariana | huevo, mostaza | 1 cucharada=15; 1 cucharadita=5 | DUDOSO mostaza: muchas la llevan; declarada por prudencia.
+
+## despensa | 1 cucharada=15
+azucar-blanco | Azúcar blanco | listo | 169655 | vegana | - | 1 cucharadita=4; 1 sobre=8 |
+azucar-moreno | Azúcar moreno | listo | 168833 | vegana | - | 1 cucharadita=4 |
+miel | Miel | listo | 169640 | vegetariana | - | 1 cucharadita=7; 1 cucharada=21 |
+mermelada | Mermelada | listo | 169641 | vegana | - | 1 cucharada=20; 1 porción individual=25 |
+sal | Sal | listo | 173468 | vegana | - | 1 pizca=1; 1 cucharadita=6 |
+vinagre-de-vino | Vinagre de vino | listo | 172240 | vegana | sulfitos | 1 cucharada=15 |
+vinagre-de-manzana | Vinagre de manzana | listo | 173469 | vegana | sulfitos | 1 cucharada=15 | DUDOSO sulfitos: declarado por prudencia.
+vinagre-balsamico | Vinagre balsámico | listo | 172241 | vegana | sulfitos | 1 cucharada=16 |
+salsa-de-soja | Salsa de soja | listo | 174277 | vegana | soja, gluten | 1 cucharada=16 |
+mostaza | Mostaza | listo | 172234 | vegana | mostaza, sulfitos | 1 cucharadita=5 | DUDOSO sulfitos: algunas mostazas los llevan; declarado por prudencia.
+ketchup | Kétchup | listo | 168556 | vegana | - | 1 cucharada=17 | DUDOSO apio: algunas marcas llevan extracto de apio; no se declara.
+salsa-pesto | Salsa pesto | listo | 171580 | vegetariana | leche, frutos-secos | 1 cucharada=15 | DUDOSO frutos secos y dieta: lleva queso (cuajo animal en el parmesano) y piñones o anacardos según la marca.
+aceitunas-verdes | Aceitunas verdes | conserva | 169096 | vegana | - | 1 aceituna (sin hueso)=4; 1 ración (10 aceitunas)=40 |
+aceitunas-negras | Aceitunas negras | conserva | 169094 | vegana | - | 1 aceituna (sin hueso)=4; 1 ración (10 aceitunas)=40 |
+aceitunas-rellenas-de-pimiento | Aceitunas verdes rellenas de pimiento | conserva | 332791 | vegana | - | 1 aceituna=4; 1 ración (10 aceitunas)=40 | DUDOSO: en España son más habituales las rellenas de anchoa (llevan pescado), que NO son este alimento.
+cacao-puro-en-polvo | Cacao puro en polvo, sin azúcar | listo | 169593 | vegana | - | 1 cucharadita=3; 1 cucharada=6 |
+chocolate-negro-70 | Chocolate negro (70-85 % de cacao) | listo | 170273 | vegetariana | leche, soja | 1 onza=10; 1 ración=30 | DUDOSO leche y soja: muchos chocolates negros no llevan leche (y serían veganos); declarados por prudencia por las trazas y la lecitina de soja.
+chocolate-negro-50 | Chocolate negro (45-59 % de cacao) | listo | 170271 | vegetariana | leche, soja | 1 onza=10; 1 ración=30 | DUDOSO leche y soja: igual que el chocolate negro del 70 %.
+chocolate-con-leche | Chocolate con leche | listo | 167587 | vegetariana | leche, soja | 1 onza=10; 1 ración=30 |
+chocolate-blanco | Chocolate blanco | listo | 167571 | vegetariana | leche, soja | 1 onza=10; 1 ración=30 |
+crema-de-cacao-y-avellanas | Crema de cacao y avellanas | listo | 168000 | vegetariana | leche, soja, frutos-secos | 1 cucharada=15 |
+gelatina-neutra | Gelatina neutra en polvo | seco | 169599 | omnivora | - | 1 sobre=10 | Es de origen animal (cerdo o vacuno, a veces pescado).
+levadura-fresca | Levadura fresca de panadería | listo | 175042 | vegana | - | 1 pastilla=25 |
+levadura-seca | Levadura seca de panadería | seco | 175043 | vegana | - | 1 sobre=7 |
+levadura-quimica | Levadura química (polvo de hornear) | seco | 172804 | vegana | - | 1 cucharadita=4; 1 sobre=16 |
+bicarbonato | Bicarbonato sódico | seco | 175040 | vegana | - | 1 cucharadita=5 |
+caldo-de-pollo | Caldo de pollo | listo | 174536 | omnivora | apio | 1 taza=250 | DUDOSO apio: la mayoría de caldos envasados lo llevan; declarado por prudencia.
+caldo-de-carne | Caldo de carne | listo | 171538 | omnivora | apio | 1 taza=250 | DUDOSO apio: igual que el caldo de pollo.
+caldo-de-verduras | Caldo de verduras | listo | 171583 | vegana | apio | 1 taza=250 | DUDOSO apio: igual que el caldo de pollo.
+leche-de-coco | Leche de coco en lata | conserva | 170173 | vegana | - | 1 cucharada=15; 100 ml=100 | DUDOSO frutos secos: igual que el coco fresco; no se declara.
+patatas-fritas-de-bolsa | Patatas fritas de bolsa | listo | 169677 | vegana | - | 1 bolsa pequeña=30 |
+pimenton | Pimentón | seco | 171329 | vegana | - | 1 cucharadita=2 |
+pimienta-negra | Pimienta negra | seco | 170931 | vegana | - | 1 pizca=1; 1 cucharadita=2 |
+canela | Canela molida | seco | 171320 | vegana | - | 1 cucharadita=3 |
+oregano | Orégano seco | seco | 171328 | vegana | - | 1 cucharadita=1 |
+comino | Comino | seco | 170923 | vegana | - | 1 cucharadita=2 |
+curcuma | Cúrcuma molida | seco | 172231 | vegana | - | 1 cucharadita=3 |
+curry | Curry en polvo | seco | 170924 | vegana | mostaza, apio | 1 cucharadita=2 | DUDOSO mostaza y apio: muchas mezclas de curry los llevan; declarados por prudencia.
+ajo-en-polvo | Ajo en polvo | seco | 171325 | vegana | - | 1 cucharadita=3 |
+nuez-moscada | Nuez moscada molida | seco | 171326 | vegana | - | 1 pizca=1 | No es un fruto de cáscara pese al nombre.
+laurel | Laurel | seco | 170917 | vegana | - | 1 hoja=1 |
+tomillo | Tomillo seco | seco | 170938 | vegana | - | 1 cucharadita=1 |
+romero | Romero seco | seco | 171333 | vegana | - | 1 cucharadita=1 |
+
+## bebidas | 1 vaso=250
+agua | Agua | listo | 173647 | vegana | - | 1 vaso=250; 1 botella=500 |
+cafe | Café solo | listo | 171890 | vegana | - | 1 taza=150 |
+cafe-expreso | Café expreso | listo | 171891 | vegana | - | 1 taza de expreso=40 |
+te-negro | Té negro (infusión) | listo | 173227 | vegana | - | 1 taza=200 |
+te-verde | Té verde (infusión) | listo | 171917 | vegana | - | 1 taza=200 |
+zumo-de-naranja-natural | Zumo de naranja recién exprimido | listo | 169098 | vegana | - | 1 vaso=200 |
+zumo-de-naranja-envasado | Zumo de naranja envasado | listo | 169100 | vegana | - | 1 vaso=200 |
+zumo-de-manzana | Zumo de manzana envasado | listo | 173933 | vegana | - | 1 vaso=200 |
+zumo-de-pina | Zumo de piña envasado | listo | 169947 | vegana | - | 1 vaso=200 |
+zumo-de-uva | Mosto (zumo de uva) | listo | 173042 | vegana | - | 1 vaso=200 | DUDOSO sulfitos: el mosto puede llevarlos; no se declara.
+zumo-de-limon | Zumo de limón | listo | 167747 | vegana | - | 1 cucharada=15; zumo de 1 limón=45 |
+bebida-de-soja | Bebida de soja sin azúcar | listo | 175215 | vegana | soja | 1 vaso=250; 1 taza=200 |
+bebida-de-almendra | Bebida de almendra sin azúcar | listo | 174832 | vegana | frutos-secos | 1 vaso=250; 1 taza=200 |
+bebida-de-avena | Bebida de avena sin azúcar | listo | 2257046 | vegana | gluten | 1 vaso=250; 1 taza=200 | La energía de este alimento es la de "Atwater General Factors" (Foundation Foods no trae el valor 1008).
+bebida-de-arroz | Bebida de arroz sin azúcar | listo | 171942 | vegana | - | 1 vaso=250; 1 taza=200 |
+refresco-de-cola | Refresco de cola | listo | 174852 | vegana | - | 1 lata=330; 1 vaso=250 |
+cerveza | Cerveza | listo | 168746 | vegana | gluten | 1 caña=200; 1 tercio=330 | Lleva alcohol. DUDOSO dieta y sulfitos: algunas cervezas se clarifican con productos animales o declaran sulfitos; no se tiene en cuenta.
+vino-tinto | Vino tinto | listo | 173190 | vegana | sulfitos | 1 copa=125 | Lleva alcohol. DUDOSO dieta: algunos vinos se clarifican con clara de huevo, caseína o cola de pescado; no se tiene en cuenta.
+vino-blanco | Vino blanco | listo | 174837 | vegana | sulfitos | 1 copa=125 | Lleva alcohol. DUDOSO dieta: igual que el vino tinto.
+destilados | Bebida destilada de 40° (ginebra, ron, vodka, whisky) | listo | 174815 | vegana | - | 1 chupito=30; 1 copa=50 | Lleva alcohol. DUDOSO gluten: los destilados de cereal se consideran sin gluten tras la destilación; no se declara.

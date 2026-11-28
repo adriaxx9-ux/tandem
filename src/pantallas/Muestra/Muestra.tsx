@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { m } from 'motion/react';
+import { XIcon } from '@phosphor-icons/react';
 import { AvatarPerfil } from '../../ui/AvatarPerfil';
 import { Aviso } from '../../ui/Aviso';
 import { BarraNavegacion } from '../../ui/BarraNavegacion';
 import type { Pestana } from '../../ui/BarraNavegacion';
+import { Boton } from '../../ui/Boton';
 import { Cabecera } from '../../ui/Cabecera';
 import { EtiquetaEstado } from '../../ui/EtiquetaEstado';
 import { FondoDeHoja } from '../../ui/HojaInferior';
@@ -23,11 +25,11 @@ import { SeccionTipografia } from './SeccionTipografia';
 import './Muestra.css';
 
 /**
- * Página de muestra del sistema de diseño: lo primero que se ve en el iPhone,
- * para juzgar el carácter visual y de movimiento antes de construir pantallas.
- * No es una pantalla de la app. Todas sus cifras son datos de ejemplo.
+ * Página de muestra del sistema de diseño, para juzgar el carácter visual y de
+ * movimiento. Se abre desde Perfil. No es una pantalla de la app: todas sus
+ * cifras son datos de ejemplo.
  */
-export function Muestra() {
+export function Muestra({ alVolver }: { alVolver?: () => void }) {
   const mov = useMovimiento();
   const [pestana, setPestana] = useState<Pestana>('hoy');
   const [aviso, setAviso] = useState<(DatosAviso & { clave: number }) | null>(null);
@@ -74,7 +76,22 @@ export function Muestra() {
   return (
     <ContextoDeMuestra.Provider value={contexto}>
       <FondoDeHoja className="muestra">
-        <Cabecera titulo="Sistema de diseño" elevada={elevada} avatar={<AvatarPerfil etiqueta="Perfil (de muestra)" />} />
+        <Cabecera
+          titulo="Sistema de diseño"
+          elevada={elevada}
+          avatar={
+            alVolver ? (
+              <Boton
+                variante="icono"
+                etiqueta="Cerrar la muestra"
+                icono={<XIcon className="icono icono--m" aria-hidden="true" />}
+                onClick={alVolver}
+              />
+            ) : (
+              <AvatarPerfil etiqueta="Perfil (de muestra)" />
+            )
+          }
+        />
 
         {/* `layoutScroll` permite a Motion medir bien las animaciones de maquetación dentro de un contenedor con scroll. */}
         <m.div ref={desplazable} layoutScroll className="muestra__desplazable">

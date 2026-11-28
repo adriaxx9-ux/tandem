@@ -1,0 +1,48 @@
+/* Bloque de copia de seguridad de Perfil. Solo tokens de src/styles/tokens.css. */
+
+.copia {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-12);
+  margin-block-start: var(--esp-12);
+}
+
+.copia__ultima {
+  margin: 0;
+  font: var(--tipo-secundario-fuerte);
+  color: var(--color-texto);
+}
+
+.copia__nota,
+.copia__confirmacion {
+  margin: 0;
+  font: var(--tipo-secundario);
+  color: var(--color-texto-2);
+}
+
+.copia__problema {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-4);
+  padding: var(--esp-12);
+  border-radius: var(--radio-m);
+  background: var(--color-peligro-tenue);
+}
+
+.copia__problema-titulo {
+  margin: 0;
+  font: var(--tipo-secundario-fuerte);
+  color: var(--color-texto);
+}
+
+.copia__problema-cuerpo {
+  margin: 0;
+  font: var(--tipo-secundario);
+  color: var(--color-texto);
+}
+
+.copia__acciones {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-8);
+}

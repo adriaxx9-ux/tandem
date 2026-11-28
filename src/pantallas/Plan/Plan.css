@@ -1,0 +1,142 @@
+/*
+ * Resultado del plan base y aviso de salud. Solo maquetación: todos los
+ * valores salen de tokens.css.
+ */
+
+.plan {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-12);
+}
+
+.plan__heroe {
+  display: grid;
+  place-items: center;
+  padding-block: var(--esp-24);
+}
+
+.plan__titulo {
+  margin-block-end: var(--esp-4);
+  font: var(--tipo-etiqueta);
+  text-transform: uppercase;
+  letter-spacing: var(--texto-etiqueta-espaciado);
+  color: var(--color-texto-2);
+}
+
+.plan__fila {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--esp-12);
+  min-block-size: var(--toque-min);
+}
+
+.plan__fila + .plan__fila {
+  border-block-start: var(--grosor-filete) solid var(--color-borde);
+}
+
+.plan__rotulo {
+  font: var(--tipo-cuerpo);
+  color: var(--color-texto);
+}
+
+.plan__rotulo--icono {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--esp-8);
+}
+
+.plan__gota {
+  color: var(--color-cuerpo-trazo);
+}
+
+.plan__nota {
+  margin-block-start: var(--esp-8);
+  font: var(--tipo-nota);
+  color: var(--color-texto-2);
+}
+
+.plan__avisos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-12);
+  padding: var(--esp-16) var(--esp-20);
+  border-radius: var(--radio-l);
+  background: var(--color-neutro-tenue);
+}
+
+.plan__aviso {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--esp-12);
+  font: var(--tipo-secundario);
+  color: var(--color-texto);
+}
+
+.plan__aviso-icono {
+  color: var(--color-texto-2);
+}
+
+.plan__enlace {
+  align-self: center;
+}
+
+/* --- Sin cifras: el motor no da plan y se deriva a un profesional --- */
+
+.plan-sin-cifras {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--esp-12);
+  padding: var(--esp-32) var(--esp-20);
+  border-radius: var(--radio-l);
+  background: var(--color-superficie-1);
+  border: var(--grosor-filete) solid var(--color-borde);
+  text-align: center;
+}
+
+.plan-sin-cifras__icono {
+  color: var(--color-texto-2);
+}
+
+.plan-sin-cifras__titulo {
+  font: var(--tipo-titulo-2);
+  color: var(--color-texto);
+}
+
+.plan-sin-cifras__texto {
+  font: var(--tipo-cuerpo);
+  color: var(--color-texto-2);
+}
+
+/* --- Textos largos dentro de una hoja: cómo se calcula y aviso de salud --- */
+
+.plan-explicacion,
+.aviso-salud {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-12);
+  padding-block-end: var(--esp-8);
+  font: var(--tipo-cuerpo);
+  color: var(--color-texto-2);
+}
+
+.aviso-salud strong {
+  font-weight: var(--peso-fuerte);
+  color: var(--color-texto);
+}
+
+/* --- Aviso corto al pie de las pantallas de plan --- */
+
+.aviso-corto {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--esp-4);
+  text-align: center;
+}
+
+.aviso-corto__texto {
+  font: var(--tipo-nota);
+  color: var(--color-texto-2);
+}

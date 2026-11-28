@@ -1,0 +1,610 @@
+/*
+ * Primer arranque y cuestionario inicial. Solo maquetación: todos los valores
+ * salen de tokens.css y las piezas son los componentes de src/ui.
+ */
+
+/* ==========================================================================
+   Armazón: pantalla completa con cabecera, cuerpo desplazable y pie fijo
+   ========================================================================== */
+
+.arranque {
+  position: fixed;
+  inset: 0;
+  z-index: var(--capa-completa);
+  display: flex;
+  flex-direction: column;
+  max-inline-size: var(--pantalla-ancho-max);
+  margin-inline: auto;
+  padding-block-start: var(--zona-arriba);
+  background: var(--color-fondo);
+  overflow: hidden;
+}
+
+.arranque__cabecera {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-12);
+  flex: none;
+  block-size: var(--alto-cabecera);
+  padding-inline: calc(var(--esp-8) + var(--zona-izquierda)) calc(var(--esp-8) + var(--zona-derecha));
+}
+
+/* Sin barra de progreso, el centro queda vacío y empuja el botón de cerrar a la derecha. */
+.arranque__centro {
+  flex: 1 1 auto;
+}
+
+.arranque__hueco {
+  flex: none;
+  inline-size: var(--toque-min);
+  block-size: var(--toque-min);
+}
+
+.arranque__paso,
+.arranque__lienzo {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-block-size: 0;
+}
+
+.arranque__cuerpo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-16);
+  flex: 1 1 auto;
+  min-block-size: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  padding-block: var(--esp-8) var(--esp-24);
+  padding-inline: calc(var(--esp-margen) + var(--zona-izquierda)) calc(var(--esp-margen) + var(--zona-derecha));
+}
+
+/* Lo que va en columna dentro del cuerpo no se encoge: si no cabe, se desplaza. */
+.arranque__cuerpo > * {
+  flex: none;
+}
+
+.arranque__cuerpo--centrado {
+  align-items: center;
+  text-align: center;
+}
+
+.arranque__cuerpo--medio {
+  justify-content: center;
+}
+
+.arranque__pie {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--esp-8);
+  flex: none;
+  padding-block: var(--esp-12) calc(var(--esp-16) + var(--zona-abajo));
+  padding-inline: calc(var(--esp-margen) + var(--zona-izquierda)) calc(var(--esp-margen) + var(--zona-derecha));
+}
+
+/* En los pasos largos, un filete separa el pie de lo que se desplaza por encima. */
+.arranque__pie--filete {
+  border-block-start: var(--grosor-filete) solid var(--color-borde);
+}
+
+/* ==========================================================================
+   Textos
+   ========================================================================== */
+
+.arranque__titulo {
+  font: var(--tipo-titulo-1);
+  color: var(--color-texto);
+}
+
+/* El título recibe el foco al cambiar de paso, pero no es un control: sin contorno. */
+.arranque__titulo:focus,
+.arranque__titulo:focus-visible {
+  outline: none;
+}
+
+.arranque__titulo--centrado {
+  text-align: center;
+}
+
+.arranque__subtitulo {
+  font: var(--tipo-cuerpo-fuerte);
+  color: var(--color-texto);
+}
+
+.arranque__apoyo {
+  font: var(--tipo-cuerpo);
+  color: var(--color-texto-2);
+}
+
+.arranque__apoyo--centrado {
+  max-inline-size: var(--vacio-ancho-max);
+}
+
+.arranque__nota {
+  font: var(--tipo-nota);
+  color: var(--color-texto-2);
+}
+
+.arranque__nota--centrada {
+  text-align: center;
+}
+
+/* Rótulo del tramo, encima de la pregunta. */
+.arranque__tramo {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-8);
+  font: var(--tipo-etiqueta);
+  text-transform: uppercase;
+  letter-spacing: var(--texto-etiqueta-espaciado);
+  color: var(--color-texto-2);
+}
+
+/* El experto presenta su tramo. */
+.arranque__presenta {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-12);
+  padding: var(--esp-16);
+  border-radius: var(--radio-l);
+  background: var(--color-superficie-1);
+  border: var(--grosor-filete) solid var(--color-borde);
+}
+
+.arranque__presenta-texto {
+  font: var(--tipo-secundario);
+  color: var(--color-texto);
+}
+
+.arranque__control {
+  margin-block-start: var(--esp-8);
+}
+
+/* ==========================================================================
+   Barra de progreso de cuatro segmentos
+   ========================================================================== */
+
+.progreso {
+  display: flex;
+  gap: var(--esp-4);
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+
+.progreso__segmento {
+  flex: 1 1 0;
+  block-size: var(--esp-4);
+  border-radius: var(--radio-pildora);
+  background: var(--dom-tenue);
+  overflow: hidden;
+}
+
+.progreso__relleno {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  border-radius: var(--radio-pildora);
+  background: var(--dom-trazo);
+  transform-origin: left center;
+  transition: transform var(--mov-dur-media) var(--mov-curva-entrar);
+}
+
+/* Movimiento reducido: el segmento cambia sin desplazarse. */
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-movimiento='completo']) .progreso__relleno {
+    transition: none;
+  }
+}
+
+:root[data-movimiento='reducido'] .progreso__relleno {
+  transition: none;
+}
+
+/* ==========================================================================
+   Bienvenida y guía de instalación
+   ========================================================================== */
+
+.arranque__simbolo {
+  inline-size: var(--simbolo-bienvenida);
+}
+
+/* Logotipo: la palabra en la familia de cifras, peso 700, siempre en color de texto. */
+.arranque__logotipo {
+  font-family: var(--fuente-cifras);
+  font-weight: var(--peso-logo);
+  font-size: var(--cifra-heroe);
+  line-height: var(--cifra-interlineado);
+  text-transform: uppercase;
+  color: var(--color-texto);
+}
+
+.arranque__logotipo--menor {
+  font-size: var(--cifra-bloque);
+}
+
+.arranque__lema {
+  max-inline-size: var(--vacio-ancho-max);
+  font: var(--tipo-titulo-2);
+  color: var(--color-texto-2);
+}
+
+.arranque__icono-app {
+  inline-size: var(--avatar-l);
+  margin-block-start: var(--esp-24);
+}
+
+.guia-instalacion {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-12);
+  inline-size: 100%;
+  margin-block-start: var(--esp-8);
+  text-align: start;
+}
+
+.guia-instalacion__paso {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-16);
+  padding: var(--esp-16);
+  border-radius: var(--radio-l);
+  background: var(--color-superficie-1);
+  border: var(--grosor-filete) solid var(--color-borde);
+}
+
+.guia-instalacion__dibujo {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: var(--alto-control-m);
+  block-size: var(--alto-control-m);
+  border-radius: var(--radio-m);
+  background: var(--color-superficie-2);
+  color: var(--color-texto);
+}
+
+.guia-instalacion__dibujo--icono {
+  background: none;
+}
+
+.guia-instalacion__dibujo--icono .simbolo--icono {
+  border-radius: var(--radio-m);
+}
+
+.guia-instalacion__texto {
+  font: var(--tipo-secundario);
+  color: var(--color-texto-2);
+}
+
+.guia-instalacion__texto strong {
+  font-weight: var(--peso-fuerte);
+  color: var(--color-texto);
+}
+
+/* ==========================================================================
+   Aviso de seguridad y expertos
+   ========================================================================== */
+
+.arranque__pregunta-salud {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-12);
+  padding-block-start: var(--esp-16);
+  border-block-start: var(--grosor-filete) solid var(--color-borde);
+}
+
+.arranque__casilla {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-8);
+  min-block-size: var(--toque-min);
+  padding-block-start: var(--esp-8);
+  border-block-start: var(--grosor-filete) solid var(--color-borde);
+}
+
+.arranque__casilla-texto {
+  flex: 1 1 auto;
+  font: var(--tipo-cuerpo-fuerte);
+  color: var(--color-texto);
+}
+
+.arranque__expertos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-24);
+  margin-block-start: var(--esp-8);
+}
+
+.arranque__experto {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-16);
+}
+
+.arranque__experto-textos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-4);
+  min-inline-size: 0;
+}
+
+/* ==========================================================================
+   Controles del cuestionario
+   ========================================================================== */
+
+.control-fichas {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-8);
+}
+
+.control-lista {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-24);
+}
+
+.control-lista__fichas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-8);
+}
+
+/* Lo escrito en «Otro» puede ser largo: la ficha no se sale de la pantalla. */
+.control-lista__fichas .chip {
+  max-inline-size: 100%;
+}
+
+.control-lista__fichas .chip__texto {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.control-lista__otro {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--esp-8);
+}
+
+.control-numero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--esp-16);
+  padding-block-start: var(--esp-16);
+}
+
+.control-numero__cifra {
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
+  max-inline-size: 100%;
+  white-space: nowrap;
+}
+
+/* La cifra es un campo: se toca y se escribe con el teclado numérico. */
+.control-numero__entrada {
+  /* Ancho según las cifras escritas; con cifras tabulares, 1ch es el ancho de una. */
+  inline-size: calc(var(--_cifras) * 1ch);
+  min-inline-size: 1.5ch;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: 0 var(--grosor-contorno) 0 var(--color-borde);
+  font: var(--tipo-cifra-heroe);
+  font-variant-numeric: var(--cifra-numeros);
+  color: var(--color-texto);
+  text-align: center;
+  -webkit-appearance: none;
+  appearance: none;
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.control-numero__entrada:focus,
+.control-numero__entrada:focus-visible {
+  outline: none;
+  box-shadow: 0 var(--grosor-contorno) 0 var(--dom-trazo);
+}
+
+.control-numero__unidad {
+  margin-inline-start: var(--esp-8);
+  font-family: var(--fuente-cifras);
+  font-weight: var(--peso-fuerte);
+  font-size: var(--unidad-heroe);
+  line-height: var(--cifra-interlineado);
+  color: var(--color-texto-2);
+}
+
+.control-numero__regla {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-12);
+  inline-size: 100%;
+}
+
+/* Regla deslizante: una pista con la parte recorrida en el color del dominio y un mando redondo. */
+.control-numero__deslizante {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  block-size: var(--toque-min);
+  margin: 0;
+  background: none;
+  -webkit-appearance: none;
+  appearance: none;
+  touch-action: pan-y;
+}
+
+.control-numero__deslizante::-webkit-slider-runnable-track {
+  block-size: var(--barra-macro-alto);
+  border-radius: var(--radio-pildora);
+  /* Dos colores con corte seco en la posición del mando: no es un degradado a la vista. */
+  background: linear-gradient(to right, var(--dom-trazo) var(--_recorrido), var(--dom-tenue) var(--_recorrido));
+}
+
+.control-numero__deslizante::-webkit-slider-thumb {
+  inline-size: var(--regla-mando);
+  block-size: var(--regla-mando);
+  margin-block-start: calc((var(--barra-macro-alto) - var(--regla-mando)) / 2);
+  border: var(--grosor-contorno) solid var(--color-fondo);
+  border-radius: 50%;
+  background: var(--dom);
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.control-numero__deslizante::-moz-range-track {
+  block-size: var(--barra-macro-alto);
+  border-radius: var(--radio-pildora);
+  background: var(--dom-tenue);
+}
+
+.control-numero__deslizante::-moz-range-progress {
+  block-size: var(--barra-macro-alto);
+  border-radius: var(--radio-pildora);
+  background: var(--dom-trazo);
+}
+
+.control-numero__deslizante::-moz-range-thumb {
+  inline-size: var(--regla-mando);
+  block-size: var(--regla-mando);
+  border: var(--grosor-contorno) solid var(--color-fondo);
+  border-radius: 50%;
+  background: var(--dom);
+}
+
+.control-numero__limites {
+  font: var(--tipo-nota);
+  color: var(--color-texto-2);
+  text-align: center;
+}
+
+/* ==========================================================================
+   Recuadro: la respuesta del motor a lo elegido
+   ========================================================================== */
+
+.recuadro {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-12);
+  padding: var(--esp-16);
+  border-radius: var(--radio-m);
+  background: var(--color-neutro-tenue);
+}
+
+.recuadro[data-estado='mal'] {
+  background: var(--color-peligro-tenue);
+}
+
+.recuadro__linea {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--esp-12);
+}
+
+.recuadro__icono {
+  color: var(--color-texto-2);
+}
+
+.recuadro[data-estado='bien'] .recuadro__icono {
+  color: var(--color-texto);
+}
+
+.recuadro[data-estado='mal'] .recuadro__icono {
+  color: var(--color-peligro-trazo);
+}
+
+.recuadro__texto {
+  font: var(--tipo-secundario);
+  color: var(--color-texto);
+}
+
+.recuadro__accion {
+  padding-inline-start: calc(var(--icono-s) + var(--esp-12));
+}
+
+/* ==========================================================================
+   Resumen
+   ========================================================================== */
+
+.resumen__tarjeta {
+  padding: var(--esp-12) var(--esp-20) var(--esp-4);
+  border-radius: var(--radio-l);
+  background: var(--color-superficie-1);
+  border: var(--grosor-filete) solid var(--color-borde);
+  box-shadow: var(--sombra-1);
+  --superficie-actual: var(--color-superficie-1);
+  --superficie-hijo: var(--color-superficie-2);
+}
+
+.resumen__titulo {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-8);
+  padding-block-end: var(--esp-4);
+  font: var(--tipo-etiqueta);
+  text-transform: uppercase;
+  letter-spacing: var(--texto-etiqueta-espaciado);
+  color: var(--color-texto-2);
+}
+
+.resumen__fila {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--esp-12);
+  inline-size: 100%;
+  min-block-size: var(--fila-alto-min);
+  padding-block: var(--esp-8);
+}
+
+.resumen__tarjeta li + li {
+  border-block-start: var(--grosor-filete) solid var(--color-borde);
+}
+
+.resumen__textos {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+  transition: opacity var(--mov-dur-toque) linear;
+}
+
+.resumen__fila:active .resumen__textos {
+  opacity: var(--opacidad-atenuado);
+}
+
+.resumen__rotulo {
+  font: var(--tipo-nota);
+  color: var(--color-texto-2);
+}
+
+.resumen__valor {
+  font: var(--tipo-cuerpo);
+  color: var(--color-texto);
+}
+
+.resumen__icono {
+  color: var(--color-texto-3);
+}
+
+.resumen__fila[data-pendiente] .resumen__valor,
+.resumen__fila[data-pendiente] .resumen__icono {
+  color: var(--color-peligro-trazo);
+}
+
+/* Lista de situaciones de la primera pregunta de salud: con su punto, como una lista de leer. */
+.arranque__situaciones {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-4);
+  padding-inline-start: var(--esp-20);
+  list-style: disc;
+  font: var(--tipo-secundario);
+  color: var(--color-texto-2);
+}

@@ -42,6 +42,6 @@ Estas fuentes de datos todavía no están en la app. El revisor científico debe
 | Recurso | Fase | Estado |
 |---|---|---|
 | BEDCA (composición de alimentos) | 2 | Por revisar |
-| USDA FoodData Central | 2 | Por revisar |
+| USDA FoodData Central (SR Legacy 2018-04 y Foundation Foods 2025-04-24) | 2 | Hay una base de 491 alimentos derivada de estos datos en `src/datos/alimentos/`, que la app todavía no usa. El agente de datos leyó en la guía oficial de la API (apartado "Licensing") que son de dominio público y se publican bajo CC0 1.0, con la petición de citar FoodData Central como fuente; lo leyó en fragmentos, así que falta que el revisor científico lo confirme abriendo la página. Detalle en `docs/datos-alimentos.md` |
 | Open Food Facts | 2 | Por revisar |
 | free-exercise-db (ejercicios e imágenes) | 3 | Por revisar |

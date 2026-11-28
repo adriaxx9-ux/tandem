@@ -28,6 +28,8 @@ interface ChipProps extends PropsNativas {
   habitual?: boolean;
   /** En `seleccion`: 52 de alto y a todo el ancho. */
   grande?: boolean;
+  /** En la ficha grande: una línea de apoyo bajo el texto. La ficha crece para que quepa. */
+  descripcion?: string;
   /** El indicador giratorio sustituye al icono. */
   cargando?: boolean;
   children: ReactNode;
@@ -41,6 +43,7 @@ export function Chip({
   seleccionado = false,
   habitual = false,
   grande = false,
+  descripcion,
   cargando = false,
   className,
   type = 'button',
@@ -48,7 +51,16 @@ export function Chip({
   ...resto
 }: ChipProps) {
   const pulsacion = usePulsacion<HTMLButtonElement>('boton');
-  const clases = ['chip', `chip--${variante}`, grande ? 'chip--grande' : '', className ?? ''].filter(Boolean).join(' ');
+  const conDescripcion = grande && descripcion !== undefined;
+  const clases = [
+    'chip',
+    `chip--${variante}`,
+    grande ? 'chip--grande' : '',
+    conDescripcion ? 'chip--con-descripcion' : '',
+    className ?? '',
+  ]
+    .filter(Boolean)
+    .join(' ');
   const adorno = cargando ? (
     <IndicadorGiratorio />
   ) : variante === 'seleccion' && seleccionado ? (
@@ -69,7 +81,14 @@ export function Chip({
       aria-busy={cargando || undefined}
     >
       {adorno && <span className="chip__adorno">{adorno}</span>}
-      <span className="chip__texto">{children}</span>
+      {conDescripcion ? (
+        <span className="chip__lineas">
+          <span className="chip__texto">{children}</span>
+          <span className="chip__descripcion">{descripcion}</span>
+        </span>
+      ) : (
+        <span className="chip__texto">{children}</span>
+      )}
     </m.button>
   );
 }
