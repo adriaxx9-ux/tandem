@@ -11,9 +11,12 @@ import { ControlDeLista, ControlDeNumero, ControlDeOpcion, ControlSiNo } from '.
 import { VOZ } from './Pasos';
 import { DOMINIO_DE_TRAMO, Recuadro, Titulo } from './Piezas';
 import {
+  ANIOS_MAXIMOS_DEL_PLAZO,
   NOMBRE_DE_TRAMO,
   conRitmoPrudente,
+  dentroDelPlazoMaximo,
   edadAdmitida,
+  fechaMaximaDelPlazo,
   estaCompleta,
   evaluarPlazoElegido,
   referenciaDelPesoDeseado,
@@ -123,7 +126,7 @@ export function PantallaDePregunta({
 
       <div className="arranque__pie">
         {faltaLaCifra && (
-          <p className="arranque__nota arranque__nota--centrada">Mueve la regla o escribe tu cifra para seguir.</p>
+          <p className="arranque__nota arranque__nota--centrada">Mueve la regla o escribe tu cifra para continuar.</p>
         )}
         {pregunta.opcional && (
           <Boton variante="texto" onClick={alSaltar}>
@@ -224,6 +227,7 @@ function Control({ pregunta, respuestas, hoy, alCambiar, alValidar }: ControlPro
       const { min, max } = pregunta.limites(hoy);
       const valor = respuestas[pregunta.campo] ?? '';
       const fueraDeEdad = pregunta.campo === 'fechaNacimiento' && valor !== '' && !edadAdmitida(valor, hoy);
+      const demasiadoLejos = pregunta.campo === 'fechaLimite' && valor !== '' && !dentroDelPlazoMaximo(valor, hoy);
       return (
         <CampoTexto
           type="date"
@@ -238,12 +242,19 @@ function Control({ pregunta, respuestas, hoy, alCambiar, alValidar }: ControlPro
           error={
             fueraDeEdad
               ? `La app está pensada para personas de ${LIMITES.edad.min} a ${LIMITES.edad.max} años. Revisa la fecha.`
-              : undefined
+              : demasiadoLejos
+                ? textoDeFechaLejana(hoy)
+                : undefined
           }
         />
       );
     }
   }
+}
+
+/** Aviso de una fecha deseada más allá del tope. Texto nuevo del frontend, pendiente del redactor. */
+function textoDeFechaLejana(hoy: string): string {
+  return `Esa fecha queda demasiado lejos. Elige una hasta el ${formatearFecha(fechaMaximaDelPlazo(hoy))}: la app admite plazos de ${ANIOS_MAXIMOS_DEL_PLAZO} años como máximo.`;
 }
 
 /** Redondea hacia arriba a los decimales que se muestran, para que el peso propuesto nunca quede por debajo del mínimo. */
@@ -334,33 +345,46 @@ function RespuestaAlPlazo({ respuestas, hoy, alCambiar, alIrA }: RespuestaAlPlaz
   const referencia = referenciaDelPesoDeseado(respuestas, hoy);
   if (!referencia) return null;
   const fechaTras = (semanas: number): string => sumarDias(hoy, semanas * DIAS_POR_SEMANA);
+  const cambiarPeso = (
+    <Boton variante="secundario" tamano="compacto" onClick={() => alIrA('pesoDeseadoKg')}>
+      Cambiar peso deseado
+    </Boton>
+  );
+  /**
+   * Botón para usar la fecha del ritmo recomendado. Si esa fecha pasa del tope, no se ofrece
+   * (dejaría una fecha que no se admite): se propone cambiar el peso deseado.
+   */
+  const usarFecha = (fecha: string, etiqueta: string) =>
+    dentroDelPlazoMaximo(fecha, hoy) ? (
+      <Boton variante="secundario" tamano="compacto" onClick={() => alCambiar({ fechaLimite: fecha })}>
+        {etiqueta}
+      </Boton>
+    ) : (
+      cambiarPeso
+    );
+  /** Texto nuevo del frontend, pendiente del redactor: solo sale con pesos deseados muy lejanos. */
+  const masDelTope = (fecha: string): string =>
+    dentroDelPlazoMaximo(fecha, hoy)
+      ? ''
+      : ` Es más de lo que la app admite como plazo (${ANIOS_MAXIMOS_DEL_PLAZO} años): elige un peso deseado más cercano.`;
 
   if (respuestas.fechaLimite === undefined) {
     const recomendada = fechaTras(referencia.semanasRecomendadas);
     return (
-      <Recuadro
-        estado="nota"
-        accion={
-          <Boton variante="secundario" tamano="compacto" onClick={() => alCambiar({ fechaLimite: recomendada })}>
-            Usar esa fecha
-          </Boton>
-        }
-      >
+      <Recuadro estado="nota" accion={usarFecha(recomendada, 'Usar esa fecha')}>
         Al ritmo recomendado, el plazo sería de {enSemanas(referencia.semanasRecomendadas)}: hasta el{' '}
-        {formatearFecha(recomendada)}.
+        {formatearFecha(recomendada)}.{masDelTope(recomendada)}
       </Recuadro>
     );
   }
+
+  // Más allá del tope el aviso ya está bajo el campo de la fecha: no se juzga el ritmo de una fecha que no vale.
+  if (!dentroDelPlazoMaximo(respuestas.fechaLimite, hoy)) return null;
 
   const plazo = evaluarPlazoElegido(respuestas, hoy);
   if (!plazo) return <Recuadro estado="mal">Esa fecha ya ha pasado. Elige una posterior a hoy.</Recuadro>;
 
   const { evaluacion } = plazo;
-  const cambiarPeso = (
-    <Boton variante="secundario" tamano="compacto" onClick={() => alIrA('pesoDeseadoKg')}>
-      Cambiar el peso
-    </Boton>
-  );
 
   if (!plazo.coherente || evaluacion.objetivo === 'mantener') {
     return (
@@ -398,18 +422,13 @@ function RespuestaAlPlazo({ respuestas, hoy, alCambiar, alIrA }: RespuestaAlPlaz
     // conserva mejor la masa magra y el gasto estimado puede quedarse corto (revisor científico, apartado 16).
     const recomendada = fechaTras(evaluacion.semanasRecomendadas);
     return (
-      <Recuadro
-        estado="mal"
-        accion={
-          <Boton variante="secundario" tamano="compacto" onClick={() => alCambiar({ fechaLimite: recomendada })}>
-            Usar el plazo recomendado
-          </Boton>
-        }
-      >
+      // «Usar el plazo recomendado» lo fijó el revisor científico (apartado 16): el cambio 10 del redactor
+      // («Usar esa fecha») queda pendiente de que lo vea.
+      <Recuadro estado="mal" accion={usarFecha(recomendada, 'Usar el plazo recomendado')}>
         Ese plazo es demasiado corto: exige cambiar un {ritmo}&nbsp;% de tu peso cada semana, más de lo que la app
         permite{conRitmoPrudente(respuestas, hoy) ? ' con tu edad o con lo que has indicado sobre tu salud' : ''}. Al
         ritmo recomendado, el plazo sería de {enSemanas(evaluacion.semanasRecomendadas)}: hasta el{' '}
-        {formatearFecha(recomendada)}.
+        {formatearFecha(recomendada)}.{masDelTope(recomendada)}
         {/* Con ritmo prudente el plazo recomendado y el más corto coinciden: no se repite la misma cifra. */}
         {evaluacion.semanasMinimas < evaluacion.semanasRecomendadas &&
           ` El plazo más corto que la app permite es de ${enSemanas(evaluacion.semanasMinimas)}.`}

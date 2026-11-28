@@ -31,17 +31,17 @@ test('recorre el primer arranque hasta el resultado y, al recargar, entra con el
 
   // Bienvenida.
   await expect(page.getByText('Tu nutricionista y tu entrenador, en un solo lugar.')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Tengo una copia de seguridad' })).toBeEnabled();
+  await expect(page.getByRole('button', { name: 'Restaurar una copia' })).toBeEnabled();
   await page.getByRole('button', { name: 'Empezar', exact: true }).click();
 
   // Aviso de seguridad, con sus dos preguntas de salud.
   await estoyEn(page, 'Antes de empezar');
-  const entendido = page.getByRole('button', { name: 'Entendido' });
-  await expect(entendido).toBeDisabled();
+  const seguir = page.getByRole('button', { name: 'Continuar', exact: true });
+  await expect(seguir).toBeDisabled();
   await page.getByRole('group', { name: /alguna de estas situaciones/ }).getByRole('button', { name: 'No' }).click();
   await page.getByRole('group', { name: /otra enfermedad crónica/ }).getByRole('button', { name: 'No' }).click();
   await page.getByRole('checkbox', { name: 'Lo he leído y lo entiendo' }).click();
-  await entendido.click();
+  await seguir.click();
 
   // Los dos expertos.
   await estoyEn(page, 'Tu equipo');
@@ -98,8 +98,8 @@ test('recorre el primer arranque hasta el resultado y, al recargar, entra con el
   await expect(page.getByText(/Al ritmo recomendado, el plazo sería de unas \d+\s+semanas/)).toBeVisible();
   await continuar(page);
 
-  await estoyEn(page, '¿Para cuándo?');
-  await page.getByLabel('Fecha límite').fill(fechaDentroDe(14));
+  await estoyEn(page, '¿Cuándo te gustaría llegar a tu peso deseado?');
+  await page.getByLabel('Fecha deseada').fill(fechaDentroDe(14));
   await expect(page.getByText(/Ese plazo es demasiado corto/)).toBeVisible();
   await expect(page.getByRole('button', { name: 'Continuar', exact: true })).toBeDisabled();
   // La salida de un toque es el plazo al ritmo recomendado, no el más corto que la app permite.
@@ -112,12 +112,12 @@ test('recorre el primer arranque hasta el resultado y, al recargar, entra con el
   // Tramo C: comida.
   await estoyEn(page, '¿Tienes alguna alergia o intolerancia?');
   await page.getByRole('button', { name: 'Gluten' }).click();
-  await page.getByLabel('Otro').fill('kiwi');
+  await page.getByLabel('Algo más').fill('kiwi');
   await page.getByRole('button', { name: 'Añadir' }).click();
   await expect(page.getByRole('button', { name: /^kiwi/ })).toHaveAttribute('aria-pressed', 'true');
   await continuar(page);
 
-  await estoyEn(page, '¿Qué tipo de dieta sigues?');
+  await estoyEn(page, '¿Qué tipo de alimentación llevas?');
   await elegir(page, 'Omnívora');
   await continuar(page);
 
@@ -154,7 +154,7 @@ test('recorre el primer arranque hasta el resultado y, al recargar, entra con el
   await continuar(page);
 
   await estoyEn(page, '¿Dónde vas a entrenar?');
-  await elegir(page, 'Gimnasio');
+  await elegir(page, 'En el gimnasio');
   await continuar(page);
 
   await estoyEn(page, '¿Con qué material cuentas?');
@@ -168,17 +168,17 @@ test('recorre el primer arranque hasta el resultado y, al recargar, entra con el
   await continuar(page);
 
   // Resumen.
-  await estoyEn(page, 'Esto es lo que he entendido');
+  await estoyEn(page, 'Revisa tus respuestas');
   await expect(page.getByRole('button', { name: /^Nombre: Prueba/ })).toBeVisible();
   await expect(page.getByRole('button', { name: /^Peso: 70,5\skg/ })).toBeVisible();
   await expect(page.getByRole('button', { name: /^Alergias e intolerancias: Gluten, kiwi/ })).toBeVisible();
   await expect(page.getByRole('button', { name: /^Días: Lunes, Miércoles, Viernes/ })).toBeVisible();
-  await page.getByRole('button', { name: 'Calcular mi plan' }).click();
+  await page.getByRole('button', { name: 'Calcular plan' }).click();
 
   // Resultado: las cifras del motor y «Cómo se calcula».
   await estoyEn(page, 'Tu plan de partida');
   await expect(page.getByText(/^Calorías al día: \d+ kilocalorías$/)).toBeAttached();
-  await expect(page.getByText(/^Gasto estimado: \d+ kilocalorías al día$/)).toBeAttached();
+  await expect(page.getByText(/^Gasto diario estimado: \d+ kilocalorías$/)).toBeAttached();
   await expect(page.getByText(/^Proteína: \d+ gramos$/)).toBeAttached();
   await expect(page.getByText(/^Agua: \d,\d litros al día$/)).toBeAttached();
   // Con el plazo recomendado, perder 6,5 kg en 19 semanas son 0,34 kg por semana (antes, con el plazo más corto, 0,7).
@@ -213,7 +213,7 @@ async function pasarElAviso(page: Page, requiereProfesional: boolean): Promise<v
   await primera.getByRole('button', { name: requiereProfesional ? 'Sí' : 'No' }).click();
   await page.getByRole('group', { name: /otra enfermedad crónica/ }).getByRole('button', { name: 'No' }).click();
   await page.getByRole('checkbox', { name: 'Lo he leído y lo entiendo' }).check();
-  await page.getByRole('button', { name: 'Entendido' }).click();
+  await continuar(page);
 }
 
 /** Desde la bienvenida hasta la pregunta de la altura, con datos inventados. */
@@ -245,6 +245,48 @@ async function llegarAlObjetivo(page: Page): Promise<void> {
   await estoyEn(page, '¿Qué quieres conseguir?');
 }
 
+type PerfilDePrueba = typeof PERFIL_DE_PRUEBA;
+
+/** El perfil de prueba con una fecha deseada que no caduca con el paso de los días. */
+function perfilConPlazoVigente(): PerfilDePrueba {
+  return { ...PERFIL_DE_PRUEBA, objetivo: { ...PERFIL_DE_PRUEBA.objetivo, fechaLimite: fechaDentroDe(200) } };
+}
+
+/** Archivo de copia de seguridad con ese perfil (o sin perfil). */
+function copia(perfil: PerfilDePrueba | null, creada = '2026-11-20T09:00:00.000Z'): string {
+  return JSON.stringify({
+    formato: 'tandem-copia',
+    version: 1,
+    creada,
+    datos: {
+      perfil: perfil ? { perfil, actualizado: creada } : null,
+      ajustes: [],
+      borradores: [],
+    },
+  });
+}
+
+/** Entrega un archivo al selector que abre el botón indicado. */
+async function elegirArchivo(page: Page, nombre: string, contenido: string, boton = 'Restaurar una copia'): Promise<void> {
+  const selector = page.waitForEvent('filechooser');
+  await page.getByRole('button', { name: boton, exact: true }).click();
+  await (await selector).setFiles({ name: nombre, mimeType: 'application/json', buffer: Buffer.from(contenido) });
+}
+
+/** Desde la bienvenida, entra en la app restaurando una copia con ese perfil. */
+async function entrarConCopia(page: Page, perfil: PerfilDePrueba): Promise<void> {
+  await page.goto('/');
+  await elegirArchivo(page, 'tandem-2026-11-20.copia.json', copia(perfil));
+  await expect(page.getByRole('navigation', { name: 'Secciones' })).toBeVisible({ timeout: 15_000 });
+}
+
+/** Abre Perfil y confirma que se quiere repetir el cuestionario. */
+async function repetirDesdePerfil(page: Page): Promise<void> {
+  await page.getByRole('button', { name: 'Perfil' }).click();
+  await page.getByRole('button', { name: 'Repetir cuestionario' }).click();
+  await page.getByRole('dialog', { name: '¿Repetir el cuestionario?' }).getByRole('button', { name: 'Repetir cuestionario' }).click();
+}
+
 test.describe('fallos encontrados por QA en la Fase 1', () => {
   const botonContinuar = (page: Page) => page.getByRole('button', { name: 'Continuar', exact: true });
 
@@ -253,7 +295,7 @@ test.describe('fallos encontrados por QA en la Fase 1', () => {
 
     // Sin tocar el control no se acepta su posición de partida.
     await expect(botonContinuar(page)).toBeDisabled();
-    await expect(page.getByText('Mueve la regla o escribe tu cifra para seguir.')).toBeVisible();
+    await expect(page.getByText('Mueve la regla o escribe tu cifra para continuar.')).toBeVisible();
 
     // 400 cm: antes se guardaban 170 sin avisar.
     const altura = page.getByRole('textbox', { name: /Altura/ });
@@ -308,10 +350,10 @@ test.describe('fallos encontrados por QA en la Fase 1', () => {
     await continuar(page);
 
     await estoyEn(page, '¿Tienes alguna alergia o intolerancia?');
-    await page.getByLabel('Otro').fill('marisco crudo');
+    await page.getByLabel('Algo más').fill('marisco crudo');
     await continuar(page);
 
-    await estoyEn(page, '¿Qué tipo de dieta sigues?');
+    await estoyEn(page, '¿Qué tipo de alimentación llevas?');
     await page.getByRole('button', { name: 'Atrás' }).click();
     await estoyEn(page, '¿Tienes alguna alergia o intolerancia?');
     await expect(page.getByRole('button', { name: /^marisco crudo/ })).toHaveAttribute('aria-pressed', 'true');
@@ -330,29 +372,15 @@ test.describe('fallos encontrados por QA en la Fase 1', () => {
 
   test('I1: tras calcular el plan al repetir, ya no se ofrece «Salir sin cambiar nada»', async ({ page }) => {
     // Se entra en la app restaurando una copia, para no recorrer el cuestionario dos veces.
-    const perfil = { ...PERFIL_DE_PRUEBA, objetivo: { ...PERFIL_DE_PRUEBA.objetivo, fechaLimite: fechaDentroDe(200) } };
-    const copia = JSON.stringify({
-      formato: 'tandem-copia',
-      version: 1,
-      creada: '2026-11-20T09:00:00.000Z',
-      datos: { perfil: { perfil, actualizado: '2026-11-20T09:00:00.000Z' }, ajustes: [], borradores: [] },
-    });
-    await page.goto('/');
-    const selector = page.waitForEvent('filechooser');
-    await page.getByRole('button', { name: 'Tengo una copia de seguridad' }).click();
-    await (await selector).setFiles({ name: 'tandem.copia.json', mimeType: 'application/json', buffer: Buffer.from(copia) });
-    await expect(page.getByRole('navigation', { name: 'Secciones' })).toBeVisible({ timeout: 15_000 });
-
-    await page.getByRole('button', { name: 'Perfil' }).click();
-    await page.getByRole('button', { name: 'Repetir el cuestionario' }).click();
-    await page.getByRole('button', { name: 'Repetir cuestionario' }).click();
+    await entrarConCopia(page, perfilConPlazoVigente());
+    await repetirDesdePerfil(page);
 
     const salir = page.getByRole('button', { name: 'Salir sin cambiar nada' });
     await pasarElAviso(page, false);
     await expect(salir).toBeVisible();
 
     // Todas las preguntas llegan respondidas: se avanza hasta el resumen.
-    const resumen = page.getByRole('heading', { level: 1, name: 'Esto es lo que he entendido' });
+    const resumen = page.getByRole('heading', { level: 1, name: 'Revisa tus respuestas' });
     for (let pasos = 0; pasos < 40 && !(await resumen.isVisible()); pasos += 1) {
       await continuar(page);
       await page.waitForTimeout(350);
@@ -360,7 +388,7 @@ test.describe('fallos encontrados por QA en la Fase 1', () => {
     await expect(resumen).toBeVisible();
     await expect(salir).toBeVisible();
 
-    await page.getByRole('button', { name: 'Calcular mi plan' }).click();
+    await page.getByRole('button', { name: 'Calcular plan' }).click();
     await estoyEn(page, 'Tu plan de partida');
     // El perfil nuevo ya está guardado: la salida «sin cambiar nada» desaparece.
     await expect(salir).toHaveCount(0);
@@ -371,26 +399,6 @@ test.describe('fallos encontrados por QA en la Fase 1', () => {
 });
 
 test.describe('restaurar una copia de seguridad desde la bienvenida', () => {
-  /** Entrega un archivo al selector que abre el botón «Tengo una copia de seguridad». */
-  async function elegirArchivo(page: Page, nombre: string, contenido: string): Promise<void> {
-    const selector = page.waitForEvent('filechooser');
-    await page.getByRole('button', { name: 'Tengo una copia de seguridad' }).click();
-    await (await selector).setFiles({ name: nombre, mimeType: 'application/json', buffer: Buffer.from(contenido) });
-  }
-
-  function copia(perfil: typeof PERFIL_DE_PRUEBA | null): string {
-    return JSON.stringify({
-      formato: 'tandem-copia',
-      version: 1,
-      creada: '2026-11-20T09:00:00.000Z',
-      datos: {
-        perfil: perfil ? { perfil, actualizado: '2026-11-20T09:00:00.000Z' } : null,
-        ajustes: [],
-        borradores: [],
-      },
-    });
-  }
-
   test('un archivo que no es una copia se rechaza y se puede seguir con el cuestionario', async ({ page }) => {
     await page.goto('/');
     await elegirArchivo(page, 'notas.json', '{"hola":"mundo"}');
@@ -422,6 +430,126 @@ test.describe('restaurar una copia de seguridad desde la bienvenida', () => {
     // Y sigue ahí al recargar.
     await page.reload();
     await expect(page.getByRole('navigation', { name: 'Secciones' })).toBeVisible({ timeout: 15_000 });
+  });
+});
+
+/** Identificadores de los borradores guardados en la base local de la app. */
+async function borradoresGuardados(page: Page): Promise<string[]> {
+  return page.evaluate(
+    () =>
+      new Promise<string[]>((resolver, rechazar) => {
+        const apertura = indexedDB.open('tandem');
+        apertura.onerror = () => rechazar(apertura.error);
+        apertura.onsuccess = () => {
+          const base = apertura.result;
+          const lectura = base.transaction('borradores', 'readonly').objectStore('borradores').getAllKeys();
+          lectura.onerror = () => rechazar(lectura.error);
+          lectura.onsuccess = () => {
+            base.close();
+            resolver(lectura.result.map(String));
+          };
+        };
+      }),
+  );
+}
+
+test.describe('fallos menores de QA en la Fase 1', () => {
+  const botonContinuar = (page: Page) => page.getByRole('button', { name: 'Continuar', exact: true });
+
+  test('la fecha deseada tiene tope: el año 9999 no se da por bueno', async ({ page }) => {
+    await llegarALaAltura(page);
+    await llegarAlObjetivo(page);
+    await elegir(page, 'Perder grasa');
+    await continuar(page);
+    await page.getByRole('textbox', { name: /Peso deseado/ }).fill('64');
+    await continuar(page);
+
+    await estoyEn(page, '¿Cuándo te gustaría llegar a tu peso deseado?');
+    const fecha = page.getByLabel('Fecha deseada');
+    await fecha.fill('9999-12-31');
+    // Antes decía «Plazo saludable» y dejaba continuar.
+    await expect(page.getByText(/Esa fecha queda demasiado lejos/)).toBeVisible();
+    await expect(page.getByText(/Plazo saludable/)).toHaveCount(0);
+    await expect(botonContinuar(page)).toBeDisabled();
+
+    await fecha.fill(fechaDentroDe(200));
+    await expect(page.getByText(/Esa fecha queda demasiado lejos/)).toHaveCount(0);
+    await expect(page.getByText(/Plazo saludable/)).toBeVisible();
+    await expect(botonContinuar(page)).toBeEnabled();
+  });
+
+  test('recargar justo después de escribir no pierde lo último escrito', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Empezar', exact: true }).click();
+    await pasarElAviso(page, false);
+    await estoyEn(page, 'Tu equipo');
+    await continuar(page);
+
+    await estoyEn(page, '¿Cómo te llamas?');
+    await page.getByLabel('Nombre').fill('Prueba');
+    // Antes se guardaba 250 ms después de teclear; ahora, al momento. Se recarga a los 50 ms: con la
+    // espera antigua se perdía siempre. Sin ningún margen queda una carrera de pocos milisegundos (la
+    // escritura en curso cuando la página se descarga), que solo evitaría un almacenamiento síncrono.
+    await page.waitForTimeout(50);
+    await page.reload();
+    await estoyEn(page, '¿Cómo te llamas?');
+    await expect(page.getByLabel('Nombre')).toHaveValue('Prueba');
+  });
+
+  test('al repetir el cuestionario, recargar a mitad lo retoma donde se dejó', async ({ page }) => {
+    await entrarConCopia(page, perfilConPlazoVigente());
+    await repetirDesdePerfil(page);
+    await pasarElAviso(page, false);
+    await estoyEn(page, '¿Cómo te llamas?');
+    await continuar(page);
+    await estoyEn(page, '¿Cuál es tu sexo?');
+
+    await page.reload();
+    // Antes volvía a la app y había que empezar las 25 pantallas otra vez.
+    await estoyEn(page, '¿Cuál es tu sexo?');
+    const salir = page.getByRole('button', { name: 'Salir sin cambiar nada' });
+    await expect(salir).toBeVisible();
+    await expect(page.getByRole('navigation', { name: 'Secciones' })).toHaveCount(0);
+    // El borrador de la repetición va aparte del del primer arranque.
+    expect(await borradoresGuardados(page)).toEqual(['repeticion']);
+
+    // Al salir se borra, y al recargar se entra en la app sin retomar nada.
+    await salir.click();
+    await expect(page.getByRole('navigation', { name: 'Secciones' })).toBeVisible();
+    expect(await borradoresGuardados(page)).toEqual([]);
+    await page.reload();
+    await expect(page.getByRole('navigation', { name: 'Secciones' })).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByRole('heading', { name: 'Tu plan de partida' })).toBeVisible();
+  });
+
+  test('sin plan, Hoy dice cómo revisar las respuestas y lleva a hacerlo', async ({ page }) => {
+    await entrarConCopia(page, { ...PERFIL_DE_PRUEBA, requiereProfesional: true, objetivo: { tipo: 'mantener' } });
+
+    await expect(page.getByRole('heading', { name: 'Esto debe verlo un profesional' })).toBeVisible();
+    // Sin plan no se promete «tus comidas».
+    await expect(page.getByText('Tu día, aquí')).toHaveCount(0);
+    await page.getByRole('button', { name: 'Repetir cuestionario' }).click();
+    await estoyEn(page, 'Antes de empezar');
+    await expect(page.getByRole('button', { name: 'Salir sin cambiar nada' })).toBeVisible();
+  });
+
+  test('desde Perfil, una copia sin perfil se rechaza sin borrar nada', async ({ page }) => {
+    await entrarConCopia(page, perfilConPlazoVigente());
+    await page.getByRole('button', { name: 'Perfil' }).click();
+    await expect(page.getByText('Última copia: 20 de noviembre de 2026')).toBeVisible();
+
+    await elegirArchivo(page, 'tandem-2026-11-25.copia.json', copia(null, '2026-11-25T09:00:00.000Z'), 'Restaurar copia');
+    await expect(page.getByText('Esta copia no tiene tus respuestas')).toBeVisible();
+    // No se llega a pedir confirmación ni se toca lo guardado.
+    await expect(page.getByRole('dialog', { name: '¿Restaurar esta copia?' })).toHaveCount(0);
+    await expect(page.getByText('Última copia: 20 de noviembre de 2026')).toBeVisible();
+
+    await page.reload();
+    await expect(page.getByRole('navigation', { name: 'Secciones' })).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByRole('heading', { name: 'Tu plan de partida' })).toBeVisible();
+    await page.getByRole('button', { name: 'Perfil' }).click();
+    await expect(page.getByRole('heading', { name: 'Prueba' })).toBeVisible();
+    await expect(page.getByText('Última copia: 20 de noviembre de 2026')).toBeVisible();
   });
 });
 

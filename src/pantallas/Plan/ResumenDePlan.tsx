@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import type { ReactNode } from 'react';
 import { DropIcon, InfoIcon, StethoscopeIcon } from '@phosphor-icons/react';
 import { EDAD_MAXIMA_VALIDADA } from '../../motor/energia';
 import type { FormulaTmb } from '../../motor/energia';
@@ -71,7 +72,7 @@ function frasesDeAviso(plan: PlanBase, objetivo: Objetivo): string[] {
   if (objetivo === 'perder-grasa') {
     const maximo = formatearCifra(RITMO_SEMANAL_PCT['perder-grasa'].maximo);
     frases.push(
-      `Si pierdes más del ${maximo} % de tu peso (o más de ${formatearCifra(MAXIMO_KG_POR_SEMANA_AL_PERDER)} kg) por semana dos semanas seguidas, come más y revisa el plan.`,
+      `Si pierdes más del ${maximo} % de tu peso (o más de ${formatearCifra(MAXIMO_KG_POR_SEMANA_AL_PERDER)} kg) por semana dos semanas seguidas, come más y revisa el plan.`,
     );
   }
   return frases;
@@ -123,8 +124,25 @@ function ComoSeCalcula({ plan }: { plan: PlanBase }) {
   );
 }
 
+/**
+ * Las kcal del plan, redondeadas a enteros de forma que lo que se ve cuadre:
+ * gasto + ajuste = calorías. Redondear cada cifra por su lado podía dejar la suma
+ * a la vista desviada en 1 kcal (2150,6 → 2151; −500,4 → −500; 1650,2 → 1650).
+ *
+ * No es una cifra nueva: el motor da `ajusteDiarioKcal = kcalObjetivo − gastoKcal`
+ * exactos, y aquí se muestra esa misma relación con las dos cifras ya redondeadas.
+ * El ajuste a la vista difiere del exacto en menos de 1 kcal.
+ */
+function kcalALaVista(gastoKcal: number, kcalObjetivo: number): { gasto: number; objetivo: number; ajuste: number } {
+  const gasto = Math.round(gastoKcal);
+  const objetivo = Math.round(kcalObjetivo);
+  return { gasto, objetivo, ajuste: objetivo - gasto };
+}
+
 interface ResumenDePlanProps {
   resultado: PlanDePerfil;
+  /** Sin plan: el botón con el que revisar las respuestas, si la pantalla que lo enseña no tiene ya uno. */
+  accionSinPlan?: ReactNode;
 }
 
 /**
@@ -133,7 +151,7 @@ interface ResumenDePlanProps {
  * da plan, explica el motivo y deriva a un profesional, sin cifras.
  * Aquí no se calcula nada: solo se redondea al presentar.
  */
-export function ResumenDePlan({ resultado }: ResumenDePlanProps) {
+export function ResumenDePlan({ resultado, accionSinPlan }: ResumenDePlanProps) {
   const mov = useMovimiento();
   const [explicacion, setExplicacion] = useState(false);
 
@@ -148,6 +166,7 @@ export function ResumenDePlan({ resultado }: ResumenDePlanProps) {
             Habla con tu médico o con un dietista-nutricionista colegiado. Si algún dato no es correcto, puedes revisar
             tus respuestas.
           </p>
+          {accionSinPlan && <div className="plan-sin-cifras__accion">{accionSinPlan}</div>}
         </div>
         <AvisoCortoDeSalud />
       </section>
@@ -158,6 +177,7 @@ export function ResumenDePlan({ resultado }: ResumenDePlanProps) {
   const { calorias, macros } = plan;
   const avisos = frasesDeAviso(plan, objetivo);
   const conRitmo = calorias.ajusteDiarioKcal !== 0;
+  const kcal = kcalALaVista(plan.gastoKcal, calorias.kcalObjetivo);
   const litros = formatearCifra(enLitros(plan.aguaMl), 1);
   const litrosConSesion = formatearCifra(enLitros(aguaConEntrenoMl), 1);
 
@@ -165,23 +185,24 @@ export function ResumenDePlan({ resultado }: ResumenDePlanProps) {
     <section className="plan" aria-label="Tu plan">
       <div className="plan__heroe">
         <Cifra
-          valor={calorias.kcalObjetivo}
+          valor={kcal.objetivo}
           nivel="heroe"
           unidad="kcal"
           etiqueta="Calorías al día"
           centrada
-          lectura={`Calorías al día: ${formatearCifra(calorias.kcalObjetivo)} kilocalorías`}
+          lectura={`Calorías al día: ${formatearCifra(kcal.objetivo)} kilocalorías`}
         />
       </div>
 
       <Tarjeta>
         <div className="plan__fila">
-          <span className="plan__rotulo">Gasto estimado</span>
+          {/* El mismo nombre que en «Cómo se calcula» (05-revision-de-textos.md, apartado 4). */}
+          <span className="plan__rotulo">Gasto diario estimado</span>
           <Cifra
-            valor={plan.gastoKcal}
+            valor={kcal.gasto}
             nivel="fila"
             unidad="kcal"
-            lectura={`Gasto estimado: ${formatearCifra(plan.gastoKcal)} kilocalorías al día`}
+            lectura={`Gasto diario estimado: ${formatearCifra(kcal.gasto)} kilocalorías`}
           />
         </div>
         {conRitmo && (
@@ -189,11 +210,11 @@ export function ResumenDePlan({ resultado }: ResumenDePlanProps) {
             <div className="plan__fila">
               <span className="plan__rotulo">Ajuste diario</span>
               <Cifra
-                valor={calorias.ajusteDiarioKcal}
+                valor={kcal.ajuste}
                 nivel="fila"
                 unidad="kcal"
                 conSigno
-                lectura={`Ajuste diario: ${formatearCifra(calorias.ajusteDiarioKcal, 0, true)} kilocalorías`}
+                lectura={`Ajuste diario: ${formatearCifra(kcal.ajuste, 0, true)} kilocalorías`}
               />
             </div>
             <div className="plan__fila">

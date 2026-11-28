@@ -33,8 +33,8 @@ export function GuiaDeInstalacion() {
         <p className="arranque__logotipo arranque__logotipo--menor">Tándem</p>
         <Titulo centrado>Instala Tándem en tu iPhone</Titulo>
         <p className="arranque__apoyo arranque__apoyo--centrado">
-          Se abre a pantalla completa y funciona sin conexión. El cuestionario empieza en la app instalada: lo que se
-          guarda en Safari no pasa a ella.
+          Se abre a pantalla completa y funciona sin conexión. Instálala antes de empezar: lo que hicieras aquí, en
+          Safari, no pasaría a la app.
         </p>
         <ol className="guia-instalacion">
           <li className="guia-instalacion__paso">
@@ -42,7 +42,7 @@ export function GuiaDeInstalacion() {
               <ExportIcon className="icono icono--m" aria-hidden="true" />
             </span>
             <span className="guia-instalacion__texto">
-              <strong>1. Toca Compartir</strong> en Safari. Si no lo ves, está en el menú de los tres puntos.
+              <strong>1. Toca «Compartir»</strong> en Safari. Si no lo ves, está en el menú de los tres puntos.
             </span>
           </li>
           <li className="guia-instalacion__paso">
@@ -133,7 +133,7 @@ export function Bienvenida({ alEmpezar, alRestaurarCopia }: BienvenidaProps) {
         </Boton>
         {alRestaurarCopia && (
           <Boton variante="secundario" anchoCompleto cargando={restaurando} onClick={() => void restaurar()}>
-            Tengo una copia de seguridad
+            Restaurar una copia
           </Boton>
         )}
       </div>
@@ -228,11 +228,11 @@ export function AvisoDeSeguridad({ respuestas, leido, alResponder, alLeer, alCon
       <div className="arranque__pie arranque__pie--filete">
         {!completo && (
           <p className="arranque__nota arranque__nota--centrada">
-            Responde a las dos preguntas y marca la casilla para seguir.
+            Responde a las dos preguntas y marca la casilla para continuar.
           </p>
         )}
         <Boton anchoCompleto disabled={!completo} onClick={alContinuar}>
-          Entendido
+          Continuar
         </Boton>
       </div>
     </div>
@@ -263,7 +263,7 @@ export function PresentacionDeExpertos({ alContinuar }: { alContinuar: () => voi
     <div className="arranque__lienzo">
       <div className="arranque__cuerpo">
         <Titulo>Tu equipo</Titulo>
-        <p className="arranque__apoyo">Dos expertos que comparten cuaderno. Las cifras las calcula la app.</p>
+        <p className="arranque__apoyo">Nuria y Tomás trabajan con los mismos datos. Las cifras las calcula la app.</p>
         <ul className="arranque__expertos">
           {ORDEN.map((experto) => (
             <li key={experto} className="arranque__experto">

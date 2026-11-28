@@ -94,7 +94,7 @@ interface ControlDeListaProps {
   opciones: readonly Opcion[];
   valor: readonly string[];
   alCambiar: (valor: string[]) => void;
-  /** Con el campo «Otro» para añadir lo que no esté entre las fichas. */
+  /** Con el campo «Algo más» para añadir lo que no esté entre las fichas. */
   conOtro: boolean;
   longitudMaxima: number;
   dominio?: Dominio;
@@ -104,7 +104,7 @@ function mismaPalabra(a: string, b: string): boolean {
   return a.localeCompare(b, 'es', { sensitivity: 'base' }) === 0;
 }
 
-/** Opción múltiple con fichas. Lo escrito en «Otro» aparece como una ficha más, ya marcada. */
+/** Opción múltiple con fichas. Lo escrito en «Algo más» aparece como una ficha más, ya marcada. */
 export function ControlDeLista({
   etiqueta,
   opciones,
@@ -179,7 +179,8 @@ export function ControlDeLista({
       {conOtro && (
         <div className="control-lista__otro">
           <CampoTexto
-            rotulo="Otro"
+            // «Algo más» vale para todas las listas: «Otro» no concuerda con «alergia» ni con «zona» (05, cambio 29).
+            rotulo="Algo más"
             valor={otro}
             alCambiar={setOtro}
             dominio={dominio}

@@ -98,9 +98,9 @@ export interface PreguntaDeLista extends Comun {
   tipo: 'lista';
   campo: CampoDeLista;
   opciones: readonly Opcion[];
-  /** Añade el campo «Otro» para escribir lo que no esté entre las fichas. */
+  /** Añade el campo «Algo más» para escribir lo que no esté entre las fichas. */
   conOtro: boolean;
-  /** Longitud máxima de lo que se escribe en «Otro». */
+  /** Longitud máxima de lo que se escribe en «Algo más». */
   longitudMaxima: number;
   /** Cuántas hay que marcar como mínimo para poder continuar. */
   minimo: number;
@@ -158,8 +158,9 @@ const OPCIONES_DE_SEXO = opcionesDe(SEXOS, {
 });
 
 const OPCIONES_DE_ACTIVIDAD = opcionesDe(NIVELES_ACTIVIDAD, {
-  sedentario: { etiqueta: 'Sedentario', descripcion: 'Trabajo sentado y poco o ningún ejercicio' },
-  ligero: { etiqueta: 'Ligero', descripcion: 'Algo de movimiento o ejercicio suave de 1 a 3 días por semana' },
+  // «Muy bajo» y «Bajo»: sin adjetivo con género y con la escala simétrica (05, cambio 23). Las descripciones no cambian.
+  sedentario: { etiqueta: 'Muy bajo', descripcion: 'Trabajo sentado y poco o ningún ejercicio' },
+  ligero: { etiqueta: 'Bajo', descripcion: 'Algo de movimiento o ejercicio suave de 1 a 3 días por semana' },
   moderado: { etiqueta: 'Moderado', descripcion: 'Ejercicio moderado de 3 a 5 días por semana' },
   alto: { etiqueta: 'Alto', descripcion: 'Ejercicio intenso 6 o 7 días por semana' },
   'muy-alto': { etiqueta: 'Muy alto', descripcion: 'Trabajo físico exigente o dos entrenos al día' },
@@ -191,7 +192,7 @@ const OPCIONES_DE_EXPERIENCIA = opcionesDe(EXPERIENCIAS, {
 });
 
 const OPCIONES_DE_LUGAR = opcionesDe(LUGARES, {
-  gimnasio: { etiqueta: 'Gimnasio' },
+  gimnasio: { etiqueta: 'En el gimnasio' },
   casa: { etiqueta: 'En casa' },
   'aire-libre': { etiqueta: 'Al aire libre' },
 });
@@ -223,7 +224,7 @@ const OPCIONES_DE_ALERGIA = opcionesDe(ALERGENOS, {
   moluscos: { etiqueta: 'Moluscos' },
 });
 
-/* Sugerencias de las listas abiertas. Lo que no esté aquí se escribe en «Otro». */
+/* Sugerencias de las listas abiertas. Lo que no esté aquí se escribe en «Algo más». */
 
 const ALIMENTOS_QUE_GUSTAN = opcionesLibres({
   pollo: 'Pollo',
@@ -294,6 +295,28 @@ const ZONAS_CON_LIMITACION = opcionesLibres({
 
 /** Posiciones de partida de las reglas: un punto cómodo desde el que ajustar, no un dato. */
 const PARTIDA = { alturaCm: 170, pesoKg: 70, grasaPct: 20, comidasAlDia: 4, minutosDeCocina: 30, minutosPorSesion: 60 } as const;
+
+/**
+ * Tope de la fecha deseada, en años desde hoy. No es un criterio de salud: es un límite de sensatez
+ * para que una fecha absurda (el año 9999) no se dé por buena. Con él, cualquier plazo realista cabe;
+ * los pocos que al ritmo recomendado pasarían de aquí se avisan en la pantalla del plazo.
+ */
+export const ANIOS_MAXIMOS_DEL_PLAZO = 5;
+
+/** La fecha deseada más lejana que se admite. */
+export function fechaMaximaDelPlazo(hoy: string): string {
+  return sumarAnios(hoy, ANIOS_MAXIMOS_DEL_PLAZO);
+}
+
+const FORMATO_DE_FECHA = /^\d{4}-\d{2}-\d{2}$/;
+
+/**
+ * La fecha deseada no pasa del tope. Una fecha con más de cuatro cifras de año (o con otra forma)
+ * tampoco vale: así no se compara mal como texto ni llega al motor una fecha que no sabe leer.
+ */
+export function dentroDelPlazoMaximo(fecha: string, hoy: string): boolean {
+  return FORMATO_DE_FECHA.test(fecha) && fecha <= fechaMaximaDelPlazo(hoy);
+}
 
 /** Paso de los botones − y + del peso, en kg. */
 const PASO_DE_PESO_KG = 0.1;
@@ -406,7 +429,7 @@ export const PREGUNTAS: readonly Pregunta[] = [
     titulo: '¿De dónde sale ese porcentaje?',
     ayuda: 'Solo una medición fiable se usa para estimar tu gasto. Si es aproximado, el cálculo se hace con tu peso, tu altura y tu edad.',
     visible: (respuestas) => respuestas.grasaPct !== undefined,
-    si: { etiqueta: 'Medición fiable', descripcion: 'DEXA o plicometría hecha por un profesional' },
+    si: { etiqueta: 'Medición fiable', descripcion: 'Densitometría (DEXA) o pliegues medidos por un profesional' },
     no: { etiqueta: 'Aproximado', descripcion: 'Báscula doméstica o a ojo' },
   },
   {
@@ -447,11 +470,12 @@ export const PREGUNTAS: readonly Pregunta[] = [
     tipo: 'fecha',
     campo: 'fechaLimite',
     tramo: 'objetivo',
-    rotulo: 'Fecha límite',
-    titulo: '¿Para cuándo?',
+    // «Fecha deseada», pareja de «Peso deseado», y un título que se entiende solo (05, cambio 13).
+    rotulo: 'Fecha deseada',
+    titulo: '¿Cuándo te gustaría llegar a tu peso deseado?',
     ayuda: 'Elige una fecha. Se comprueba al momento si el ritmo es saludable.',
     visible: tieneMeta,
-    limites: (hoy) => ({ min: sumarDias(hoy, 1) }),
+    limites: (hoy) => ({ min: sumarDias(hoy, 1), max: fechaMaximaDelPlazo(hoy) }),
   },
 
   /* --- C. Comida --- */
@@ -472,8 +496,9 @@ export const PREGUNTAS: readonly Pregunta[] = [
     tipo: 'opcion',
     campo: 'dieta',
     tramo: 'comida',
-    rotulo: 'Tipo de dieta',
-    titulo: '¿Qué tipo de dieta sigues?',
+    // «Dieta» es el plan de Nuria; lo que come el usuario es su alimentación (05, cambio 12).
+    rotulo: 'Alimentación',
+    titulo: '¿Qué tipo de alimentación llevas?',
     opciones: OPCIONES_DE_DIETA,
   },
   {
@@ -682,6 +707,8 @@ export function evaluarPlazoElegido(respuestas: Respuestas, hoy: string): PlazoE
   if (pesoKg === undefined || pesoDeseadoKg === undefined || alturaCm === undefined || fechaLimite === undefined) {
     return null;
   }
+  // Una fecha que no tiene la forma AAAA-MM-DD no se puede medir: se trata como sin plazo válido.
+  if (!FORMATO_DE_FECHA.test(fechaLimite)) return null;
   const semanas = semanasEntre(hoy, fechaLimite);
   if (!(semanas > 0)) return null;
   const evaluacion = evaluarPlazo({
@@ -733,6 +760,7 @@ export function estaCompleta(pregunta: Pregunta, respuestas: Respuestas, hoy: st
       const valor = respuestas[pregunta.campo];
       if (valor === undefined) return false;
       if (pregunta.campo === 'fechaNacimiento') return edadAdmitida(valor, hoy);
+      if (!dentroDelPlazoMaximo(valor, hoy)) return false;
       const plazo = evaluarPlazoElegido(respuestas, hoy);
       return plazo !== null && plazo.coherente && plazo.evaluacion.saludable;
     }

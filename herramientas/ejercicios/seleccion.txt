@@ -1,0 +1,255 @@
+# Selección de ejercicios de free-exercise-db que entran en la app.
+#
+# Una línea por ejercicio, con 8 columnas separadas por "|":
+#
+#   origen | id | nombre | patron | familia | material | tipo | nota
+#
+# - origen: identificador del ejercicio en free-exercise-db (carpeta de exercises/).
+# - id: identificador estable en la app (minúsculas y guiones). No se cambia una vez publicado.
+# - nombre: como se dice en un gimnasio español; entre paréntesis el nombre inglés si es el habitual.
+# - patron: patrón de movimiento. CLASIFICACIÓN NUESTRA, no de la fuente. Valores en generar.mjs.
+# - familia: grupo de ejercicios equivalentes. CLASIFICACIÓN NUESTRA. Las alternativas de cada
+#   ejercicio se calculan dentro de su familia (otro material o menor nivel).
+# - material: lista separada por comas; el primero es el principal. CLASIFICACIÓN NUESTRA, hecha
+#   leyendo el material de la fuente y lo que piden sus instrucciones (banco, soporte, barra de
+#   dominadas…). La fuente solo da un material por ejercicio y a veces "other" o nada.
+# - tipo: "-" para tomarlo de la categoría de la fuente; si no, el tipo que fijamos nosotros
+#   (se anota en la nota por qué).
+# - nota: libre. "DUDOSO:" marca lo que debe mirar el revisor científico.
+#
+# Los grupos musculares y el nivel NO se escriben aquí: se copian de la fuente (traducidos).
+# Las líneas que empiezan por "#" y las vacías se ignoran. Las de "##" son solo títulos.
+
+## Pecho
+Barbell_Bench_Press_-_Medium_Grip | press-banca-barra | Press de banca con barra (bench press) | empuje-horizontal | press-pecho | barra,banco,rack | - |
+Barbell_Incline_Bench_Press_-_Medium_Grip | press-inclinado-barra | Press inclinado con barra | empuje-horizontal | press-pecho-inclinado | barra,banco-inclinable,rack | - |
+Dumbbell_Bench_Press | press-banca-mancuernas | Press de banca con mancuernas | empuje-horizontal | press-pecho | mancuernas,banco | - |
+Incline_Dumbbell_Press | press-inclinado-mancuernas | Press inclinado con mancuernas | empuje-horizontal | press-pecho-inclinado | mancuernas,banco-inclinable | - |
+Smith_Machine_Bench_Press | press-banca-multipower | Press de banca en multipower | empuje-horizontal | press-pecho | multipower,banco | - | La fuente lo clasifica como "machine"
+Machine_Bench_Press | press-pecho-maquina | Press de pecho en máquina | empuje-horizontal | press-pecho | maquina | - |
+Cable_Chest_Press | press-pecho-polea | Press de pecho en polea | empuje-horizontal | press-pecho | polea,banco | - | Se hace sentado
+Bench_Press_-_With_Bands | press-banca-bandas | Press de banca con banda elástica | empuje-horizontal | press-pecho | bandas,banco | - |
+One-Arm_Kettlebell_Floor_Press | press-suelo-kettlebell | Press en el suelo a una mano con kettlebell | empuje-horizontal | press-pecho | kettlebell | - |
+Pushups | flexiones | Flexiones (push-ups) | empuje-horizontal | press-pecho | peso-corporal | - | DUDOSO: la fuente pide separar las manos "unos 90 cm" (36 pulgadas), más de lo habitual
+Incline_Push-Up | flexiones-manos-elevadas | Flexiones con las manos elevadas | empuje-horizontal | press-pecho | peso-corporal,banco | - | Versión más fácil de la flexión
+Push-Ups_With_Feet_Elevated | flexiones-pies-elevados | Flexiones con los pies elevados | empuje-horizontal | press-pecho-inclinado | peso-corporal,banco | - |
+Dumbbell_Flyes | aperturas-mancuernas | Aperturas con mancuernas | aislamiento | aperturas | mancuernas,banco | - |
+Incline_Dumbbell_Flyes | aperturas-inclinadas-mancuernas | Aperturas inclinadas con mancuernas | aislamiento | aperturas | mancuernas,banco-inclinable | - | DUDOSO: la fuente lo da como compuesto; nosotros, aislamiento
+Butterfly | contractor-pecho | Contractor de pecho (pec deck) | aislamiento | aperturas | maquina | - |
+Cable_Crossover | cruce-poleas | Cruce de poleas (cable crossover) | aislamiento | aperturas | polea | - |
+Cross_Over_-_With_Bands | aperturas-bandas | Aperturas con banda elástica | aislamiento | aperturas | bandas | - |
+Dips_-_Chest_Version | fondos-paralelas-pecho | Fondos en paralelas para pecho | empuje-vertical | fondos | peso-corporal,paralelas | - | DUDOSO: patrón; hay quien clasifica los fondos como empuje horizontal o propio. La fuente da material "other"
+Straight-Arm_Dumbbell_Pullover | pullover-mancuerna | Pullover con mancuerna | aislamiento | pullover | mancuernas,banco | - | DUDOSO: la fuente incluye una precaución sobre mancuernas con discos sueltos que caen sobre la cara
+Chest_And_Front_Of_Shoulder_Stretch | estiramiento-pecho-palo | Estiramiento de pecho y hombro con palo | movilidad | est-pecho-hombro | palo | - | DUDOSO: llevar el palo por detrás de la cabeza exige buena movilidad de hombro
+
+## Dorsales
+Pullups | dominadas | Dominadas (pull-ups) | traccion-vertical | traccion-vertical | peso-corporal,barra-dominadas | - | DUDOSO: la fuente las da como nivel principiante y pide arquear la zona lumbar
+Chin-Up | dominadas-supinas | Dominadas supinas (chin-ups) | traccion-vertical | traccion-vertical | peso-corporal,barra-dominadas | - | DUDOSO: nivel principiante según la fuente
+Band_Assisted_Pull-Up | dominadas-asistidas-banda | Dominadas asistidas con banda | traccion-vertical | traccion-vertical | bandas,barra-dominadas | - | La fuente da material "other"
+Wide-Grip_Lat_Pulldown | jalon-agarre-ancho | Jalón al pecho con agarre ancho (lat pulldown) | traccion-vertical | traccion-vertical | polea | - |
+Close-Grip_Front_Lat_Pulldown | jalon-agarre-estrecho | Jalón al pecho con agarre estrecho | traccion-vertical | traccion-vertical | polea | - |
+Underhand_Cable_Pulldowns | jalon-agarre-supino | Jalón al pecho con agarre supino | traccion-vertical | traccion-vertical | polea | - |
+Straight-Arm_Pulldown | pullover-polea | Pullover en polea alta con brazos rectos | aislamiento | pullover | polea | - |
+
+## Espalda media
+Bent_Over_Barbell_Row | remo-barra | Remo con barra | traccion-horizontal | remo | barra | - |
+T-Bar_Row_with_Handle | remo-barra-t | Remo en punta con barra T (T-bar row) | traccion-horizontal | remo | barra,discos | - | Barra anclada en un rincón o en un soporte de suelo
+One-Arm_Dumbbell_Row | remo-mancuerna-una-mano | Remo con mancuerna a una mano | traccion-horizontal | remo | mancuernas,banco | - |
+Bent_Over_Two-Dumbbell_Row | remo-mancuernas | Remo inclinado con dos mancuernas | traccion-horizontal | remo | mancuernas | - |
+Dumbbell_Incline_Row | remo-mancuernas-banco-inclinado | Remo con mancuernas apoyado en banco inclinado | traccion-horizontal | remo | mancuernas,banco-inclinable | - |
+Seated_Cable_Rows | remo-polea-baja | Remo sentado en polea baja | traccion-horizontal | remo | polea | - |
+Seated_One-arm_Cable_Pulley_Rows | remo-polea-baja-una-mano | Remo sentado en polea baja a una mano | traccion-horizontal | remo | polea | - |
+Leverage_High_Row | remo-alto-maquina | Remo alto en máquina | traccion-horizontal | remo | maquina | - | DUDOSO: patrón; se tira desde arriba, a medio camino entre tracción horizontal y vertical
+Inverted_Row | remo-invertido | Remo invertido (australianas) | traccion-horizontal | remo | peso-corporal,barra,rack | - | La fuente no da material; pide una barra a la altura de la cintura
+One-Arm_Kettlebell_Row | remo-kettlebell | Remo con kettlebell a una mano | traccion-horizontal | remo | kettlebell | - |
+Upper_Back_Stretch | estiramiento-espalda-alta | Estiramiento de la espalda alta | movilidad | est-espalda | peso-corporal | - |
+
+## Zona lumbar
+Barbell_Deadlift | peso-muerto | Peso muerto con barra (deadlift) | dominante-cadera | bisagra | barra,discos | - | DUDOSO: ejercicio de más riesgo lumbar con cargas altas; la fuente lo da como intermedio
+Hyperextensions_Back_Extensions | hiperextensiones | Hiperextensiones (extensiones lumbares) | dominante-cadera | extension-lumbar | banco-lumbares | - | DUDOSO: la fuente pide inspirar al bajar y también al subir
+Superman | superman | Superman | nucleo | extension-lumbar | peso-corporal | fuerza | La fuente lo cataloga como estiramiento; es un ejercicio de fuerza isométrica
+Childs_Pose | postura-nino | Postura del niño | movilidad | est-espalda | peso-corporal | - | La fuente advierte que se evite con problemas de rodilla
+Cat_Stretch | estiramiento-gato | Estiramiento del gato | movilidad | est-espalda | peso-corporal | movilidad | La fuente lo cataloga como estiramiento
+
+## Hombros
+Standing_Military_Press | press-militar-barra | Press militar de pie con barra | empuje-vertical | press-hombro | barra,rack | - |
+Dumbbell_Shoulder_Press | press-hombro-mancuernas | Press de hombro con mancuernas | empuje-vertical | press-hombro | mancuernas,banco | - | DUDOSO: la fuente lo da como intermedio y el militar con barra como principiante
+Arnold_Dumbbell_Press | press-arnold | Press Arnold con mancuernas | empuje-vertical | press-hombro | mancuernas,banco | - |
+Machine_Shoulder_Military_Press | press-hombro-maquina | Press de hombro en máquina | empuje-vertical | press-hombro | maquina | - |
+Shoulder_Press_-_With_Bands | press-hombro-bandas | Press de hombro con banda elástica | empuje-vertical | press-hombro | bandas | - |
+Two-Arm_Kettlebell_Military_Press | press-militar-kettlebells | Press militar con dos kettlebells | empuje-vertical | press-hombro | kettlebell | - | DUDOSO: la fuente pide llevar las kettlebells por detrás de la cabeza al final del empuje
+Handstand_Push-Ups | flexiones-pino | Flexiones en pino contra la pared (handstand push-ups) | empuje-vertical | press-hombro | peso-corporal | - | DUDOSO: riesgo de caída y de golpe en la cabeza; la fuente aconseja ayudante la primera vez
+Side_Lateral_Raise | elevaciones-laterales | Elevaciones laterales con mancuernas | aislamiento | elevacion-lateral | mancuernas | - | DUDOSO: la fuente pide inclinar las manos "como si se vertiera agua", indicación discutida
+Standing_Low-Pulley_Deltoid_Raise | elevacion-lateral-polea | Elevación lateral en polea baja | aislamiento | elevacion-lateral | polea | - |
+Lateral_Raise_-_With_Bands | elevaciones-laterales-bandas | Elevaciones laterales con banda elástica | aislamiento | elevacion-lateral | bandas | - |
+Front_Dumbbell_Raise | elevaciones-frontales | Elevaciones frontales con mancuernas | aislamiento | elevacion-frontal | mancuernas | - |
+Front_Cable_Raise | elevacion-frontal-polea | Elevación frontal en polea baja | aislamiento | elevacion-frontal | polea | - |
+Seated_Bent-Over_Rear_Delt_Raise | pajaros-sentado | Pájaros sentado con mancuernas | aislamiento | deltoide-posterior | mancuernas,banco | - |
+Reverse_Flyes | pajaros-banco-inclinado | Pájaros tumbado en banco inclinado (reverse flyes) | aislamiento | deltoide-posterior | mancuernas,banco-inclinable | - |
+Reverse_Machine_Flyes | contractor-inverso | Contractor inverso (deltoides posterior en máquina) | aislamiento | deltoide-posterior | maquina | - |
+Face_Pull | face-pull | Face pull (tirón a la cara en polea alta) | traccion-horizontal | deltoide-posterior | polea | - | DUDOSO: la fuente lo da como intermedio
+Band_Pull_Apart | separacion-banda | Separación de banda (band pull apart) | aislamiento | deltoide-posterior | bandas | - |
+External_Rotation_with_Band | rotacion-externa-banda | Rotación externa de hombro con banda | aislamiento | rotacion-externa | bandas | - |
+External_Rotation_with_Cable | rotacion-externa-polea | Rotación externa de hombro en polea | aislamiento | rotacion-externa | polea | - | La fuente dice "banda" en un paso aunque el ejercicio es en polea; se traduce "polea"
+Upright_Barbell_Row | remo-menton-barra | Remo al mentón con barra (upright row) | traccion-vertical | remo-menton | barra | - | DUDOSO: subir la barra casi hasta la barbilla con los codos altos se asocia a molestias de hombro
+Arm_Circles | circulos-brazos | Círculos con los brazos | movilidad | est-pecho-hombro | peso-corporal | movilidad | La fuente lo cataloga como estiramiento
+Shoulder_Stretch | estiramiento-hombro | Estiramiento de hombro con el brazo cruzado | movilidad | est-pecho-hombro | peso-corporal | - |
+
+## Trapecios
+Barbell_Shrug | encogimientos-barra | Encogimientos de hombros con barra | aislamiento | encogimientos | barra | - |
+Dumbbell_Shrug | encogimientos-mancuernas | Encogimientos de hombros con mancuernas | aislamiento | encogimientos | mancuernas | - |
+Cable_Shrugs | encogimientos-polea | Encogimientos de hombros en polea baja | aislamiento | encogimientos | polea | - |
+Scapular_Pull-Up | dominada-escapular | Dominada escapular | traccion-vertical | escapular | peso-corporal,barra-dominadas | - |
+Upright_Row_-_With_Bands | remo-menton-bandas | Remo al mentón con banda elástica | traccion-vertical | remo-menton | bandas | - | DUDOSO: igual que el remo al mentón con barra
+Kettlebell_Sumo_High_Pull | tiron-alto-sumo-kettlebell | Tirón alto sumo con kettlebell | traccion-vertical | remo-menton | kettlebell | - |
+
+## Bíceps
+Barbell_Curl | curl-barra | Curl de bíceps con barra | aislamiento | curl-biceps | barra | - |
+EZ-Bar_Curl | curl-barra-z | Curl de bíceps con barra Z | aislamiento | curl-biceps | barra-z | - |
+Preacher_Curl | curl-banco-scott | Curl en banco Scott | aislamiento | curl-biceps | barra-z,banco-scott | - | La fuente dice "barbell" pero sus instrucciones piden barra Z
+Dumbbell_Bicep_Curl | curl-mancuernas | Curl de bíceps con mancuernas | aislamiento | curl-biceps | mancuernas | - |
+Incline_Dumbbell_Curl | curl-inclinado-mancuernas | Curl inclinado con mancuernas | aislamiento | curl-biceps | mancuernas,banco-inclinable | - |
+Concentration_Curls | curl-concentrado | Curl concentrado con mancuerna | aislamiento | curl-biceps | mancuernas,banco | - |
+Standing_Biceps_Cable_Curl | curl-polea-baja | Curl de bíceps en polea baja | aislamiento | curl-biceps | polea | - |
+Machine_Bicep_Curl | curl-biceps-maquina | Curl de bíceps en máquina | aislamiento | curl-biceps | maquina | - |
+Close-Grip_EZ-Bar_Curl_with_Band | curl-barra-z-bandas | Curl con barra Z y bandas elásticas | aislamiento | curl-biceps | bandas,barra-z | - | La resistencia la ponen las bandas atadas a la barra
+Hammer_Curls | curl-martillo | Curl martillo con mancuernas | aislamiento | curl-martillo | mancuernas | - |
+Cable_Hammer_Curls_-_Rope_Attachment | curl-martillo-polea | Curl martillo en polea baja con cuerda | aislamiento | curl-martillo | polea | - |
+Standing_Biceps_Stretch | estiramiento-biceps | Estiramiento de bíceps de pie | movilidad | est-brazos | peso-corporal | - | La fuente da material "other", pero no pide ninguno
+
+## Tríceps
+Close-Grip_Barbell_Bench_Press | press-banca-agarre-cerrado | Press de banca con agarre cerrado | empuje-horizontal | press-cerrado | barra,banco,rack | - |
+Push-Ups_-_Close_Triceps_Position | flexiones-cerradas | Flexiones con las manos juntas | empuje-horizontal | press-cerrado | peso-corporal | - |
+EZ-Bar_Skullcrusher | press-frances-barra-z | Press francés con barra Z (skull crusher) | aislamiento | extension-triceps | barra-z,banco | - |
+Lying_Dumbbell_Tricep_Extension | press-frances-mancuernas | Press francés con mancuernas | aislamiento | extension-triceps | mancuernas,banco | - |
+Band_Skull_Crusher | press-frances-bandas | Press francés con banda elástica | aislamiento | extension-triceps | bandas,banco | - |
+Standing_Dumbbell_Triceps_Extension | extension-triceps-mancuerna-nuca | Extensión de tríceps con mancuerna tras la nuca | aislamiento | extension-triceps | mancuernas | - |
+Kettlebell_Overhead_Triceps_Extension | extension-triceps-kettlebell | Extensión de tríceps con kettlebell tras la nuca | aislamiento | extension-triceps | kettlebell | - |
+Tricep_Dumbbell_Kickback | patada-triceps | Patada de tríceps con mancuernas | aislamiento | extension-triceps | mancuernas | - |
+Triceps_Pushdown | extension-triceps-polea-barra | Extensión de tríceps en polea alta (pushdown) | aislamiento | extension-triceps | polea | - |
+Triceps_Pushdown_-_Rope_Attachment | extension-triceps-polea-cuerda | Extensión de tríceps en polea alta con cuerda | aislamiento | extension-triceps | polea | - |
+Triceps_Overhead_Extension_with_Rope | extension-triceps-polea-nuca | Extensión de tríceps en polea tras la nuca con cuerda | aislamiento | extension-triceps | polea | - |
+Dips_-_Triceps_Version | fondos-paralelas-triceps | Fondos en paralelas para tríceps | empuje-vertical | fondos | peso-corporal,paralelas | - | DUDOSO: la fuente lo da como principiante, y los fondos para pecho como intermedio
+Bench_Dips | fondos-banco | Fondos en banco | empuje-vertical | fondos | peso-corporal,banco | - | DUDOSO: postura de hombro en extensión forzada; se asocia a molestias de hombro
+Dip_Machine | fondos-maquina | Fondos en máquina | empuje-vertical | fondos | maquina | - |
+Triceps_Stretch | estiramiento-triceps | Estiramiento de tríceps | movilidad | est-brazos | peso-corporal | - |
+
+## Antebrazos
+Palms-Up_Barbell_Wrist_Curl_Over_A_Bench | curl-muneca-barra | Curl de muñeca con barra sobre banco | aislamiento | curl-muneca | barra,banco | - |
+Seated_Dumbbell_Palms-Up_Wrist_Curl | curl-muneca-mancuernas | Curl de muñeca con mancuernas, sentado | aislamiento | curl-muneca | mancuernas,banco | - |
+Cable_Wrist_Curl | curl-muneca-polea | Curl de muñeca en polea baja | aislamiento | curl-muneca | polea,banco | - |
+Seated_Dumbbell_Palms-Down_Wrist_Curl | curl-muneca-inverso-mancuernas | Curl de muñeca inverso con mancuernas, sentado | aislamiento | extension-muneca | mancuernas,banco | - |
+Palms-Down_Wrist_Curl_Over_A_Bench | curl-muneca-inverso-barra | Curl de muñeca inverso con barra sobre banco | aislamiento | extension-muneca | barra,banco | - |
+Farmers_Walk | paseo-granjero | Paseo del granjero (farmer's walk) | acarreo | acarreo | mancuernas | - | La fuente da material "other" (implementos de strongman) y admite mancuernas pesadas. DUDOSO: pide ir "lo más rápido posible"
+Kneeling_Forearm_Stretch | estiramiento-antebrazos | Estiramiento de antebrazos de rodillas | movilidad | est-brazos | peso-corporal | - |
+Wrist_Circles | circulos-munecas | Círculos de muñecas | movilidad | est-brazos | peso-corporal | movilidad | La fuente lo cataloga como estiramiento
+
+## Cuádriceps
+Barbell_Squat | sentadilla-barra | Sentadilla con barra (back squat) | dominante-rodilla | sentadilla | barra,rack | - | DUDOSO: la fuente dice que las rodillas no deben pasar de la punta de los pies; es una indicación hoy discutida
+Front_Barbell_Squat | sentadilla-frontal-barra | Sentadilla frontal con barra | dominante-rodilla | sentadilla | barra,rack | - | DUDOSO: la fuente la da como nivel avanzado (la trasera, como principiante)
+Smith_Machine_Squat | sentadilla-multipower | Sentadilla en multipower | dominante-rodilla | sentadilla | multipower | - | La fuente lo clasifica como "machine". DUDOSO: mismo aviso sobre las rodillas
+Dumbbell_Squat | sentadilla-mancuernas | Sentadilla con mancuernas | dominante-rodilla | sentadilla | mancuernas | - | DUDOSO: mismo aviso sobre las rodillas
+Goblet_Squat | sentadilla-goblet | Sentadilla goblet con kettlebell | dominante-rodilla | sentadilla | kettlebell | - |
+Front_Squats_With_Two_Kettlebells | sentadilla-frontal-kettlebells | Sentadilla frontal con dos kettlebells | dominante-rodilla | sentadilla | kettlebell | - |
+Squats_-_With_Bands | sentadilla-bandas | Sentadilla con banda elástica | dominante-rodilla | sentadilla | bandas | - | DUDOSO: la fuente pide espirar al bajar y al subir
+Bodyweight_Squat | sentadilla-sin-peso | Sentadilla sin peso (air squat) | dominante-rodilla | sentadilla | peso-corporal | - |
+Leg_Press | prensa | Prensa de piernas | dominante-rodilla | sentadilla | maquina | - |
+Hack_Squat | sentadilla-hack | Sentadilla hack en máquina | dominante-rodilla | sentadilla | maquina | - | DUDOSO: mismo aviso sobre las rodillas
+Barbell_Lunge | zancada-barra | Zancada con barra | dominante-rodilla | zancada | barra,rack | - | DUDOSO: mismo aviso sobre las rodillas
+Dumbbell_Lunges | zancadas-mancuernas | Zancadas con mancuernas | dominante-rodilla | zancada | mancuernas | - | DUDOSO: mismo aviso sobre las rodillas
+Dumbbell_Rear_Lunge | zancada-atras-mancuernas | Zancada hacia atrás con mancuernas | dominante-rodilla | zancada | mancuernas | - | DUDOSO: mismo aviso sobre las rodillas
+Split_Squat_with_Dumbbells | sentadilla-bulgara-mancuernas | Sentadilla búlgara con mancuernas | dominante-rodilla | zancada | mancuernas,banco | - | El pie de atrás va elevado
+Dumbbell_Step_Ups | subidas-cajon-mancuernas | Subidas al cajón con mancuernas (step-up) | dominante-rodilla | zancada | mancuernas,cajon | - |
+Bodyweight_Walking_Lunge | zancadas-caminando | Zancadas caminando sin peso | dominante-rodilla | zancada | peso-corporal | - | La fuente no da material
+Leg_Extensions | extension-cuadriceps | Extensión de cuádriceps en máquina | aislamiento | extension-rodilla | maquina | - | DUDOSO: la fuente limita el recorrido a 90 grados por las rodillas
+Freehand_Jump_Squat | sentadilla-con-salto | Sentadilla con salto | dominante-rodilla | salto | peso-corporal | pliometria | La fuente lo cataloga como fuerza; es un salto. DUDOSO: impacto en rodillas
+Mountain_Climbers | escaladores | Escaladores (mountain climbers) | nucleo | cardio | peso-corporal | - | La fuente no da material. DUDOSO: patrón
+Quadriceps-SMR | rodillo-cuadriceps | Rodillo de espuma en cuádriceps | movilidad | est-cuadriceps | rodillo | movilidad | Liberación miofascial; la fuente lo cataloga como estiramiento
+On_Your_Side_Quad_Stretch | estiramiento-cuadriceps-lado | Estiramiento de cuádriceps tumbado de lado | movilidad | est-cuadriceps | peso-corporal | - |
+Kneeling_Hip_Flexor | estiramiento-flexores-cadera | Estiramiento de flexores de cadera de rodillas | movilidad | est-cuadriceps | peso-corporal | - |
+
+## Cardio (la fuente los asigna al cuádriceps)
+Bicycling_Stationary | bici-estatica | Bicicleta estática | cardio | cardio | maquina | - |
+Elliptical_Trainer | eliptica | Elíptica | cardio | cardio | maquina | - | DUDOSO: la fuente la da como intermedio
+Rowing_Stationary | remo-ergometro | Remo en máquina (remoergómetro) | cardio | cardio | maquina | - |
+Running_Treadmill | cinta-correr | Correr en cinta | cardio | cardio | maquina | - |
+Rope_Jumping | comba | Saltar a la comba | cardio | cardio | comba | - | La fuente da material "other"
+
+## Isquiotibiales
+Romanian_Deadlift | peso-muerto-rumano | Peso muerto rumano con barra | dominante-cadera | bisagra | barra,discos | - |
+Stiff-Legged_Barbell_Deadlift | peso-muerto-piernas-rigidas-barra | Peso muerto con piernas rígidas con barra | dominante-cadera | bisagra | barra | - |
+Stiff-Legged_Dumbbell_Deadlift | peso-muerto-piernas-rigidas-mancuernas | Peso muerto con piernas rígidas con mancuernas | dominante-cadera | bisagra | mancuernas | - | DUDOSO: la fuente da la respiración al revés que en la versión con barra
+Kettlebell_One-Legged_Deadlift | peso-muerto-una-pierna-kettlebell | Peso muerto a una pierna con kettlebell | dominante-cadera | bisagra | kettlebell | - |
+Good_Morning | buenos-dias-barra | Buenos días con barra (good morning) | dominante-cadera | bisagra | barra,rack | - | DUDOSO: carga la columna en flexión de cadera; la fuente pide "arquear la espalda"
+Band_Good_Morning | buenos-dias-banda | Buenos días con banda elástica | dominante-cadera | bisagra | bandas | - | La fuente pide una banda de 104 cm (41 pulgadas)
+Lying_Leg_Curls | curl-femoral-tumbado | Curl femoral tumbado en máquina | aislamiento | curl-femoral | maquina | - |
+Seated_Leg_Curl | curl-femoral-sentado | Curl femoral sentado en máquina | aislamiento | curl-femoral | maquina | - |
+Ball_Leg_Curl | curl-femoral-fitball | Curl femoral con fitball | aislamiento | curl-femoral | fitball | - |
+Seated_Band_Hamstring_Curl | curl-femoral-banda | Curl femoral sentado con banda elástica | aislamiento | curl-femoral | bandas,banco | - | La fuente da material "other"
+Natural_Glute_Ham_Raise | curl-nordico | Curl nórdico (natural glute ham raise) | dominante-cadera | curl-femoral | peso-corporal,maquina | - | Se apoya en la máquina de jalón o en un banco Scott. DUDOSO: la fuente lo da como intermedio; exigente para isquiotibiales
+Front_Box_Jump | salto-cajon | Salto al cajón (box jump) | dominante-rodilla | salto | cajon | - | La fuente da material "other"
+Hamstring_Stretch | estiramiento-isquios-tumbado | Estiramiento de isquiotibiales tumbado con correa | movilidad | est-isquios | peso-corporal,correa | - |
+Standing_Hamstring_and_Calf_Stretch | estiramiento-isquios-gemelo-de-pie | Estiramiento de isquiotibiales y gemelo de pie con correa | movilidad | est-isquios | peso-corporal,correa | - |
+Hamstring-SMR | rodillo-isquios | Rodillo de espuma en isquiotibiales | movilidad | est-isquios | rodillo | movilidad | Liberación miofascial; la fuente lo cataloga como estiramiento
+Inchworm | gusano | Gusano (inchworm) | movilidad | est-isquios | peso-corporal | movilidad | La fuente lo cataloga como estiramiento
+Worlds_Greatest_Stretch | mejor-estiramiento-del-mundo | El mejor estiramiento del mundo (world's greatest stretch) | movilidad | est-isquios | peso-corporal | movilidad | La fuente lo cataloga como estiramiento
+
+## Glúteos
+Barbell_Hip_Thrust | hip-thrust-barra | Hip thrust con barra (empuje de cadera) | dominante-cadera | puente | barra,banco | - |
+Butt_Lift_Bridge | puente-gluteos | Puente de glúteos | dominante-cadera | puente | peso-corporal | - |
+Single_Leg_Glute_Bridge | puente-gluteos-una-pierna | Puente de glúteos a una pierna | dominante-cadera | puente | peso-corporal | - |
+Hip_Lift_with_Band | puente-gluteos-banda | Puente de glúteos con banda elástica | dominante-cadera | puente | bandas,rack | - | La banda se sujeta al soporte o con mancuernas pesadas
+Pull_Through | pull-through-polea | Pull through en polea baja | dominante-cadera | bisagra | polea | - |
+Glute_Kickback | patada-gluteo | Patada de glúteo en cuadrupedia | aislamiento | patada-gluteo | peso-corporal | - |
+One-Legged_Cable_Kickback | patada-gluteo-polea | Patada de glúteo en polea baja | aislamiento | patada-gluteo | polea | - | Necesita tobillera para la polea
+Step-up_with_Knee_Raise | subida-cajon-rodilla | Subida al cajón con elevación de rodilla | dominante-rodilla | zancada | peso-corporal,cajon | - |
+One_Knee_To_Chest | estiramiento-rodilla-pecho | Estiramiento de rodilla al pecho | movilidad | est-gluteo | peso-corporal | - |
+Ankle_On_The_Knee | estiramiento-gluteo-figura-4 | Estiramiento de glúteo con el tobillo sobre la rodilla | movilidad | est-gluteo | peso-corporal | - |
+
+## Abductores
+Thigh_Abductor | abductores-maquina | Máquina de abductores | aislamiento | abduccion | maquina | - |
+Monster_Walk | paso-monstruo | Paso del monstruo con bandas (monster walk) | aislamiento | abduccion | bandas | - |
+Standing_Hip_Circles | circulos-cadera | Círculos de cadera de pie | movilidad | est-cadera | peso-corporal | movilidad | La fuente lo cataloga como estiramiento
+Iliotibial_Tract-SMR | rodillo-cintilla-iliotibial | Rodillo de espuma en la cara externa del muslo | movilidad | est-cadera | rodillo | movilidad | Liberación miofascial de la cintilla iliotibial; la fuente lo cataloga como estiramiento
+
+## Aductores
+Thigh_Adductor | aductores-maquina | Máquina de aductores | aislamiento | aduccion | maquina | - |
+Band_Hip_Adductions | aduccion-cadera-banda | Aducción de cadera con banda elástica | aislamiento | aduccion | bandas | - | DUDOSO: la fuente lo llama aducción, pero su texto describe separar la pierna hacia fuera (abducción)
+Cable_Hip_Adduction | aduccion-cadera-polea | Aducción de cadera en polea baja | aislamiento | aduccion | polea | - | DUDOSO: la fuente le pone como músculo principal el cuádriceps y su texto dice "abducir" donde debería decir "aducir"; se traduce tal cual
+Side_Lying_Groin_Stretch | estiramiento-aductores-lado | Estiramiento de aductores tumbado de lado | movilidad | est-cadera | peso-corporal | - |
+Side_Leg_Raises | balanceos-laterales-pierna | Balanceos laterales de pierna | movilidad | est-cadera | peso-corporal | movilidad | La fuente lo cataloga como estiramiento
+
+## Gemelos
+Standing_Calf_Raises | gemelos-de-pie-maquina | Elevación de talones de pie en máquina | aislamiento | gemelos | maquina | - |
+Seated_Calf_Raise | gemelos-sentado-maquina | Elevación de talones sentado en máquina | aislamiento | gemelos | maquina | - |
+Calf_Press_On_The_Leg_Press_Machine | gemelos-prensa | Gemelos en prensa | aislamiento | gemelos | maquina | - |
+Standing_Barbell_Calf_Raise | gemelos-barra | Elevación de talones con barra | aislamiento | gemelos | barra,rack | - |
+Standing_Dumbbell_Calf_Raise | gemelos-mancuernas | Elevación de talones con mancuernas | aislamiento | gemelos | mancuernas | - | Sobre una tabla de 5 a 8 cm. DUDOSO: la fuente lo da como intermedio
+Calf_Raises_-_With_Bands | gemelos-bandas | Elevación de talones con banda elástica | aislamiento | gemelos | bandas | - |
+Calf_Stretch_Hands_Against_Wall | estiramiento-gemelos-pared | Estiramiento de gemelos contra la pared | movilidad | est-gemelos | peso-corporal | - |
+Calves-SMR | rodillo-gemelos | Rodillo de espuma en gemelos | movilidad | est-gemelos | rodillo | movilidad | Liberación miofascial; la fuente lo cataloga como estiramiento
+Ankle_Circles | circulos-tobillos | Círculos de tobillos | movilidad | est-gemelos | peso-corporal | movilidad | La fuente lo cataloga como estiramiento
+
+## Abdominales
+Plank | plancha | Plancha (plank) | nucleo | antiextension | peso-corporal | - |
+Dead_Bug | bicho-muerto | Bicho muerto (dead bug) | nucleo | antiextension | peso-corporal | - |
+Ab_Roller | rueda-abdominal | Rueda abdominal (ab roller) | nucleo | antiextension | rueda-abdominal | - | DUDOSO: exigente para la zona lumbar si no se controla la postura
+Crunches | crunch | Encogimiento abdominal (crunch) | nucleo | crunch | peso-corporal | - |
+Air_Bike | crunch-bicicleta | Crunch bicicleta | nucleo | crunch | peso-corporal | - |
+Exercise_Ball_Crunch | crunch-fitball | Crunch en fitball | nucleo | crunch | fitball | - |
+Cable_Crunch | crunch-polea | Crunch de rodillas en polea alta | nucleo | crunch | polea | - |
+Ab_Crunch_Machine | crunch-maquina | Crunch en máquina | nucleo | crunch | maquina | - |
+Reverse_Crunch | crunch-inverso | Crunch inverso | nucleo | elevacion-piernas | peso-corporal | - |
+Flat_Bench_Lying_Leg_Raise | elevacion-piernas-banco | Elevación de piernas tumbado en banco | nucleo | elevacion-piernas | peso-corporal,banco | - |
+Knee_Hip_Raise_On_Parallel_Bars | elevacion-piernas-silla-romana | Elevación de piernas en silla romana | nucleo | elevacion-piernas | paralelas | - | La fuente da material "other"
+Hanging_Leg_Raise | elevacion-piernas-colgado | Elevación de piernas colgado de la barra | nucleo | elevacion-piernas | peso-corporal,barra-dominadas | - | DUDOSO: la fuente lo da como avanzado
+Russian_Twist | giro-ruso | Giro ruso (russian twist) | nucleo | rotacion-tronco | peso-corporal | - | DUDOSO: la fuente pide espirar al girar y otra vez al volver (errata probable)
+Standing_Cable_Wood_Chop | lenador-polea | Leñador en polea alta (wood chop) | nucleo | rotacion-tronco | polea | - | DUDOSO: la fuente pide repetir "hasta el fallo"
+Pallof_Press | press-pallof | Press Pallof | nucleo | rotacion-tronco | polea | - | Ejercicio de antirrotación
+Dumbbell_Side_Bend | flexion-lateral-mancuerna | Flexión lateral con mancuerna | nucleo | flexion-lateral | mancuernas | - |
+
+## Cuello
+Isometric_Neck_Exercise_-_Front_And_Back | isometrico-cuello-delante-detras | Isométrico de cuello hacia delante y hacia atrás | aislamiento | cuello-isometrico | peso-corporal | - |
+Isometric_Neck_Exercise_-_Sides | isometrico-cuello-lados | Isométrico de cuello hacia los lados | aislamiento | cuello-isometrico | peso-corporal | - |
+Chin_To_Chest_Stretch | estiramiento-cuello-barbilla | Estiramiento de cuello con la barbilla al pecho | movilidad | est-cuello | peso-corporal | - | DUDOSO: se tira de la cabeza con las manos; convendría insistir en hacerlo con suavidad
+Side_Neck_Stretch | estiramiento-cuello-lateral | Estiramiento lateral de cuello | movilidad | est-cuello | peso-corporal | - |

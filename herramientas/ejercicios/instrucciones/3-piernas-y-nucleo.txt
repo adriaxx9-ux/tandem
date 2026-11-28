@@ -1,0 +1,683 @@
+# Instrucciones traducidas de free-exercise-db (piernas, glúteos, cardio, abdominales y cuello).
+# Formato: "@ <id de la fuente>" y debajo un paso por línea. Criterios en docs/datos-ejercicios.md.
+
+@ Barbell_Squat
+Por seguridad, lo mejor es hacer este ejercicio dentro de una jaula de sentadillas.
+Coloca la barra en el soporte justo por debajo de la altura de los hombros. Cárgala, métete debajo y apóyala sobre la parte de atrás de los hombros, un poco por debajo del cuello.
+Sujeta la barra con las dos manos, una a cada lado, y sácala del soporte empujando con las piernas a la vez que enderezas el tronco.
+Aléjate del soporte y separa los pies a la anchura de los hombros, con las puntas un poco hacia fuera.
+Mantén siempre la cabeza levantada y la espalda recta. Esta es la posición inicial.
+Inspira y baja la barra despacio doblando rodillas y cadera, con la postura recta y la cabeza levantada.
+Baja hasta que el ángulo entre muslo y pantorrilla sea algo menor de 90 grados.
+Consejo: si lo haces bien, la parte delantera de las rodillas forma una línea recta imaginaria con las puntas de los pies. Si las rodillas pasan de esa línea, cargas la rodilla de más y el ejercicio está mal hecho.
+Espira y sube empujando el suelo con los talones mientras estiras las piernas hasta la posición inicial.
+Repite las repeticiones indicadas.
+
+@ Front_Barbell_Squat
+Por seguridad, lo mejor es hacer este ejercicio dentro de una jaula de sentadillas.
+Coloca la barra en el soporte a la altura que mejor te venga y cárgala.
+Pon los brazos bajo la barra con los codos altos y los brazos algo por encima de la horizontal. Apoya la barra sobre la parte delantera de los hombros y cruza los brazos sujetándola para controlarla bien.
+Saca la barra del soporte empujando con las piernas a la vez que enderezas el tronco.
+Aléjate del soporte y separa los pies a la anchura de los hombros, con las puntas un poco hacia fuera.
+Mantén siempre la cabeza levantada, porque mirar abajo te desequilibra, y la espalda recta. Esta es la posición inicial.
+Inspira y baja la barra despacio doblando las rodillas, con la postura recta y la cabeza levantada.
+Baja hasta que el ángulo entre muslo y pantorrilla sea algo menor de 90 grados, es decir, con los muslos por debajo de la horizontal.
+Consejo: si lo haces bien, la parte delantera de las rodillas forma una línea recta imaginaria con las puntas de los pies. Si las rodillas pasan de esa línea, cargas la rodilla de más y el ejercicio está mal hecho.
+Espira y sube empujando el suelo sobre todo con la parte media del pie mientras estiras las piernas hasta la posición inicial.
+Repite las repeticiones indicadas.
+
+@ Smith_Machine_Squat
+Coloca la barra a la altura que mejor te venga y cárgala. Métete debajo y apóyala sobre la parte de atrás de los hombros, un poco por debajo del cuello.
+Sujeta la barra con las dos manos, una a cada lado y con las palmas hacia delante. Desbloquéala y sácala del soporte empujando con las piernas a la vez que enderezas el tronco.
+Separa los pies a la anchura de los hombros, con las puntas un poco hacia fuera. Mantén siempre la cabeza levantada y la espalda recta. Esta es la posición inicial.
+Inspira y baja la barra despacio doblando las rodillas, con la postura recta y la cabeza levantada.
+Baja hasta que el ángulo entre muslo y pantorrilla sea algo menor de 90 grados, es decir, con los muslos por debajo de la horizontal.
+Consejo: si lo haces bien, la parte delantera de las rodillas forma una línea recta imaginaria con las puntas de los pies. Si las rodillas pasan de esa línea, cargas la rodilla de más y el ejercicio está mal hecho.
+Espira y sube empujando el suelo con los talones mientras estiras las piernas hasta la posición inicial.
+Repite las repeticiones indicadas.
+
+@ Dumbbell_Squat
+Ponte de pie y erguido con una mancuerna en cada mano, con las palmas hacia los lados de las piernas.
+Separa los pies a la anchura de los hombros, con las puntas un poco hacia fuera.
+Mantén siempre la cabeza levantada, porque mirar abajo te desequilibra, y la espalda recta. Esta es la posición inicial.
+Baja el tronco despacio doblando las rodillas, con la postura recta y la cabeza levantada, hasta que los muslos queden paralelos al suelo.
+Consejo: si lo haces bien, la parte delantera de las rodillas forma una línea recta imaginaria con las puntas de los pies. Si las rodillas pasan de esa línea, cargas la rodilla de más y el ejercicio está mal hecho.
+Espira y sube empujando el suelo sobre todo con los talones mientras estiras las piernas hasta la posición inicial.
+Repite las repeticiones indicadas.
+
+@ Goblet_Squat
+Ponte de pie sujetando una kettlebell ligera por los lados del asa, pegada al pecho. Esta es la posición inicial.
+Baja en sentadilla entre las piernas hasta que los isquiotibiales toquen las pantorrillas. Mantén el pecho y la cabeza erguidos y la espalda recta.
+Abajo, haz una pausa y usa los codos para empujar las rodillas hacia fuera.
+Vuelve a la posición inicial y repite de 10 a 20 veces.
+
+@ Front_Squats_With_Two_Kettlebells
+Sube dos kettlebells a los hombros con una cargada: extiende piernas y cadera mientras tiras de ellas hacia los hombros, girando las muñecas.
+Mirando siempre al frente, baja en sentadilla todo lo que puedas y haz una pausa abajo.
+Al bajar, empuja las rodillas hacia fuera. Baja entre las piernas con el tronco erguido, la cabeza y el pecho levantados.
+Sube empujando con los talones y repite.
+
+@ Squats_-_With_Bands
+Reparte la banda por igual entre el lado izquierdo y el derecho: coge los dos lados con las manos y pisa el centro con los dos pies, separados a la anchura de los hombros.
+Los dos lados de la banda deben quedar a la misma altura. Agarra con las palmas hacia delante y los asideros junto a la cara. Esta es la posición inicial.
+Espira y dobla despacio las rodillas, bajando hasta que los muslos queden paralelos al suelo.
+Sube empujando con los talones hasta la posición inicial mientras espiras.
+Repite las repeticiones indicadas.
+
+@ Bodyweight_Squat
+Ponte de pie con los pies a la anchura de los hombros. Puedes poner las manos detrás de la cabeza. Esta es la posición inicial.
+Dobla rodillas y cadera, llevando la cadera hacia atrás como para sentarte.
+Baja hasta abajo del todo si puedes y deshaz el movimiento rápido hasta la posición inicial.
+Al bajar, mantén la cabeza y el pecho levantados y empuja las rodillas hacia fuera.
+
+@ Leg_Press
+Siéntate en la prensa y apoya los pies en la plataforma, delante de ti, a la anchura de los hombros.
+Quita los seguros que sujetan la plataforma y empújala hasta extender las piernas delante de ti.
+Consejo: no bloquees las rodillas. Tronco y piernas forman un ángulo de 90 grados. Esta es la posición inicial.
+Inspira y baja despacio la plataforma hasta que muslo y pierna formen 90 grados.
+Espira y vuelve a la posición inicial empujando sobre todo con los talones y usando los cuádriceps.
+Repite las repeticiones indicadas y, al terminar, pon bien los seguros: que no se te caiga encima la plataforma cargada.
+
+@ Hack_Squat
+Apoya la espalda en el respaldo de la máquina y encaja los hombros bajo las almohadillas.
+Coloca los pies en la plataforma a la anchura de los hombros, con las puntas un poco hacia fuera.
+Consejo: mantén siempre la cabeza levantada y la espalda apoyada en el respaldo.
+Agarra los asideros laterales y quita los seguros; en la mayoría de modelos se hace girando los asideros de la posición frontal a la diagonal.
+Estira las piernas sin bloquear las rodillas. Esta es la posición inicial.
+Inspira y baja despacio doblando las rodillas, con la postura recta, la cabeza levantada y la espalda siempre en el respaldo.
+Baja hasta que el ángulo entre muslo y pantorrilla sea algo menor de 90 grados, es decir, con los muslos por debajo de la horizontal.
+Consejo: si lo haces bien, la parte delantera de las rodillas forma una línea recta imaginaria con las puntas de los pies. Si las rodillas pasan de esa línea, cargas la rodilla de más y el ejercicio está mal hecho.
+Espira y sube empujando la plataforma sobre todo con los talones mientras estiras las piernas hasta la posición inicial.
+Repite las repeticiones indicadas.
+
+@ Barbell_Lunge
+Por seguridad, lo mejor es hacer este ejercicio dentro de una jaula de sentadillas.
+Coloca la barra en el soporte justo por debajo de la altura de los hombros. Cárgala, métete debajo y apóyala sobre la parte de atrás de los hombros, un poco por debajo del cuello.
+Sujeta la barra con las dos manos, una a cada lado, y sácala del soporte empujando con las piernas a la vez que enderezas el tronco.
+Aléjate del soporte, da un paso adelante con la pierna derecha y baja doblando la cadera, con el tronco erguido y sin perder el equilibrio. Inspira al bajar.
+Nota: al bajar, no dejes que la rodilla pase de la punta del pie, porque cargarías de más la articulación.
+Espira y vuelve a la posición inicial empujando sobre todo con el talón.
+Repite las repeticiones indicadas y después con la pierna izquierda.
+
+@ Dumbbell_Lunges
+Ponte de pie con el tronco erguido y una mancuerna en cada mano, a los lados. Esta es la posición inicial.
+Da un paso adelante con la pierna derecha, a unos 60 cm del pie que queda atrás, y baja el cuerpo con el tronco erguido y sin perder el equilibrio. Inspira al bajar.
+Nota: al bajar, no dejes que la rodilla pase de la punta del pie, porque cargarías de más la articulación. Mantén la espinilla de delante perpendicular al suelo.
+Espira y vuelve a la posición inicial empujando sobre todo con el talón.
+Repite las repeticiones indicadas y después con la pierna izquierda.
+
+@ Dumbbell_Rear_Lunge
+Ponte de pie con el tronco erguido y una mancuerna en cada mano, a los lados. Esta es la posición inicial.
+Da un paso atrás con la pierna derecha, a unos 60 cm del pie izquierdo, y baja el cuerpo con el tronco erguido y sin perder el equilibrio. Inspira al bajar.
+Consejo: al bajar, no dejes que la rodilla pase de la punta del pie, porque cargarías de más la articulación. Mantén la espinilla de delante perpendicular al suelo.
+Mantén el tronco erguido durante la zancada; para ello ayuda tener flexibles los flexores de la cadera. Una zancada larga trabaja más el glúteo mayor; una corta, más el cuádriceps.
+Espira y vuelve a la posición inicial.
+Consejo: empuja con la parte delantera del pie para trabajar más el cuádriceps, o con los talones para trabajar más el glúteo.
+Repite con la otra pierna.
+
+@ Split_Squat_with_Dumbbells
+Colócate con un pie delante y el de atrás elevado.
+Sujeta una mancuerna en cada mano, colgando a los lados. Esta es la posición inicial.
+Baja doblando la rodilla y la cadera. Mantén una buena postura durante todo el movimiento y la rodilla de delante alineada con el pie.
+Abajo, empuja con el talón para extender rodilla y cadera y volver a la posición inicial.
+
+@ Dumbbell_Step_Ups
+Ponte de pie y erguido con una mancuerna en cada mano, con las palmas hacia los lados de las piernas.
+Apoya el pie derecho en la plataforma elevada y súbete extendiendo la cadera y la rodilla de la pierna derecha.
+Empuja sobre todo con el talón para subir el cuerpo y apoya también el pie izquierdo en la plataforma. Espira al hacer la fuerza para subir.
+Inspira y baja con la pierna izquierda doblando cadera y rodilla de la derecha. Vuelve a la posición inicial poniendo el pie derecho junto al izquierdo.
+Repite las repeticiones indicadas con la pierna derecha y después con la izquierda.
+
+@ Bodyweight_Walking_Lunge
+Ponte de pie con los pies a la anchura de los hombros y las manos en la cintura.
+Da un paso adelante con una pierna y dobla las rodillas para bajar la cadera, hasta que la rodilla de atrás casi toque el suelo.
+Mantén la postura erguida y la rodilla de delante sobre el pie de delante.
+Empuja con el talón del pie de delante y extiende las dos rodillas para subir.
+Adelanta el pie de atrás y repite la zancada con la otra pierna.
+
+@ Leg_Extensions
+Necesitas una máquina de extensión de cuádriceps. Elige el peso y siéntate con las piernas bajo el rodillo, los pies hacia delante y las manos en los agarres laterales. Esta es la posición inicial.
+Consejo: ajusta el rodillo para que quede sobre la parte baja de la pierna, justo por encima de los pies. Las piernas deben formar 90 grados entre muslo y pierna.
+Si el ángulo es menor de 90 grados, la rodilla queda por delante de la punta del pie y se carga de más la articulación. Si la máquina es así, busca otra o deja de bajar al llegar a los 90 grados.
+Espira y extiende las piernas al máximo con los cuádriceps. El resto del cuerpo no se mueve del asiento. Aguanta un segundo arriba.
+Inspira y baja el peso despacio a la posición inicial, sin pasar del límite de 90 grados.
+Repite las repeticiones indicadas.
+
+@ Freehand_Jump_Squat
+Cruza los brazos sobre el pecho.
+Con la cabeza levantada y la espalda recta, separa los pies a la anchura de los hombros.
+Con la espalda recta y el pecho fuera, inspira y baja en sentadilla hasta que los muslos queden paralelos al suelo o más abajo.
+Empujando sobre todo con la parte delantera de los pies, salta hacia arriba lo más alto que puedas, usando los muslos como muelles. Espira en esta parte.
+Al tocar el suelo, vuelve a bajar en sentadilla enseguida y salta otra vez.
+Repite las repeticiones indicadas.
+
+@ Mountain_Climbers
+Ponte en posición de flexión, con el peso sobre las manos y las puntas de los pies.
+Dobla la rodilla y la cadera de una pierna hasta llevar la rodilla más o menos bajo la cadera. Esta es la posición inicial.
+Cambia las piernas de forma explosiva: estira la pierna doblada hasta apoyarla en la punta del pie y lleva la otra hacia delante, con cadera y rodilla dobladas.
+Repite alternando durante 20 a 30 segundos.
+
+@ Quadriceps-SMR
+Túmbate boca abajo en el suelo, apoyado en las manos o los antebrazos.
+Coloca un rodillo de espuma bajo el cuádriceps de una pierna, con el pie sin tocar el suelo. Relaja la pierna todo lo que puedas. Esta es la posición inicial.
+Carga sobre esa pierna todo el peso que toleres y rueda sobre el rodillo desde encima de la rodilla hasta debajo de la cadera.
+Detente de 10 a 30 segundos en los puntos de tensión. Cambia de lado.
+
+@ On_Your_Side_Quad_Stretch
+Túmbate sobre el lado derecho, con la rodilla derecha doblada a 90 grados apoyada en el suelo delante de ti; así estabilizas el tronco.
+Dobla la rodilla izquierda hacia atrás y sujeta el pie izquierdo con la mano izquierda.
+Para estirar el flexor de la cadera, adelanta la cadera izquierda mientras empujas el pie izquierdo contra la mano. Cambia de lado.
+
+@ Kneeling_Hip_Flexor
+Arrodíllate en una esterilla. Adelanta la rodilla derecha hasta apoyar la planta del pie en el suelo y extiende la pierna izquierda hacia atrás, con el empeine en el suelo.
+Lleva el peso hacia delante hasta notar estiramiento en la cadera.
+Aguanta 15 segundos y repite con el otro lado.
+
+@ Bicycling_Stationary
+Siéntate en la bicicleta y ajusta el sillín a tu altura.
+Elige en el menú la opción que quieras; puede que tengas que empezar a pedalear para que se encienda. Puedes usar el modo manual o elegir un programa.
+Puedes cambiar la resistencia durante el entrenamiento.
+Los agarres pueden medir tu pulso para ayudarte a mantener la intensidad adecuada.
+
+@ Elliptical_Trainer
+Súbete a la elíptica y elige en el menú la opción que quieras. Casi todas tienen un modo manual y programas.
+Puedes ajustar la inclinación para cambiar la intensidad del entrenamiento.
+Los agarres pueden medir tu pulso para ayudarte a mantener la intensidad adecuada.
+
+@ Rowing_Stationary
+Siéntate en la máquina de remo. Apoya bien los talones en la base de los pedales y ajusta las correas.
+Elige el programa que quieras, si la máquina lo tiene. Siéntate recto e inclínate hacia delante desde la cadera.
+El movimiento tiene tres fases. Primera: vas hacia delante, con las rodillas dobladas y contra el pecho y el tronco un poco inclinado hacia delante, sin perder la buena postura.
+Segunda: empuja los pedales y extiende las piernas mientras llevas las manos a la parte alta del abdomen, llevando los hombros hacia atrás.
+Para no forzar la espalda, haz la fuerza sobre todo con las piernas y la cadera.
+Tercera, la recuperación: estira los brazos, dobla las rodillas y lleva el cuerpo de nuevo hacia delante para volver a la primera fase.
+
+@ Running_Treadmill
+Súbete a la cinta y elige en el menú la opción que quieras. Casi todas tienen un modo manual y programas.
+Puedes ajustar la inclinación para cambiar la intensidad del entrenamiento.
+Mantén una buena postura al correr y agárrate a las barras solo cuando haga falta, por ejemplo al bajarte o al medirte el pulso.
+
+@ Rope_Jumping
+Coge un extremo de la comba con cada mano y deja la cuerda en el suelo, detrás de ti.
+Sube los brazos y gira la comba por encima de la cabeza hasta bajarla delante de ti. Cuando llegue al suelo, sáltala.
+Busca un ritmo de giro que puedas mantener. Puedes variar con distintas velocidades y técnicas.
+
+@ Romanian_Deadlift
+Pon una barra en el suelo delante de ti y agárrala con las palmas hacia abajo y las manos algo más separadas que los hombros.
+Consejo: según el peso, puede que necesites correas y una plataforma elevada para tener más recorrido.
+Dobla un poco las rodillas con las espinillas verticales, la cadera atrás y la espalda recta. Esta es la posición inicial.
+Con la espalda y los brazos siempre rectos, sube la barra con la cadera mientras espiras.
+Consejo: el movimiento no debe ser rápido, sino constante y controlado.
+Ya de pie y recto, baja la barra llevando la cadera atrás y doblando solo un poco las rodillas, no como en una sentadilla.
+Consejo: coge aire al empezar y mantén el pecho fuera. Aguanta el aire al bajar y espira al terminar el movimiento.
+Repite las repeticiones indicadas.
+
+@ Stiff-Legged_Barbell_Deadlift
+Agarra una barra con las palmas hacia abajo. Si usas mucho peso, puede que necesites correas.
+Ponte de pie con el tronco recto y los pies a la anchura de los hombros o más juntos. Las rodillas, un poco dobladas. Esta es la posición inicial.
+Sin mover las rodillas, baja la barra hasta encima de los pies doblándote por la cadera con la espalda recta.
+Sigue bajando, como si fueras a coger algo del suelo, hasta notar estiramiento en los isquiotibiales. Inspira en esta parte.
+Espira y vuelve a enderezar el tronco extendiendo la cadera hasta la posición inicial.
+Repite las repeticiones indicadas.
+
+@ Stiff-Legged_Dumbbell_Deadlift
+Coge un par de mancuernas y sujétalas a los lados con los brazos estirados.
+Ponte de pie con el tronco recto y los pies a la anchura de los hombros o más juntos. Las rodillas, un poco dobladas. Esta es la posición inicial.
+Sin mover las rodillas, baja las mancuernas hasta encima de los pies doblándote por la cintura con la espalda recta.
+Sigue bajando, como si fueras a coger algo del suelo, hasta notar estiramiento en los isquiotibiales. Espira en esta parte.
+Inspira y vuelve a enderezar el tronco extendiendo cadera y cintura hasta la posición inicial.
+Repite las repeticiones indicadas.
+
+@ Kettlebell_One-Legged_Deadlift
+Sujeta una kettlebell por el asa con una mano. Apóyate sobre una pierna, la del mismo lado que la kettlebell.
+Con esa rodilla un poco doblada, haz un peso muerto con piernas rígidas doblándote por la cadera y estirando la otra pierna hacia atrás para equilibrarte.
+Baja la kettlebell hasta que el tronco quede paralelo al suelo y vuelve a ponerte de pie.
+
+@ Good_Morning
+Coloca la barra en un soporte a la altura de los hombros.
+Apoya la barra sobre la parte de atrás de los hombros, como en una sentadilla de powerlifting, no encima de los hombros.
+Mantén la espalda firme, las escápulas juntas y las rodillas un poco dobladas. Aléjate del soporte.
+Dóblate por la cadera llevándola atrás hasta dejar el tronco casi paralelo al suelo. Mantén la espalda arqueada y el cuello alineado.
+Deshaz el movimiento extendiendo la cadera con glúteos e isquiotibiales hasta volver a la posición inicial.
+
+@ Band_Good_Morning
+Con una banda de 104 cm, pisa un extremo con los pies un poco separados.
+Dóblate por la cadera para pasar el otro extremo de la banda por detrás del cuello. Esta es la posición inicial.
+Con las piernas rectas, extiende la cadera hasta quedar casi vertical.
+Al bajar de nuevo a la posición inicial, no redondees la espalda.
+
+@ Lying_Leg_Curls
+Ajusta la palanca de la máquina a tu altura y túmbate boca abajo, con el rodillo sobre la parte de atrás de las piernas, unos centímetros por debajo de las pantorrillas.
+Consejo: mejor una máquina inclinada que una plana, porque la postura inclinada favorece el trabajo de los isquiotibiales.
+Con el tronco apoyado en el banco, estira del todo las piernas y agarra los asideros laterales. Las puntas de los pies, rectas. Esta es la posición inicial.
+Espira y dobla las piernas todo lo que puedas sin despegar los muslos del banco. Arriba, aguanta un segundo.
+Inspira y vuelve a la posición inicial. Repite las repeticiones indicadas.
+
+@ Seated_Leg_Curl
+Ajusta la palanca de la máquina a tu altura y siéntate con la espalda apoyada en el respaldo.
+Apoya la parte de atrás de la pierna sobre el rodillo, unos centímetros por debajo de las pantorrillas, y ajusta el rodillo del regazo sobre los muslos, justo por encima de las rodillas.
+Agarra los asideros laterales con las puntas de los pies rectas y las piernas estiradas delante de ti. Esta es la posición inicial.
+Espira y lleva el rodillo todo lo que puedas hacia la parte de atrás de los muslos doblando las rodillas. El tronco no se mueve. Aguanta un segundo.
+Inspira y vuelve despacio a la posición inicial.
+Repite las repeticiones indicadas.
+
+@ Ball_Leg_Curl
+Túmbate boca arriba en el suelo con los pies sobre el fitball.
+Coloca el balón de forma que, con las piernas estiradas, los tobillos queden encima. Esta es la posición inicial.
+Levanta la cadera del suelo, con el peso sobre las escápulas y los pies.
+Dobla las rodillas y acerca el balón todo lo que puedas, contrayendo los isquiotibiales.
+Tras una breve pausa, vuelve a la posición inicial.
+
+@ Seated_Band_Hamstring_Curl
+Sujeta una banda cerca del suelo y coloca un banco a unos 60 cm.
+Siéntate en el banco y pasa la banda por detrás de los tobillos, con las piernas estiradas. Esta es la posición inicial.
+Dobla las rodillas llevando los pies hacia el banco. Puede que tengas que echarte un poco atrás para no golpear el suelo con los pies.
+Haz una pausa al final y vuelve despacio a la posición inicial.
+
+@ Natural_Glute_Ham_Raise
+Usa el rodillo de la máquina de jalón o un banco Scott. Colócate con los tobillos bajo los rodillos, las rodillas en el asiento y de espaldas a la máquina.
+Mantente erguido y con buena postura. Esta es la posición inicial.
+Baja con control hasta que las rodillas queden casi estiradas del todo.
+Sin perder el control, vuelve a subir a la posición inicial.
+Si no puedes completar una repetición, ayúdate con una banda, un compañero o empujándote desde un cajón.
+
+@ Front_Box_Jump
+Coloca un cajón de altura adecuada a unos 30-60 cm delante de ti. Ponte de pie con los pies a la anchura de los hombros. Esta es la posición inicial.
+Haz una sentadilla corta para preparar el salto, llevando los brazos atrás.
+Rebota desde esa posición extendiendo cadera, rodillas y tobillos para saltar lo más alto posible. Lleva los brazos hacia delante y hacia arriba.
+Cae sobre el cajón con las rodillas dobladas, absorbiendo el impacto con las piernas.
+Puedes saltar del cajón al suelo o, mejor, bajar de una pierna en una.
+
+@ Hamstring_Stretch
+Túmbate boca arriba con una pierna estirada hacia arriba, con la cadera a 90 grados. La otra pierna, estirada en el suelo.
+Pasa un cinturón, una banda o una cuerda por la planta del pie, a la altura de los dedos. Esta es la posición inicial.
+Tira de la correa para tensar gemelo e isquiotibiales.
+Aguanta el estiramiento de 10 a 30 segundos y repite con la otra pierna.
+
+@ Standing_Hamstring_and_Calf_Stretch
+Pasa un cinturón, una banda o una cuerda alrededor de un pie. De pie, adelanta ese pie.
+Dobla la pierna de atrás manteniendo la de delante recta. Levanta las puntas del pie de delante del suelo e inclínate hacia delante.
+Tira de la correa hacia la parte de arriba del pie para aumentar el estiramiento del gemelo.
+Aguanta de 10 a 20 segundos y repite con el otro pie.
+
+@ Hamstring-SMR
+Sentado, estira las piernas sobre un rodillo de espuma colocado bajo la parte de atrás de los muslos.
+Apoya las manos a los lados o detrás para sostener tu peso. Esta es la posición inicial.
+Con las manos, levanta la cadera del suelo y pasa el peso sobre el rodillo a una sola pierna. Relaja los isquiotibiales de esa pierna.
+Rueda desde debajo de la cadera hasta encima de la parte de atrás de la rodilla, deteniéndote de 10 a 30 segundos en los puntos de tensión.
+Repite con la otra pierna.
+
+@ Inchworm
+Ponte de pie con los pies juntos. Con las piernas rectas, baja y apoya las manos en el suelo justo delante de ti. Esta es la posición inicial.
+Avanza despacio con las manos, alternando izquierda y derecha. Dóblate solo por la cadera, con las piernas rectas.
+Sigue hasta que el cuerpo quede paralelo al suelo, en posición de flexión.
+Ahora deja las manos quietas y da pasos cortos con los pies, avanzando unos centímetros cada vez.
+Sigue hasta que los pies lleguen junto a las manos, con las piernas rectas.
+
+@ Worlds_Greatest_Stretch
+Es un estiramiento en tres partes.
+Primera: da una zancada adelante, con el pie de delante apoyado en el suelo y el de atrás sobre la punta. Dobla las rodillas y baja hasta que la rodilla de atrás casi toque el suelo. Mantén el tronco erguido y aguanta de 10 a 20 segundos.
+Segunda: apoya en el suelo el brazo del mismo lado que la pierna de delante, con el codo junto al pie. Apoya la otra mano en el suelo, paralela a la pierna de delante, para sostenerte.
+Tercera: tras 10 a 20 segundos, apoya las manos a los dos lados del pie de delante. Levanta las puntas de ese pie y estira la pierna; puede que tengas que recolocar la de atrás. Aguanta de 10 a 20 segundos.
+Repite toda la secuencia con el otro lado.
+
+@ Barbell_Hip_Thrust
+Siéntate en el suelo con un banco justo detrás de ti y una barra cargada sobre las piernas.
+Usar una barra gruesa o una almohadilla en la barra reduce mucho las molestias de este ejercicio.
+Rueda la barra hasta dejarla justo encima de la cadera y recuéstate en el banco con las escápulas cerca del borde.
+Empuja con los pies y extiende la cadera en vertical contra la barra. El peso queda sobre las escápulas y los pies.
+Sube todo lo que puedas y deshaz el movimiento para volver a la posición inicial.
+
+@ Butt_Lift_Bridge
+Túmbate boca arriba en el suelo con las manos a los lados y las rodillas dobladas. Los pies, más o menos a la anchura de los hombros. Esta es la posición inicial.
+Empujando sobre todo con los talones, levanta la cadera del suelo con la espalda recta. Espira al subir y aguanta un segundo arriba.
+Inspira y vuelve despacio a la posición inicial.
+
+@ Single_Leg_Glute_Bridge
+Túmbate en el suelo con los pies apoyados y las rodillas dobladas.
+Levanta una pierna del suelo llevando la rodilla hacia el pecho. Esta es la posición inicial.
+Empuja con el talón del otro pie, extiende la cadera hacia arriba y despega los glúteos del suelo.
+Sube todo lo que puedas, haz una pausa y vuelve a la posición inicial.
+
+@ Hip_Lift_with_Band
+Elige una banda adecuada y túmbate en el centro del soporte, con la banda sujeta a los dos lados.
+Si el soporte no tiene enganches, puedes sujetar la banda con mancuernas pesadas u objetos parecidos; asegúrate de que no se moverán.
+Colócate de modo que la banda quede justo encima de la cadera. Dobla las rodillas y apoya los pies en el suelo. Las manos pueden ir en el suelo o sujetando la banda.
+Con los hombros en el suelo, empuja con los talones para subir la cadera contra la banda todo lo que puedas.
+Haz una pausa arriba y vuelve a la posición inicial.
+
+@ Pull_Through
+Ponte de pie a un metro más o menos de una polea baja con una cuerda o un asidero. De espaldas a la máquina, con el cable entre las piernas y los pies muy separados.
+Lleva las manos entre las piernas todo lo que puedas doblándote por la cadera, con las rodillas un poco dobladas.
+Con los brazos rectos, extiende la cadera hasta ponerte de pie. No tires con los hombros: todo el movimiento sale de la cadera.
+
+@ Glute_Kickback
+Arrodíllate en el suelo o en una esterilla e inclínate por la cintura con los brazos extendidos delante, perpendiculares al tronco, como en una flexión de rodillas pero con los brazos a la anchura de los hombros.
+Mira al frente. Las rodillas forman 90 grados entre muslo y pantorrilla. Esta es la posición inicial.
+Espira y sube la pierna derecha hasta que el muslo quede en línea con la espalda, sin perder los 90 grados de la rodilla.
+Contrae el glúteo durante todo el movimiento y aguanta un segundo arriba.
+Consejo: al final, el muslo queda paralelo al suelo y la pantorrilla, perpendicular.
+Inspira, vuelve a la posición inicial y repite con la pierna izquierda.
+Sigue alternando piernas hasta completar las repeticiones indicadas.
+
+@ One-Legged_Cable_Kickback
+Engancha una tobillera a una polea baja y póntela en el tobillo.
+Ponte de cara a la máquina, a unos 60 cm, agarrado a la estructura para apoyarte.
+Con rodillas y cadera un poco dobladas y el abdomen firme, contrae el glúteo para llevar la pierna hacia atrás en un semicírculo, tan alto como te resulte cómodo, mientras espiras.
+Consejo: con la pierna extendida, aprieta el glúteo un segundo.
+Ahora lleva la pierna despacio hacia delante, resistiendo el tirón del cable, hasta la posición inicial.
+Repite las repeticiones indicadas.
+Cambia de pierna y repite con el otro lado.
+
+@ Step-up_with_Knee_Raise
+Ponte de pie de cara a un cajón o banco de altura adecuada, con los pies juntos. Esta es la posición inicial.
+Sube apoyando el pie izquierdo encima. Extiende cadera y rodilla de esa pierna para ponerte de pie sobre el cajón.
+Ya de pie sobre la pierna izquierda, dobla la rodilla y la cadera derechas y sube la rodilla todo lo que puedas.
+Deshaz el movimiento para bajar del cajón y repite con la otra pierna.
+
+@ One_Knee_To_Chest
+Túmbate en el suelo.
+Estira una pierna y lleva la otra rodilla hacia el pecho. Sujeta por debajo de la rodilla para proteger la rótula.
+Tira con suavidad de esa rodilla hacia la nariz.
+Cambia de lado. Estira el glúteo y la zona lumbar de la pierna doblada y el flexor de la cadera de la pierna estirada.
+
+@ Ankle_On_The_Knee
+Tumbado, dobla las rodillas con los pies en el suelo.
+Apoya el tobillo de un pie sobre la rodilla contraria.
+Sujeta el muslo o la rodilla de la pierna de abajo y lleva las dos piernas hacia el pecho. Relaja el cuello y los hombros.
+Aguanta de 10 a 20 segundos y cambia de lado.
+
+@ Thigh_Abductor
+Siéntate en la máquina de abductores y elige un peso cómodo.
+Con las piernas bien colocadas, agarra los asideros a cada lado. Todo el cuerpo de cintura para arriba queda quieto. Esta es la posición inicial.
+Espira y empuja despacio la máquina con las piernas para separarlas.
+Nota la contracción un segundo e inspira mientras vuelves a la posición inicial.
+Nota: no muevas la parte de arriba del cuerpo, para evitar lesiones.
+Repite las repeticiones indicadas.
+
+@ Monster_Walk
+Ponte una banda alrededor de los dos tobillos y otra alrededor de las dos rodillas. Deben quedar tensas con los pies a la anchura de los hombros.
+Da pasos cortos hacia delante, alternando pie izquierdo y derecho.
+Tras varios pasos, haz lo contrario y camina hacia atrás hasta el punto de partida.
+
+@ Standing_Hip_Circles
+Ponte de pie sobre una pierna, agarrado a un apoyo vertical.
+Sube la rodilla de la pierna libre a 90 grados. Esta es la posición inicial.
+Abre la cadera todo lo que puedas, intentando dibujar un círculo grande con la rodilla.
+Hazlo despacio varias veces y repite con el otro lado.
+
+@ Iliotibial_Tract-SMR
+Túmbate de lado con la pierna de abajo sobre un rodillo de espuma, entre la cadera y la rodilla. La otra pierna puede cruzarse por delante.
+Carga sobre la pierna de abajo todo el peso que toleres; no hace falta que siga tocando el suelo. Relaja los músculos de esa pierna.
+Rueda la pierna sobre el rodillo desde la cadera hasta la rodilla, deteniéndote de 10 a 30 segundos en los puntos de tensión.
+Repite con la otra pierna.
+
+@ Thigh_Adductor
+Siéntate en la máquina de aductores y elige un peso cómodo.
+Con las piernas bien colocadas en los apoyos, agarra los asideros a cada lado. Todo el cuerpo de cintura para arriba queda quieto. Esta es la posición inicial.
+Espira y empuja despacio la máquina con las piernas para juntarlas.
+Nota la contracción un segundo e inspira mientras vuelves a la posición inicial.
+Nota: no muevas la parte de arriba del cuerpo y evita los tirones, para no lesionarte.
+Repite las repeticiones indicadas.
+
+@ Band_Hip_Adductions
+Ata una banda alrededor de un poste firme u otro objeto fijo.
+Ponte de pie con el costado izquierdo hacia el poste y mete el pie derecho en la banda, a la altura del tobillo.
+Ponte recto y agárrate al poste si lo necesitas. Esta es la posición inicial.
+Con la rodilla estirada, separa la pierna derecha hacia el lado todo lo que puedas.
+Vuelve a la posición inicial y repite las veces que quieras.
+Cambia de lado.
+
+@ Cable_Hip_Adduction
+Ponte de pie delante de una polea baja, mirando al frente, con una pierna junto a la polea y la otra más alejada.
+Engancha la tobillera al cable y al tobillo de la pierna que está junto a la polea.
+Sepárate de la máquina con los pies bien abiertos y agarra la barra de la estructura.
+Apóyate en el pie que no lleva la tobillera y deja que la otra pierna se vaya hacia la polea. Esta es la posición inicial.
+Lleva la pierna de la tobillera por delante de la otra abduciendo la cadera con la cara interna del muslo. Espira en esta parte.
+Inspira y vuelve despacio a la posición inicial.
+Repite las repeticiones indicadas y después con la otra pierna.
+
+@ Side_Lying_Groin_Stretch
+Túmbate sobre el lado derecho y dobla la rodilla derecha delante de ti para estabilizar el tronco.
+Apoya la cabeza en la mano o el hombro derechos. Sube la pierna izquierda y sujétala por detrás de la rodilla (más fácil) o por el pie (más difícil).
+Lleva la rodilla izquierda hacia el hombro izquierdo y, a la vez, empuja el pie o la rodilla hacia el suelo.
+Para estirar más, estira la pierna izquierda. Cambia de lado.
+
+@ Side_Leg_Raises
+Ponte de pie junto a una silla, a la que puedes agarrarte. Apóyate en una pierna. Esta es la posición inicial.
+Con la pierna recta, súbela hacia el lado todo lo que puedas y déjala bajar balanceándola hasta cruzarla por delante de la otra.
+Repite el balanceo de 5 a 10 veces, aumentando poco a poco el recorrido.
+
+@ Standing_Calf_Raises
+Ajusta la palanca acolchada de la máquina de gemelos a tu altura.
+Coloca los hombros bajo las almohadillas y las puntas de los pies hacia delante.
+Apoya la parte delantera de los pies sobre el bloque, con los talones fuera.
+Empuja la palanca extendiendo cadera y rodillas hasta quedar de pie y erguido. Las rodillas, un poco dobladas: nunca bloqueadas. Esta es la posición inicial.
+Espira y sube los talones extendiendo los tobillos todo lo que puedas y contrayendo los gemelos. Las rodillas no se mueven ni se doblan en ningún momento.
+Aguanta un segundo arriba antes de bajar.
+Inspira y vuelve despacio a la posición inicial bajando los talones hasta estirar los gemelos.
+Repite las repeticiones indicadas.
+
+@ Seated_Calf_Raise
+Siéntate en la máquina y apoya las puntas de los pies en la parte baja de la plataforma, con los talones fuera. Elige la orientación de los pies: hacia delante, hacia dentro o hacia fuera.
+Coloca la parte baja de los muslos bajo el rodillo, ajustado a la altura de tus muslos. Pon las manos encima del rodillo para que no se deslice hacia delante.
+Levanta un poco la palanca subiendo los talones y quita el seguro. Esta es la posición inicial.
+Inspira y baja despacio los talones doblando los tobillos hasta estirar del todo los gemelos.
+Espira y sube los talones extendiendo los tobillos todo lo que puedas mientras contraes los gemelos. Aguanta un segundo arriba.
+Repite las repeticiones indicadas.
+
+@ Calf_Press_On_The_Leg_Press_Machine
+Siéntate en la prensa y apoya los pies en la plataforma, delante de ti, a la anchura de los hombros.
+Quita los seguros y empuja la plataforma hasta extender las piernas sin bloquear las rodillas.
+Nota: en algunas prensas se pueden dejar los seguros puestos para más seguridad; si la tuya lo permite, es la mejor forma de hacerlo.
+Tronco y piernas forman un ángulo de 90 grados.
+Con cuidado, apoya las puntas y la parte delantera de los pies en la parte baja de la plataforma, con los talones fuera. Esta es la posición inicial.
+Espira y empuja la plataforma extendiendo los tobillos todo lo que puedas y contrayendo los gemelos. Las rodillas no se mueven ni se doblan en ningún momento.
+Aguanta un segundo antes de bajar.
+Inspira y vuelve despacio a la posición inicial doblando los tobillos hasta estirar los gemelos.
+Repite las repeticiones indicadas.
+
+@ Standing_Barbell_Calf_Raise
+Por seguridad, lo mejor es hacer este ejercicio dentro de una jaula de sentadillas.
+Coloca la barra en el soporte a la altura que mejor te venga y cárgala. Métete debajo y apóyala sobre la parte de atrás de los hombros, un poco por debajo del cuello.
+Sujeta la barra con las dos manos, una a cada lado, y sácala del soporte empujando con las piernas a la vez que enderezas el tronco.
+Aléjate del soporte y separa los pies a la anchura de los hombros, con las puntas un poco hacia fuera.
+Mantén siempre la cabeza levantada, porque mirar abajo te desequilibra, y la espalda recta. Las rodillas, un poco dobladas: nunca bloqueadas. Esta es la posición inicial.
+Consejo: para más recorrido puedes apoyar la parte delantera de los pies en un bloque de madera, pero con cuidado: exige más equilibrio y un bloque firme.
+Espira y sube los talones extendiendo los tobillos todo lo que puedas y contrayendo los gemelos. Las rodillas no se mueven ni se doblan en ningún momento.
+Aguanta un segundo arriba antes de bajar.
+Inspira y vuelve despacio a la posición inicial bajando los talones hasta estirar los gemelos.
+Repite las repeticiones indicadas.
+
+@ Standing_Dumbbell_Calf_Raise
+Ponte de pie con el tronco erguido y una mancuerna en cada mano, a los lados.
+Apoya la parte delantera de los pies en una tabla de madera firme y estable, de 5 a 8 cm de alto, con los talones fuera tocando el suelo. Esta es la posición inicial.
+Con las puntas rectas (trabaja todo por igual), hacia dentro (más la parte externa) o hacia fuera (más la parte interna), espira y sube los talones contrayendo los gemelos.
+Aguanta un segundo arriba.
+Inspira y vuelve a la posición inicial bajando despacio los talones.
+Repite las repeticiones indicadas.
+
+@ Calf_Raises_-_With_Bands
+Coge una banda elástica y písala con las puntas de los pies, con el mismo tramo de banda entre pie y mano en los dos lados.
+Sujetando los asideros, sube los brazos a los lados de la cabeza como si fueras a hacer un press de hombro.
+Las palmas miran hacia delante, con los codos doblados y hacia los lados. Así se tensa la banda. Esta es la posición inicial.
+Con las manos junto a los hombros, ponte de puntillas mientras espiras y aprieta fuerte los gemelos arriba.
+Tras un segundo, baja despacio a la posición inicial.
+Repite las repeticiones indicadas.
+
+@ Calf_Stretch_Hands_Against_Wall
+Ponte de pie frente a una pared, a cierta distancia, con un pie más adelantado que el otro.
+Inclínate hacia delante y apoya las manos en la pared, con el talón, la cadera y la cabeza en línea recta.
+Intenta mantener el talón en el suelo.
+Aguanta de 10 a 20 segundos y cambia de lado.
+
+@ Calves-SMR
+Siéntate en el suelo con un rodillo de espuma bajo la pierna, a la altura del gemelo.
+La otra pierna puede cruzarse por encima o apoyarse en el suelo para sostener parte del peso. Esta es la posición inicial.
+Apoya las manos a los lados o detrás y empuja para levantar la cadera del suelo, cargando buena parte del peso sobre el gemelo.
+Rueda desde debajo de la rodilla hasta encima del tobillo, deteniéndote de 10 a 30 segundos en los puntos de tensión.
+Repite con la otra pierna.
+
+@ Ankle_Circles
+Agárrate a algo firme, como una jaula de sentadillas.
+Levanta la pierna derecha unos 5 cm del suelo y haz círculos con el dedo gordo, como si dibujaras un círculo grande.
+Consejo: cada círculo es una repetición. Respira con normalidad.
+Cuando acabes con el pie derecho, repite con el izquierdo.
+
+@ Plank
+Ponte boca abajo en el suelo, apoyado sobre las puntas de los pies y los antebrazos. Los brazos van doblados y justo debajo de los hombros.
+Mantén el cuerpo recto en todo momento y aguanta así todo lo que puedas.
+Para hacerlo más difícil, puedes levantar un brazo o una pierna.
+
+@ Dead_Bug
+Túmbate boca arriba con las manos extendidas hacia el techo.
+Sube pies, rodillas y cadera a 90 grados.
+Espira con fuerza para bajar las costillas y pegar la espalda al suelo, girando la pelvis hacia arriba y apretando los glúteos. Mantén esta postura todo el ejercicio. Esta es la posición inicial.
+Estira una pierna, extendiendo rodilla y cadera hasta dejarla justo por encima del suelo.
+Mantén la postura de la zona lumbar y la pelvis durante el movimiento, porque la espalda tenderá a arquearse.
+Sin perder la tensión, devuelve la pierna a la posición inicial.
+Repite con el otro lado, alternando hasta completar la serie.
+
+@ Ab_Roller
+Sujeta la rueda abdominal con las dos manos y arrodíllate en el suelo.
+Apoya la rueda en el suelo delante de ti, de modo que quedes a cuatro patas, como en una flexión de rodillas. Esta es la posición inicial.
+Rueda despacio hacia delante en línea recta, estirando el cuerpo hasta dejarlo recto.
+Consejo: baja tanto como puedas sin tocar el suelo con el cuerpo. Inspira en esta parte.
+Tras una pausa estirado, espira y vuelve a la posición inicial.
+Consejo: ve despacio y mantén el abdomen firme en todo momento.
+
+@ Crunches
+Túmbate boca arriba con los pies apoyados en el suelo, o sobre un banco con las rodillas dobladas a 90 grados.
+Si apoyas los pies en el banco, sepáralos unos 8-10 cm y gira las puntas hacia dentro hasta que se toquen.
+Pon las manos con suavidad a los lados de la cabeza, con los codos hacia dentro.
+Consejo: no entrelaces los dedos detrás de la cabeza.
+Empuja la zona lumbar contra el suelo para aislar mejor el abdomen y empieza a despegar los hombros del suelo.
+Sigue empujando con la zona lumbar todo lo que puedas mientras contraes el abdomen y espiras.
+Los hombros solo suben unos 10 cm y la zona lumbar no se despega del suelo. Arriba, contrae fuerte el abdomen y aguanta un segundo.
+Consejo: hazlo despacio y con control; no te hagas trampa usando la inercia.
+Tras el segundo de contracción, inspira y baja despacio a la posición inicial.
+Repite las repeticiones indicadas.
+
+@ Air_Bike
+Túmbate boca arriba con la zona lumbar pegada al suelo y las manos a los lados de la cabeza.
+Ten cuidado de no forzar el cuello. Despega los hombros como en un encogimiento abdominal.
+Sube las rodillas hasta que queden perpendiculares al suelo, con las piernas paralelas al suelo. Esta es la posición inicial.
+A la vez, haz despacio un pedaleo: estira la pierna derecha y recoge la rodilla izquierda.
+Acerca el codo derecho a la rodilla izquierda encogiéndote hacia ese lado mientras espiras.
+Inspira y vuelve a la posición inicial.
+Encógete hacia el otro lado mientras pedaleas, acercando el codo izquierdo a la rodilla derecha, y espira.
+Sigue alternando hasta completar las repeticiones indicadas de cada lado.
+
+@ Exercise_Ball_Crunch
+Túmbate sobre un fitball con la curva de la zona lumbar apoyada en el balón. Las rodillas van dobladas y los pies, firmes en el suelo.
+La parte alta del tronco queda fuera del balón. Los brazos, a lo largo del cuerpo o cruzados sobre el pecho: así se evita forzar el cuello, a diferencia de poner las manos detrás de la cabeza.
+Baja el tronco hasta notar estiramiento, sin mover el cuello. Esta es la posición inicial.
+Sin mover la cadera, contrae el abdomen y sube hombros y tronco hasta notar una buena contracción.
+Los brazos se deslizan por los lados de las piernas o se quedan sobre el pecho. La zona lumbar no se despega del balón. Espira al subir y aguanta un segundo.
+Inspira y vuelve a la posición inicial.
+Repite las repeticiones indicadas.
+
+@ Cable_Crunch
+Arrodíllate bajo una polea alta con una cuerda.
+Agarra la cuerda y bájala hasta tener las manos junto a la cara.
+Dobla un poco la cadera y deja que el peso arquee la zona lumbar. Esta es la posición inicial.
+Sin mover la cadera, dóblate por la cintura contrayendo el abdomen hasta que los codos lleguen a la mitad de los muslos. Espira y aguanta un segundo.
+Inspira y vuelve despacio a la posición inicial.
+Consejo: mantén la tensión en el abdomen todo el tiempo y no elijas un peso tan alto que la zona lumbar haga la mayor parte del trabajo.
+Repite las repeticiones indicadas.
+
+@ Ab_Crunch_Machine
+Elige una resistencia ligera y siéntate en la máquina de abdominales con los pies bajo los rodillos y las manos en los agarres de arriba.
+Los brazos van doblados a 90 grados, con la parte de atrás apoyada en los cojines. Esta es la posición inicial.
+A la vez, sube las piernas y encoge la parte de arriba del tronco. Espira en esta parte.
+Consejo: hazlo despacio y con control. Mueve el peso con el abdomen y relaja piernas y pies.
+Tras un segundo de pausa, inspira y vuelve despacio a la posición inicial.
+Repite las repeticiones indicadas.
+
+@ Reverse_Crunch
+Túmbate en el suelo con las piernas estiradas y los brazos a los lados, con las palmas en el suelo. Los brazos no se mueven en todo el ejercicio.
+Sube las piernas hasta que los muslos queden perpendiculares al suelo, con los pies juntos y paralelos al suelo. Esta es la posición inicial.
+Inspira y lleva las piernas hacia el tronco mientras giras la pelvis hacia atrás y despegas la cadera del suelo. Al final, las rodillas tocan el pecho.
+Aguanta un segundo y espira mientras vuelves a la posición inicial.
+Repite las repeticiones indicadas.
+
+@ Flat_Bench_Lying_Leg_Raise
+Túmbate boca arriba en un banco con las piernas estiradas fuera del extremo.
+Pon las manos bajo los glúteos con las palmas hacia abajo, o a los lados agarrando el banco. Esta es la posición inicial.
+Con las piernas lo más rectas posible, con las rodillas un poco dobladas pero fijas, súbelas hasta que formen 90 grados con el suelo.
+Espira al subir y aguanta un segundo arriba.
+Inspira y baja despacio las piernas a la posición inicial.
+
+@ Knee_Hip_Raise_On_Parallel_Bars
+Colócate en la silla romana con los antebrazos sobre los apoyos junto al tronco y las manos en los agarres. Los brazos van doblados a 90 grados.
+El tronco va recto, con la zona lumbar apoyada en el respaldo y las piernas estiradas hacia el suelo. Esta es la posición inicial.
+Espira y sube las piernas sin doblarlas hasta que queden más o menos paralelas al suelo. Aguanta un segundo.
+Consejo: no uses impulso ni te balancees.
+Inspira y vuelve despacio a la posición inicial.
+Repite las repeticiones indicadas.
+
+@ Hanging_Leg_Raise
+Cuélgate de una barra de dominadas con los brazos extendidos, con un agarre ancho o medio.
+Las piernas van rectas hacia abajo, con la pelvis un poco girada hacia atrás. Esta es la posición inicial.
+Sube las piernas hasta que formen 90 grados con el tronco. Espira y aguanta más o menos un segundo.
+Inspira y vuelve despacio a la posición inicial.
+Repite las repeticiones indicadas.
+
+@ Russian_Twist
+Túmbate en el suelo con los pies sujetos bajo algo que no se mueva o por un compañero. Las rodillas, dobladas.
+Levanta el tronco hasta formar una "V" imaginaria con los muslos. Los brazos, estirados al frente, perpendiculares al tronco y con las manos juntas. Esta es la posición inicial.
+Gira el tronco hacia la derecha hasta que los brazos queden paralelos al suelo, mientras espiras.
+Aguanta un segundo y vuelve a la posición inicial mientras espiras.
+Ahora gira hacia el otro lado de la misma forma.
+Repite las repeticiones indicadas.
+
+@ Standing_Cable_Wood_Chop
+Engancha un asidero a la polea y súbela a la posición más alta.
+De lado a la polea, agarra el asidero con una mano y aléjate de la torre, a la distancia de un brazo más o menos, con el cable en tensión. El brazo estirado queda alineado con el cable.
+Con los pies a la anchura de los hombros, sube la otra mano y agarra el asidero con las dos. Los brazos siguen estirados.
+En un solo movimiento, tira del asidero hacia abajo y cruzando el cuerpo hasta la rodilla de delante mientras giras el tronco.
+Mantén la espalda y los brazos rectos y el abdomen firme mientras giras el pie de atrás y doblas las rodillas para completar el recorrido.
+Sin cambiar la postura ni doblar los brazos, vuelve a la posición neutra despacio y con control.
+Repite hasta el fallo.
+Después, recolócate y repite la misma serie con el otro lado.
+
+@ Pallof_Press
+Engancha un asidero a la torre y, si se puede, pon la polea a la altura de los hombros. Si no, sirve una polea baja.
+De lado a la polea, agarra el asidero con las dos manos y aléjate de la torre, a la distancia de un brazo más o menos, con el cable en tensión.
+Con los pies a la anchura de la cadera y las rodillas un poco dobladas, sujeta el asidero en el centro del pecho. Esta es la posición inicial.
+Empuja el asidero hacia delante hasta extender del todo los dos brazos. El abdomen, firme y activo.
+Aguanta varios segundos antes de volver a la posición inicial.
+Al terminar la serie, repite mirando hacia el otro lado.
+
+@ Dumbbell_Side_Bend
+Ponte de pie y recto con una mancuerna en la mano izquierda, con la palma hacia el tronco, y la mano derecha en la cintura. Los pies, a la anchura de los hombros. Esta es la posición inicial.
+Con la espalda recta y la cabeza levantada, dóblate solo por la cintura hacia la derecha todo lo que puedas. Inspira al doblarte.
+Aguanta un segundo y vuelve a la posición inicial mientras espiras.
+Consejo: el resto del cuerpo no se mueve.
+Ahora repite el movimiento doblándote hacia la izquierda. Aguanta un segundo y vuelve a la posición inicial.
+Repite las repeticiones indicadas y después cambia de mano.
+
+@ Isometric_Neck_Exercise_-_Front_And_Back
+Con la cabeza y el cuello en posición neutra (erguidos y mirando al frente), apoya las dos manos en la frente.
+Empuja con suavidad hacia delante contrayendo el cuello, pero sin dejar que la cabeza se mueva.
+Empieza con poca tensión y auméntala poco a poco. Respira con normalidad durante la contracción.
+Aguanta los segundos indicados.
+Suelta la tensión poco a poco.
+Descansa el tiempo indicado y repite con las manos en la parte de atrás de la cabeza.
+
+@ Isometric_Neck_Exercise_-_Sides
+Con la cabeza y el cuello en posición neutra (erguidos y mirando al frente), apoya la mano izquierda en el lado izquierdo de la cabeza.
+Empuja con suavidad hacia la izquierda contrayendo el lado izquierdo del cuello, pero sin dejar que la cabeza se mueva.
+Empieza con poca tensión y auméntala poco a poco. Respira con normalidad durante la contracción.
+Aguanta los segundos indicados.
+Suelta la tensión poco a poco.
+Descansa el tiempo indicado y repite con la mano derecha en el lado derecho de la cabeza.
+
+@ Chin_To_Chest_Stretch
+Siéntate en el suelo.
+Pon las dos manos en la parte de atrás de la cabeza, con los dedos entrelazados, los pulgares hacia abajo y los codos apuntando al frente.
+Tira despacio de la cabeza hacia el pecho. Aguanta de 20 a 30 segundos.
+
+@ Side_Neck_Stretch
+Con los hombros relajados, inclina con suavidad la cabeza hacia un hombro.
+Ayuda al estiramiento tirando con suavidad del lado de la cabeza.

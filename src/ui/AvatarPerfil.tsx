@@ -1,5 +1,6 @@
 import { m } from 'motion/react';
 import { UserIcon } from '@phosphor-icons/react';
+import { inicialDe } from './inicial';
 import { usePulsacion } from './movimiento';
 import './AvatarPerfil.css';
 
@@ -18,6 +19,8 @@ interface AvatarPerfilProps {
 /** Avatar de perfil de la cabecera: círculo de 36 con zona de toque de 44 (02-interfaz.md, 6.17). */
 export function AvatarPerfil({ inicial, foto, pendiente = false, alPulsar, etiqueta = 'Perfil' }: AvatarPerfilProps) {
   const pulsacion = usePulsacion<HTMLButtonElement>('boton');
+  // Admite el nombre entero o ya la inicial: en los dos casos se queda con el primer grafema.
+  const letra = inicial ? inicialDe(inicial) : '';
   return (
     <m.button
       {...pulsacion}
@@ -29,8 +32,8 @@ export function AvatarPerfil({ inicial, foto, pendiente = false, alPulsar, etiqu
       <span className="avatar-perfil__circulo">
         {foto ? (
           <img className="avatar-perfil__foto" src={foto} alt="" />
-        ) : inicial ? (
-          <span className="avatar-perfil__inicial">{inicial.slice(0, 1).toUpperCase()}</span>
+        ) : letra ? (
+          <span className="avatar-perfil__inicial">{letra}</span>
         ) : (
           <UserIcon className="icono icono--s" aria-hidden="true" />
         )}

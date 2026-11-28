@@ -14,6 +14,7 @@ import { ResumenDePlan } from '../Plan/ResumenDePlan';
 import { planDePerfil } from '../Plan/planDePerfil';
 import type { PlanDePerfil } from '../Plan/planDePerfil';
 import { borrarBorrador, guardarBorrador, leerBorrador } from './borrador';
+import type { TipoDeBorrador } from './borrador';
 import { PantallaDePregunta } from './PantallaDePregunta';
 import type { Cambio } from './PantallaDePregunta';
 import { AvisoDeSeguridad, Bienvenida, GuiaDeInstalacion, PresentacionDeExpertos, avisoCompleto } from './Pasos';
@@ -26,9 +27,6 @@ import type { Campo, Respuestas } from './respuestas';
 import './PrimerArranque.css';
 
 type Paso = 'bienvenida' | 'aviso' | 'expertos' | Campo | 'resumen' | 'resultado';
-
-/** Espera antes de guardar el borrador mientras se arrastra una regla o se escribe, en milisegundos. */
-const ESPERA_DE_GUARDADO_MS = 250;
 
 interface PrimerArranqueProps {
   /** Con un perfil ya guardado, el cuestionario se repite partiendo de sus respuestas. */
@@ -85,7 +83,9 @@ export function PrimerArranque({ perfilPrevio, alCancelar, alTerminar, alRestaur
   const repitiendo = perfilPrevio !== undefined;
   const [sinInstalar] = useState(() => !repitiendo && abiertaEnSafariSinInstalar());
 
-  const [cargado, setCargado] = useState(repitiendo || sinInstalar);
+  /** Cada modo tiene su borrador: el de una repetición nunca se confunde con el del primer arranque. */
+  const tipoDeBorrador: TipoDeBorrador = repitiendo ? 'repeticion' : 'primer-arranque';
+  const [cargado, setCargado] = useState(sinInstalar);
   const [paso, setPaso] = useState<Paso>(repitiendo ? 'aviso' : 'bienvenida');
   const [sentido, setSentido] = useState<1 | -1>(1);
   const [respuestas, setRespuestas] = useState<Respuestas>(() => (perfilPrevio ? respuestasDePerfil(perfilPrevio) : {}));
@@ -97,12 +97,12 @@ export function PrimerArranque({ perfilPrevio, alCancelar, alTerminar, alRestaur
 
   // Retomar donde se dejó: se lee el borrador una vez, al abrir.
   useEffect(() => {
-    if (repitiendo || sinInstalar) return;
+    if (sinInstalar) return;
     let vigente = true;
-    leerBorrador()
+    leerBorrador(tipoDeBorrador, perfilPrevio)
       .then((borrador) => {
         if (!vigente || !borrador) return;
-        const pasos = recorrido(borrador.respuestas, false);
+        const pasos = recorrido(borrador.respuestas, repitiendo);
         const guardado = pasos.find((uno) => uno === borrador.paso);
         setRespuestas(borrador.respuestas);
         setAvisoLeido(borrador.avisoLeido);
@@ -122,23 +122,22 @@ export function PrimerArranque({ perfilPrevio, alCancelar, alTerminar, alRestaur
     // Solo al montar: `hoy` puede cambiar después sin que haya que releer el borrador.
   }, []);
 
-  // Guardar en cada paso. Al cambiar de paso se guarda al momento; dentro de un paso, con una espera corta.
-  const pasoGuardado = useRef<Paso | null>(null);
+  /*
+   * Guardar con cada cambio, al momento y sin espera. Antes se esperaban 250 ms mientras se escribía, y
+   * recargar dentro de esa espera perdía lo último. Guardar al ocultarse o cerrarse la página no lo arregla:
+   * medido en WebKit, la escritura que se lanza en «pagehide» empieza pero no llega a completarse antes de
+   * que la página se descargue. Cada guardado es un registro pequeño, así que guardar en cada cambio
+   * (también al arrastrar la regla) no pesa.
+   */
+  const terminado = useRef(false);
   useEffect(() => {
     if (!cargado || sinInstalar || paso === 'resultado') return;
-    const guardar = (): void => {
-      pasoGuardado.current = paso;
-      guardarBorrador({ paso, respuestas, avisoLeido, editando }, new Date()).catch(() => {
-        // Si no se puede guardar, el cuestionario sigue: solo se pierde el poder retomarlo.
-      });
-    };
-    if (pasoGuardado.current !== paso) {
-      guardar();
-      return;
-    }
-    const espera = window.setTimeout(guardar, ESPERA_DE_GUARDADO_MS);
-    return () => window.clearTimeout(espera);
-  }, [cargado, sinInstalar, paso, respuestas, avisoLeido, editando]);
+    // Tras salir o entrar en la app el borrador se borra: un guardado rezagado no debe resucitarlo.
+    if (terminado.current) return;
+    guardarBorrador({ paso, respuestas, avisoLeido, editando }, new Date(), tipoDeBorrador, perfilPrevio).catch(() => {
+      // Si no se puede guardar, el cuestionario sigue: solo se pierde el poder retomarlo.
+    });
+  }, [cargado, sinInstalar, paso, respuestas, avisoLeido, editando, tipoDeBorrador, perfilPrevio]);
 
   const pasos = useMemo(() => recorrido(respuestas, repitiendo), [respuestas, repitiendo]);
   const pregunta = paso === 'bienvenida' || paso === 'aviso' || paso === 'expertos' || paso === 'resumen' || paso === 'resultado' ? null : preguntaDe(paso);
@@ -197,7 +196,8 @@ export function PrimerArranque({ perfilPrevio, alCancelar, alTerminar, alRestaur
   /** Al repetir: salir sin cambiar nada. Se borra el borrador de la repetición para que no quede huérfano. */
   const salir = (): void => {
     if (!alCancelar) return;
-    borrarBorrador()
+    terminado.current = true;
+    borrarBorrador(tipoDeBorrador)
       .catch(() => undefined)
       .finally(alCancelar);
   };
@@ -218,7 +218,7 @@ export function PrimerArranque({ perfilPrevio, alCancelar, alTerminar, alRestaur
       const resultado = planDePerfil(validado.data, hoy);
       await guardarPerfil(validado.data, new Date());
       void pedirAlmacenamientoPersistente();
-      await borrarBorrador();
+      await borrarBorrador(tipoDeBorrador);
       setFinal({ perfil: validado.data, resultado });
       ir('resultado', true);
     } catch {
@@ -231,8 +231,9 @@ export function PrimerArranque({ perfilPrevio, alCancelar, alTerminar, alRestaur
   const entrar = (): void => {
     if (!final) return;
     const { perfil } = final;
+    terminado.current = true;
     // Si se volvió al resumen desde el resultado, el borrador se guardó otra vez: ya no hace falta.
-    borrarBorrador()
+    borrarBorrador(tipoDeBorrador)
       .catch(() => undefined)
       .finally(() => alTerminar(perfil));
   };

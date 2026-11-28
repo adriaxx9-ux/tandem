@@ -4,6 +4,7 @@ import { BarbellIcon, BowlFoodIcon, ChartLineUpIcon, ChatsCircleIcon, WarningCir
 import type { Perfil } from '../../datos/perfil';
 import { AvatarPerfil } from '../../ui/AvatarPerfil';
 import { BarraNavegacion } from '../../ui/BarraNavegacion';
+import { Boton } from '../../ui/Boton';
 import type { Pestana } from '../../ui/BarraNavegacion';
 import { Cabecera } from '../../ui/Cabecera';
 import { EstadoVacio } from '../../ui/EstadoVacio';
@@ -40,27 +41,30 @@ const TITULO: Record<Exclude<Pestana, 'hoy'>, string> = {
   expertos: 'Expertos',
 };
 
-/** Qué habrá en cada sección, mientras no exista. Sin fechas. */
-const VACIO: Record<Exclude<Pestana, 'hoy'>, { icono: typeof BowlFoodIcon; titulo: string; texto: string }> = {
+/**
+ * Sección todavía no disponible (05-revision-de-textos.md, cambio 3): no depende de nada que haga
+ * el usuario, así que no lleva botón. Dice que llegará y qué habrá en ella, sin fechas.
+ */
+const TODAVIA_NO_DISPONIBLE = 'Todavía no disponible';
+const LLEGARA = 'Esta sección llegará en una próxima versión.';
+
+const VACIO: Record<Exclude<Pestana, 'hoy'>, { icono: typeof BowlFoodIcon; texto: string }> = {
   dieta: {
     icono: BowlFoodIcon,
-    titulo: 'Aún no tienes dieta',
-    texto: 'Aquí estará tu plan de comidas del mes, la lista de la compra y el registro de lo que comes.',
+    // «Dieta» es el plan de Nuria (05, apartado 4).
+    texto: 'Aquí estará tu dieta del mes, la lista de la compra y el registro de lo que comes.',
   },
   entreno: {
     icono: BarbellIcon,
-    titulo: 'Aún no tienes plan',
-    texto: 'Aquí estará tu plan de la semana, la prueba de nivel y el modo sesión para entrenar paso a paso.',
+    texto: 'Aquí estará tu plan de entrenamiento de la semana, la prueba de nivel y el modo sesión para entrenar paso a paso.',
   },
   progreso: {
     icono: ChartLineUpIcon,
-    titulo: 'Aún no hay registros',
     texto: 'Aquí verás tu peso, tus medidas, tus fotos y tus récords, con su tendencia.',
   },
   expertos: {
     icono: ChatsCircleIcon,
-    titulo: 'Nuria y Tomás',
-    texto: 'Aquí podrás hacerles preguntas y leer sus revisiones de la semana y del mes.',
+    texto: 'Aquí podrás hacer preguntas a Nuria y Tomás y leer sus revisiones de la semana y del mes.',
   },
 };
 
@@ -121,7 +125,7 @@ export function Armazon({ perfil, alRepetirCuestionario, alRestaurar }: ArmazonP
         <Cabecera
           titulo={pestana === 'hoy' ? saludo(new Date()) : TITULO[pestana]}
           elevada={elevada}
-          avatar={<AvatarPerfil inicial={perfil.nombre.trim()} alPulsar={() => setPerfilAbierto(true)} />}
+          avatar={<AvatarPerfil inicial={perfil.nombre} alPulsar={() => setPerfilAbierto(true)} />}
         />
 
         {/* Cambio de pestaña (03-movimiento.md, 3.2): lo saliente se funde y lo entrante sube un poco. */}
@@ -138,8 +142,8 @@ export function Armazon({ perfil, alRepetirCuestionario, alRestaurar }: ArmazonP
             {vacio ? (
               <EstadoVacio
                 icono={<vacio.icono className="icono icono--l" aria-hidden="true" />}
-                titulo={vacio.titulo}
-                texto={vacio.texto}
+                titulo={TODAVIA_NO_DISPONIBLE}
+                texto={`${LLEGARA} ${vacio.texto}`}
               />
             ) : (
               <>
@@ -147,19 +151,31 @@ export function Armazon({ perfil, alRepetirCuestionario, alRestaurar }: ArmazonP
                 {plan ? (
                   <>
                     {plan.ok && <h2 className="armazon__titulo">Tu plan de partida</h2>}
-                    <ResumenDePlan resultado={plan} />
-                    <EstadoVacio
-                      compacto
-                      icono={<SimboloTandem variante="monocromo" />}
-                      titulo="Tu día, aquí"
-                      texto="Aquí verás lo que toca en cada momento: tus comidas, tu sesión y el agua."
+                    <ResumenDePlan
+                      resultado={plan}
+                      // Sin plan, el texto invita a revisar las respuestas: aquí está la forma de hacerlo.
+                      accionSinPlan={
+                        <Boton variante="secundario" anchoCompleto onClick={alRepetirCuestionario}>
+                          Repetir cuestionario
+                        </Boton>
+                      }
                     />
+                    {/* Sin plan, no se promete «tus comidas» a quien la app no va a dar dieta (cambio 19). */}
+                    {plan.ok && (
+                      <EstadoVacio
+                        compacto
+                        icono={<SimboloTandem variante="monocromo" />}
+                        titulo="Tu día, aquí"
+                        texto="Aquí verás lo que toca en cada momento: tus comidas, tu sesión y el agua."
+                      />
+                    )}
                   </>
                 ) : (
                   <EstadoVacio
                     icono={<WarningCircleIcon className="icono icono--l" aria-hidden="true" />}
-                    titulo="No se ha podido calcular"
+                    titulo="No se ha podido calcular el plan"
                     texto="Algún dato de tu perfil queda fuera de lo que la app admite. Repite el cuestionario desde Perfil para revisarlo."
+                    accion={<Boton onClick={alRepetirCuestionario}>Repetir cuestionario</Boton>}
                   />
                 )}
               </>

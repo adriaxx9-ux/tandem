@@ -47,8 +47,8 @@ function AvisoDeFallo({ titulo, texto, accion }: { titulo: string; texto: string
 }
 
 /**
- * Red de seguridad: si una pantalla falla al pintarse, se explica y se ofrece recargar
- * en vez de dejar la app en blanco. Los datos guardados no se tocan.
+ * Red de seguridad: si una pantalla falla al pintarse (o no llega a cargarse su código),
+ * se explica y se ofrece recargar en vez de dejar la app en blanco. Los datos guardados no se tocan.
  */
 class BarreraDeErrores extends Component<{ children: ReactNode }, { roto: boolean }> {
   override state = { roto: false };
@@ -63,7 +63,8 @@ class BarreraDeErrores extends Component<{ children: ReactNode }, { roto: boolea
       <AvisoDeFallo
         titulo="Algo ha fallado"
         texto="Esta pantalla no se ha podido mostrar. Tus datos siguen guardados."
-        accion={<Boton onClick={recargar}>Recargar</Boton>}
+        // «Reintentar», como el otro aviso de fallo, que hace lo mismo (05-revision-de-textos.md, cambio 22).
+        accion={<Boton onClick={recargar}>Reintentar</Boton>}
       />
     );
   }
@@ -82,9 +83,20 @@ export function App() {
     // La lectura comprobada se carga aparte para que la validación no engorde el arranque.
     import('./datos/perfilGuardado')
       .then((modulo) => modulo.leerPerfilComprobado())
-      .then((leido) => {
-        if (leido.estado === 'ok') setEstado({ fase: 'app', perfil: leido.perfil });
-        else setEstado({ fase: leido.estado === 'sin-perfil' ? 'arranque' : 'no-valido' });
+      .then(async (leido) => {
+        if (leido.estado === 'no-valido') {
+          // Con datos que no se entienden no se toca nada, tampoco los borradores.
+          setEstado({ fase: 'no-valido' });
+          return;
+        }
+        const perfil = leido.estado === 'ok' ? leido.perfil : null;
+        // Una repetición del cuestionario a medias se retoma donde se dejó, igual que el primer arranque.
+        // Si los borradores no se pueden leer, se entra sin más: solo se pierde el poder retomarla.
+        const repetir = await import('./pantallas/PrimerArranque/borrador')
+          .then((modulo) => modulo.hayRepeticionPendiente(perfil))
+          .catch(() => false);
+        if (perfil === null) setEstado({ fase: 'arranque' });
+        else setEstado({ fase: repetir ? 'repetir' : 'app', perfil });
       })
       .catch(() => setEstado({ fase: 'error' }));
   }, []);

@@ -170,7 +170,7 @@ export function CopiaDeSeguridad({ alRestaurar }: CopiaDeSeguridadProps) {
               disabled={ocupado}
               onClick={() => void exportar()}
             >
-              Exportar copia
+              Guardar copia
             </Boton>
             <Boton
               variante="secundario"

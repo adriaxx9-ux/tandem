@@ -10,7 +10,8 @@ export interface Problema {
 export const ARCHIVO_NO_VALIDO: Problema = {
   titulo: 'Este archivo no es una copia válida',
   cuerpo:
-    'No se ha cambiado nada: tus datos siguen como estaban. Elige un archivo exportado desde esta app. Su nombre termina en .json.',
+    // «Guardar copia», no «exportar» (05-revision-de-textos.md, apartado 4).
+    'No se ha cambiado nada: tus datos siguen como estaban. Elige una copia guardada desde esta app. Su nombre termina en .json.',
 };
 
 export const VERSION_MAS_NUEVA: Problema = {
@@ -18,15 +19,16 @@ export const VERSION_MAS_NUEVA: Problema = {
   cuerpo: 'Actualiza la app y vuelve a restaurarla. Tus datos actuales no se han tocado.',
 };
 
-// Textos propios del director de proyecto, pendientes de que los valide el redactor.
+// Textos del redactor (05-revision-de-textos.md, cambios 9 y 8).
 export const NO_SE_PUDO_GUARDAR: Problema = {
   titulo: 'No se ha podido guardar la copia',
-  cuerpo: 'No se ha cambiado nada. Inténtalo otra vez.',
+  cuerpo: 'Tus datos siguen en este iPhone. Inténtalo de nuevo.',
 };
 
 export const COPIA_SIN_PERFIL: Problema = {
   titulo: 'Esta copia no tiene tus respuestas',
-  cuerpo: 'Es una copia válida, pero se hizo antes de terminar el cuestionario. No se ha cambiado nada.',
+  cuerpo:
+    'Se guardó antes de terminar el cuestionario, así que no hay datos que recuperar. No se ha cambiado nada. Si tienes otra copia, elígela.',
 };
 
 // Texto del redactor (05-revision-de-textos.md, cambio 1): el archivo ya se había validado,

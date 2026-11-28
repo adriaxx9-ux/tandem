@@ -109,6 +109,11 @@
   color: var(--color-texto-2);
 }
 
+.plan-sin-cifras__accion {
+  align-self: stretch;
+  margin-block-start: var(--esp-8);
+}
+
 /* --- Textos largos dentro de una hoja: cómo se calcula y aviso de salud --- */
 
 .plan-explicacion,

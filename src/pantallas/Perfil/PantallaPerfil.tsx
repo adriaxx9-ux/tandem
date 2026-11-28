@@ -4,6 +4,7 @@ import { Boton } from '../../ui/Boton';
 import { Cabecera } from '../../ui/Cabecera';
 import { HojaInferior } from '../../ui/HojaInferior';
 import { Tarjeta } from '../../ui/Tarjeta';
+import { inicialDe } from '../../ui/inicial';
 import { CopiaDeSeguridad } from './CopiaDeSeguridad';
 import './PantallaPerfil.css';
 
@@ -32,7 +33,7 @@ export function PantallaPerfil({ perfil, alVolver, alAbrirMuestra, alRepetirCues
       <div className="perfil__desplazable">
         <div className="perfil__identidad">
           <span className="perfil__inicial" aria-hidden="true">
-            {perfil.nombre.trim().slice(0, 1).toUpperCase()}
+            {inicialDe(perfil.nombre)}
           </span>
           <div className="perfil__textos">
             <h2 className="perfil__nombre">{perfil.nombre}</h2>
@@ -43,17 +44,11 @@ export function PantallaPerfil({ perfil, alVolver, alAbrirMuestra, alRepetirCues
         <CopiaDeSeguridad alRestaurar={alRestaurar} />
 
         <Tarjeta
-          titulo="Sistema de diseño"
-          apoyo="La página de muestra: colores, tipografía, componentes y animaciones."
-          alPulsar={alAbrirMuestra}
-        />
-
-        <Tarjeta
           titulo="Tus respuestas"
           apoyo="Puedes repetir el cuestionario para cambiar tus datos, tu objetivo o tus preferencias. El plan se calcula otra vez al terminar."
         >
           <Boton variante="secundario" anchoCompleto className="perfil__accion" onClick={() => setConfirmando(true)}>
-            Repetir el cuestionario
+            Repetir cuestionario
           </Boton>
         </Tarjeta>
 
@@ -61,6 +56,13 @@ export function PantallaPerfil({ perfil, alVolver, alAbrirMuestra, alRepetirCues
           Aquí estarán también tu objetivo, tus datos, los ajustes de los expertos, la conexión con Salud y la
           apariencia.
         </p>
+
+        {/* Herramienta del equipo: al final, y diciendo que no toca nada (05-revision-de-textos.md, cambio 17). */}
+        <Tarjeta
+          titulo="Muestra de diseño"
+          apoyo="Página de pruebas del equipo: colores, tipografía y animaciones. No cambia nada de tus datos."
+          alPulsar={alAbrirMuestra}
+        />
       </div>
 
       <HojaInferior

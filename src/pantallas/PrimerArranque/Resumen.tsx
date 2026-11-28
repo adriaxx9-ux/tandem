@@ -101,7 +101,10 @@ interface ResumenProps {
   alCalcular: () => void;
 }
 
-/** Paso 5: «Esto es lo que he entendido». Una tarjeta por tramo; cada dato se toca para corregirlo. */
+/**
+ * Paso 5: «Revisa tus respuestas». Una tarjeta por tramo; cada dato se toca para corregirlo.
+ * Lo dice la interfaz, no un experto: sin primera persona (05-revision-de-textos.md, cambio 6).
+ */
 export function Resumen({ respuestas, hoy, avisoHecho, calculando, alEditar, alEditarSalud, alCalcular }: ResumenProps) {
   const preguntas = preguntasVisibles(respuestas);
   const pendientes = new Set(
@@ -112,7 +115,7 @@ export function Resumen({ respuestas, hoy, avisoHecho, calculando, alEditar, alE
   return (
     <div className="arranque__lienzo">
       <div className="arranque__cuerpo">
-        <Titulo>Esto es lo que he entendido</Titulo>
+        <Titulo>Revisa tus respuestas</Titulo>
         <p className="arranque__apoyo">Toca cualquier dato para corregirlo.</p>
 
         <section className="resumen__tarjeta" aria-labelledby="resumen-salud">
@@ -163,7 +166,7 @@ export function Resumen({ respuestas, hoy, avisoHecho, calculando, alEditar, alE
           <p className="arranque__nota arranque__nota--centrada">Hay datos por revisar: están marcados con un aviso.</p>
         )}
         <Boton anchoCompleto disabled={!listo} cargando={calculando} onClick={alCalcular}>
-          Calcular mi plan
+          Calcular plan
         </Boton>
       </div>
     </div>

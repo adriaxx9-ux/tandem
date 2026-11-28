@@ -4,6 +4,24 @@ Documento vivo. Lo actualiza el director de proyecto al final de cada tramo de t
 
 Última actualización: 28 de noviembre de 2026, 03:32 (hora leída del reloj del PC). Las demás horas de esta noche son aproximadas salvo que se diga lo contrario.
 
+## Tanda del 28 de noviembre a mediodía (anotado tras leer el reloj a las 12:38)
+
+El propietario volvió a las 12:38: dice que la página principal funciona en su iPhone y pide seguir. No ha dicho si ha hecho el cuestionario, si ha mirado sus cifras ni si ha probado la copia de seguridad: eso sigue sin confirmar.
+
+Decisión del propietario: con el cupo semanal de Fable al 92 % hasta las 18:00, los subagentes trabajan con Opus 5.5 (cupo general, al 47 %) y el director de proyecto solo coordina. La revisión científica se reserva para Fable.
+
+Tres agentes lanzados hacia las 12:40, los tres con Opus. **Nada de lo que produzcan está verificado ni tiene commit hasta que el director de proyecto lo compruebe:**
+
+| Agente | Encargo | Carpetas que toca |
+|---|---|---|
+| `arquitecto` | Motor de dietas (Fase 2): plantillas de comida, generador de día, semana y mes, restricciones de alergias y dieta, cambios de alimento y de comida, lista de la compra | `src/motor/dieta/`, `docs/motor-dieta.md` |
+| `frontend` | Cierre de la Fase 1: resto de la revisión de textos (sin los de salud), seis fallos menores de QA y pruebas de lo que estaba escrito sin probar | `src/pantallas/`, `src/ui/`, `src/App.tsx`, `src/main.tsx`, `e2e/` |
+| `datos` | Base de ejercicios (preparación de la Fase 3) a partir de `datos-crudos/free-exercise-db/`, empezando por comprobar la licencia de fichas e imágenes | `herramientas/ejercicios/`, `src/datos/ejercicios/`, `docs/datos-ejercicios.md` |
+
+El propietario se fue después, pidiendo no parar de trabajar hasta la renovación del cupo, y pasó la sesión principal a Opus 5.5 (ya no gasta cupo de Fable). Reanudación periódica a los minutos 17, 37 y 57 de cada hora, que se cancela sola a partir de las 18:30; la de las 18:07 sigue programada.
+
+Al recibir cada informe: ejecutar tipos, pruebas unitarias, compilación y pruebas de extremo a extremo antes de dar nada por bueno; el motor de dietas y la base de ejercicios no se enseñan al usuario hasta que los vea el revisor científico (con Fable, a partir de las 18:00). La reanudación de las 18:07 sigue programada.
+
 ## Resumen para el propietario
 
 La Fase 1 está publicada en https://adriaxx9-ux.github.io/tandem/, con las correcciones de QA y del revisor científico y los primeros cambios del redactor (commit `08d08bd`, publicado a las 03:31 del 28 de noviembre).
