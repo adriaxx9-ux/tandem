@@ -31,6 +31,18 @@ El propietario se fue después, pidiendo no parar de trabajar hasta la renovaci�
   - Todo es criterio propio sin revisar: márgenes del día y de la comida, reparto de calorías entre comidas, tamaños de ración, clasificación de coste y tiempo de cocina. Lista de 13 puntos para el revisor científico en `docs/motor-dieta.md`, apartado 14. **No se enseña al usuario hasta que la apruebe.**
   - Sin verificar: que los menús parezcan aceptables a una persona (pueden salir combinaciones raras, como mejillones con edamame), el rendimiento en un iPhone.
 
+- 13:28 (hora leída). Publicado el commit `566420d` con el motor de dietas (GitHub sin errores). Lanzado el agente `frontend` con Opus para las pantallas de Dieta, **ocultas**: solo se montan en el servidor de desarrollo (`import.meta.env.DEV`), así que la versión publicada no las incluye hasta que el revisor científico apruebe el motor. Debe comprobar que su código no llega a `dist/`.
+
+- 13:30 (hora leída). El agente de las pantallas de Dieta lleva dos minutos y aún no ha creado archivos. Nada que integrar.
+- 13:47 (hora leída). El agente de Dieta sigue activo (3 archivos, el último escrito a las 13:46). Nada que integrar.
+- 14:07 (hora leída). El agente de Dieta sigue activo (11 archivos, el último a las 14:03). Nada que integrar.
+- 14:15 aprox. **Pantallas de Dieta entregadas y comprobadas**, ocultas en producción. Tipos sin errores, 366 pruebas (15 nuevas del puente con el motor), compilación sin avisos y 18 de 18 de extremo a extremo. Comprobado por el director de proyecto que no llegan a `dist/`: el archivo principal es idéntico al publicado (`index-7QnWUXtI.js`) y ningún texto exclusivo de Dieta aparece en la compilación (los dos aciertos de «lista de la compra» son del estado vacío actual y de la página de muestra).
+  - Qué hay (solo en el servidor de desarrollo): menú del día con totales frente al objetivo, navegación por días y semanas, sustituir alimento y comida, lista de la compra, estado sin plan con su motivo, aviso de alergias escritas a mano que no se reconocen, cita de USDA y aviso de revisión pendiente.
+  - Sin hacer: registrar lo comido, marcar comidas, agua, guardar los cambios (viven en memoria).
+  - Decisiones del agente: el mes se cuenta en bloques de 28 días desde el lunes de la semana en que se fijó el objetivo, y la semilla sale de ese día, para que el menú no cambie al abrir la pantalla.
+  - Lo que echa en falta en el motor: un motivo estructurado cuando faltan alimentos (hoy lee un texto libre), qué alergia o gusto deja una comida sin alimentos, y que `equivalentes` devuelva los gramos. Se resuelve cuando el revisor diga qué cambia del motor.
+  - Textos nuevos para el redactor en `src/pantallas/Dieta/textosDeDieta.ts`. Capturas en la carpeta auxiliar `scratchpad\dieta`.
+
 ### Siguiente (actualizado a las 13:26)
 1. A partir de las 18:00, con Fable: revisión científica del motor de dietas (`docs/motor-dieta.md`, apartado 14), de los 45 casos dudosos de la base de ejercicios y de los textos de salud pendientes del redactor (S1 a S13).
 2. Con el visto bueno: pantallas de la Fase 2 (Dieta).

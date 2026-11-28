@@ -22,6 +22,13 @@ import './Armazon.css';
 // La página de muestra se carga aparte: no forma parte de la app real y así no engorda su arranque.
 const Muestra = lazy(() => import('../Muestra/Muestra').then((modulo) => ({ default: modulo.Muestra })));
 
+// Pantallas de Dieta OCULTAS: solo existen en el servidor de desarrollo. En la compilación publicada
+// `import.meta.env.DEV` vale `false`, la rama se elimina y su código no llega a dist/. Se quitará esta
+// condición cuando el revisor científico apruebe el motor de dietas (docs/estado.md).
+const PantallaDieta = import.meta.env.DEV
+  ? lazy(() => import('../Dieta/PantallaDieta').then((modulo) => ({ default: modulo.PantallaDieta })))
+  : null;
+
 /** Horas a las que cambia el saludo de Hoy (04-voz-y-expertos.md, 4.1). */
 const HORA_DE_TARDE = 13;
 const HORA_DE_NOCHE = 21;
@@ -139,7 +146,11 @@ export function Armazon({ perfil, alRepetirCuestionario, alRestaurar }: ArmazonP
             animate={{ opacity: 1, y: 0, transition: mov.curva('rapida', 'entrar') }}
             exit={{ opacity: 0, transition: { duration: mov.t.dur.toque, ease: 'linear' } }}
           >
-            {vacio ? (
+            {pestana === 'dieta' && PantallaDieta ? (
+              <Suspense fallback={null}>
+                <PantallaDieta perfil={perfil} alRepetirCuestionario={alRepetirCuestionario} />
+              </Suspense>
+            ) : vacio ? (
               <EstadoVacio
                 icono={<vacio.icono className="icono icono--l" aria-hidden="true" />}
                 titulo={TODAVIA_NO_DISPONIBLE}

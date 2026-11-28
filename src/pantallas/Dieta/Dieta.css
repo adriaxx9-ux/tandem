@@ -1,0 +1,401 @@
+/*
+ * Pantallas de Dieta (ocultas en la versión publicada). Solo maquetación: todos los
+ * valores salen de tokens.css.
+ */
+
+.dieta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-16);
+  min-inline-size: 0;
+}
+
+.dieta > * {
+  flex: none;
+}
+
+.dieta__apoyo {
+  font: var(--tipo-secundario);
+  color: var(--color-texto-2);
+}
+
+.dieta__dia {
+  font: var(--tipo-titulo-2);
+  color: var(--color-texto);
+}
+
+.dieta__nota {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--esp-8);
+  font: var(--tipo-nota);
+  color: var(--color-texto-2);
+}
+
+.dieta__nota .icono {
+  margin-block-start: var(--esp-4);
+}
+
+.dieta__fuente {
+  font: var(--tipo-nota);
+  color: var(--color-texto-2);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+/* --- Avisos en bloque: revisión pendiente y textos sin reconocer --- */
+
+.dieta-revision,
+.dieta-aviso {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--esp-12);
+  padding: var(--esp-16);
+  border-radius: var(--radio-l);
+  background: var(--dom-tenue);
+  font: var(--tipo-secundario);
+  color: var(--color-texto);
+}
+
+.dieta-revision__icono,
+.dieta-aviso__icono {
+  margin-block-start: var(--esp-4);
+  color: var(--dom-trazo);
+}
+
+.dieta-aviso[data-dominio="neutro"] .dieta-aviso__icono {
+  color: var(--color-texto-2);
+}
+
+.dieta-revision__texto,
+.dieta-aviso__texto {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-4);
+  min-inline-size: 0;
+}
+
+.dieta-revision__texto strong,
+.dieta-aviso__texto strong {
+  font: var(--tipo-secundario-fuerte);
+}
+
+/* --- Carga --- */
+
+.dieta-carga {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--esp-12);
+  padding-block: var(--esp-48);
+  font: var(--tipo-cuerpo);
+  color: var(--color-texto-2);
+  animation: aparecer var(--mov-dur-rapida) linear;
+}
+
+/* --- Semana y tira de días --- */
+
+.dieta-semana {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--esp-8);
+}
+
+.dieta-semana__texto {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-inline-size: 0;
+  text-align: center;
+}
+
+.dieta-semana__titulo {
+  font: var(--tipo-cuerpo-fuerte);
+  color: var(--color-texto);
+}
+
+.dieta-semana__rango {
+  font: var(--tipo-secundario);
+  color: var(--color-texto-2);
+}
+
+.dieta-tira {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--esp-4);
+}
+
+.dieta-tira__dia {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--esp-4);
+  min-inline-size: 0;
+  min-block-size: var(--fila-alto-min);
+  padding-block: var(--esp-8);
+  border-radius: var(--radio-m);
+  background: var(--color-superficie-1);
+  box-shadow: inset 0 0 0 var(--grosor-filete) var(--color-borde);
+  color: var(--color-texto);
+  transition: background-color var(--mov-dur-rapida) linear, color var(--mov-dur-rapida) linear;
+}
+
+/* Hoy: contorno además del rótulo «hoy» (la señal no depende solo del color). */
+.dieta-tira__dia[data-hoy] {
+  box-shadow: inset 0 0 0 var(--grosor-contorno) var(--color-nutricion-trazo);
+}
+
+.dieta-tira__dia[aria-pressed="true"] {
+  background: var(--color-nutricion);
+  box-shadow: none;
+  color: var(--color-nutricion-sobre);
+}
+
+.dieta-tira__semana {
+  font: var(--tipo-nota-fuerte);
+  color: inherit;
+  opacity: 1;
+}
+
+.dieta-tira__dia:not([aria-pressed="true"]) .dieta-tira__semana {
+  color: var(--color-texto-2);
+}
+
+.dieta-tira__numero {
+  font: var(--tipo-cifra-fila);
+  font-variant-numeric: var(--cifra-numeros);
+}
+
+/* --- Resumen del día --- */
+
+.dieta-resumen .tarjeta__contenido {
+  gap: var(--esp-20);
+}
+
+.dieta-resumen__heroe {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--esp-8);
+  padding-block-start: var(--esp-8);
+}
+
+.dieta-resumen__objetivo {
+  font: var(--tipo-secundario);
+  color: var(--color-texto-2);
+}
+
+.dieta-resumen__barras {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-16);
+}
+
+/* --- Comida --- */
+
+.dieta-comida .tarjeta__contenido {
+  gap: var(--esp-8);
+}
+
+.dieta-comida__cabecera {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--esp-8);
+}
+
+.dieta-comida__titulo {
+  font: var(--tipo-titulo-2);
+  color: var(--color-texto);
+}
+
+.dieta-comida__kcal {
+  margin-inline-start: auto;
+}
+
+.dieta-comida__apoyo {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--esp-12);
+  font: var(--tipo-nota);
+  color: var(--color-texto-2);
+}
+
+.dieta-comida__cambiar {
+  align-self: flex-start;
+  margin-block-start: var(--esp-8);
+}
+
+.dieta-alimentos,
+.dieta-opciones {
+  display: flex;
+  flex-direction: column;
+}
+
+.dieta-alimentos > li + li,
+.dieta-opciones > li + li {
+  border-block-start: var(--grosor-filete) solid var(--color-borde);
+}
+
+/* Fila de alimento: pulsable, abre «Cambiar alimento». */
+.dieta-alimento {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--esp-12);
+  inline-size: 100%;
+  min-block-size: var(--fila-alto-min);
+  padding-block: var(--esp-8);
+  text-align: start;
+}
+
+.dieta-alimento::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radio-s);
+  background: var(--color-pulsado);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--mov-dur-toque) linear;
+}
+
+.dieta-alimento[data-pulsado]::after {
+  opacity: 1;
+}
+
+.dieta-alimento__textos {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+
+.dieta-alimento__nombre {
+  font: var(--tipo-cuerpo);
+  color: var(--color-texto);
+}
+
+.dieta-alimento__estado {
+  font: var(--tipo-nota);
+  color: var(--color-texto-2);
+}
+
+.dieta-alimento__icono {
+  color: var(--color-texto-3);
+}
+
+/* --- Tarjeta de la lista de la compra --- */
+
+.dieta-compra {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-12);
+}
+
+.dieta-compra__icono {
+  color: var(--color-nutricion-trazo);
+}
+
+.dieta-compra__textos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-4);
+  min-inline-size: 0;
+}
+
+/* --- Hojas --- */
+
+.dieta-hoja {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-12);
+  padding-block-end: var(--esp-8);
+}
+
+.dieta-hoja__subtitulo {
+  font: var(--tipo-secundario-fuerte);
+  color: var(--color-texto-2);
+}
+
+.dieta-hoja__intro {
+  font: var(--tipo-secundario);
+  color: var(--color-texto-2);
+}
+
+.dieta-hoja__mas {
+  align-self: center;
+}
+
+.dieta-compra__grupo {
+  display: flex;
+  flex-direction: column;
+}
+
+.dieta-compra__titulo {
+  padding-block: var(--esp-8) var(--esp-4);
+  font: var(--tipo-etiqueta);
+  text-transform: uppercase;
+  letter-spacing: var(--texto-etiqueta-espaciado);
+  color: var(--color-texto-2);
+}
+
+.dieta-compra__fila {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-12);
+  min-block-size: var(--fila-alto-min);
+}
+
+.dieta-compra__fila + .dieta-compra__fila {
+  border-block-start: var(--grosor-filete) solid var(--color-borde);
+}
+
+.dieta-compra__fila[data-marcado] .dieta-alimento__textos,
+.dieta-compra__fila[data-marcado] .cifra {
+  opacity: var(--opacidad-atenuado);
+}
+
+/* --- Sin plan --- */
+
+.dieta-sin-plan {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--esp-12);
+  padding: var(--esp-32) var(--esp-20);
+  border-radius: var(--radio-l);
+  background: var(--color-superficie-1);
+  border: var(--grosor-filete) solid var(--color-borde);
+  text-align: center;
+  --superficie-actual: var(--color-superficie-1);
+  --superficie-hijo: var(--color-superficie-2);
+}
+
+.dieta-sin-plan__icono {
+  color: var(--color-texto-3);
+}
+
+.dieta-sin-plan__titulo {
+  font: var(--tipo-titulo-2);
+  color: var(--color-texto);
+}
+
+.dieta-sin-plan__texto {
+  max-inline-size: var(--vacio-ancho-max);
+  font: var(--tipo-cuerpo);
+  color: var(--color-texto-2);
+}
+
+.dieta-sin-plan .dieta-aviso {
+  align-self: stretch;
+  text-align: start;
+}
+
+.dieta-sin-plan__accion {
+  align-self: stretch;
+  margin-block-start: var(--esp-8);
+}
