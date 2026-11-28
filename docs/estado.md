@@ -65,6 +65,12 @@ El propietario se fue después, pidiendo no parar de trabajar hasta la renovaci�
   - Lo que el agente echa en falta en el motor, para la revisión: con carga provisional da dos márgenes distintos para la misma serie; sin registros el calendario puede empezar en la semana 3 del bloque (quizá lo prudente sea la 1); no hay función que rehaga los avisos tras cambiar un ejercicio; `index.ts` no exporta fechas, `SEMANAS_POR_BLOQUE` ni `volumenDe`.
   - **Riesgo a resolver antes de publicar el modo sesión:** la recarga automática al actualizarse la app (`src/main.tsx`) puede cortar una sesión a medias.
   - Sin verificar en iPhone: Wake Lock en la app instalada, sonido con la pantalla bloqueada (iOS no lo permite; el descanso se recalcula al volver).
+- 16:49 (hora leída). Publicado el commit `00eb781` con las pantallas de Entreno ocultas; GitHub sin errores. No se lanza nada más hasta las 18:00 para no tener agentes a medias cuando empiece la revisión científica. La reanudación de las 18:07 se ha reprogramado con instrucciones actualizadas: revisión científica con Fable en tres encargos seguidos (motor de dietas y base de alimentos; motor de entrenamiento y base de ejercicios; textos de salud y decisiones pendientes).
+- 16:50 (hora leída). Sin agentes en marcha y nada que integrar; se espera a las 18:00 a propósito.
+- 17:07 (hora leída). Igual: nada que integrar.
+- 17:27 (hora leída). Igual: nada que integrar.
+- 17:47 (hora leída). Igual: nada que integrar.
+- 18:07 (hora leída). **Cupo renovado** (Fable y general al 0 %, siguiente renovación el 5 de diciembre a las 18:00). Canceladas la reanudación periódica y la de las 18:07, porque su trabajo se ha empezado ya. Lanzado el agente `revisor-cientifico` con Fable para el primer encargo: motor de dietas (apartado 14 de `docs/motor-dieta.md`) y los 72 casos dudosos de la base de alimentos. Después irán, de uno en uno, el motor de entrenamiento con la base de ejercicios y los textos de salud. Ya no hay reanudación programada: cada entrega del revisor despierta la sesión.
 
 ### Siguiente (actualizado a las 13:26)
 1. A partir de las 18:00, con Fable: revisión científica del motor de dietas (`docs/motor-dieta.md`, apartado 14), de los 45 casos dudosos de la base de ejercicios y de los textos de salud pendientes del redactor (S1 a S13).
