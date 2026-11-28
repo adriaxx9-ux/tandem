@@ -17,6 +17,7 @@ import {
   sesionDelDia,
 } from './entrenoDePerfil';
 import { seriesDeLaSesion, seriesQueQuedan, siguientePosicion } from './sesionEnCurso';
+import { textoSinPlan, textosDeAvisos } from './textosDeEntreno';
 
 let catalogo: CatalogoDeEjercicios;
 
@@ -37,26 +38,29 @@ function planDe(perfil: Perfil, hoy = HOY) {
 }
 
 describe('bloque de cuatro semanas y semilla', () => {
-  it('sin fecha de inicio del objetivo, cuenta semanas desde el lunes de referencia', () => {
-    // Del lunes 5 de enero al lunes 23 de noviembre de 2026 van 46 semanas: 11 bloques (44) y 2 semanas más.
+  it('la primera vez es la semana 0 y, sin sesiones registradas, no avanza aunque pase el tiempo (E6)', () => {
     expect(bloqueDeHoy(PERFIL_DE_PRUEBA, HOY)).toEqual({
-      inicio: '2026-11-09',
-      semanaDelBloque: 2,
+      inicio: LUNES_DE_REFERENCIA,
+      bloques: 0,
+      semanaDelBloque: 0,
       fechaLunes: '2026-11-23',
       diaDeHoy: 'sab',
     });
-    expect(bloqueDeHoy(PERFIL_DE_PRUEBA, LUNES_DE_REFERENCIA).semanaDelBloque).toBe(0);
+    for (const dia of ['2026-11-23', '2026-12-14', '2027-03-01']) expect(bloqueDeHoy(PERFIL_DE_PRUEBA, dia).semanaDelBloque).toBe(0);
   });
 
-  it('con fecha de inicio, el bloque empieza el lunes de esa semana y la cuarta es la de descarga', () => {
+  it('con semanas hechas avanza como dice el motor, y la cuarta es la de descarga', () => {
     const perfil: Perfil = { ...PERFIL_DE_PRUEBA, objetivo: { ...PERFIL_DE_PRUEBA.objetivo, fechaInicio: '2026-11-25' } };
+    const hecha = { previstas: 3, hechas: 3 };
     expect(bloqueDeHoy(perfil, HOY)).toMatchObject({ inicio: '2026-11-23', semanaDelBloque: 0 });
-    expect(bloqueDeHoy(perfil, '2026-12-14')).toMatchObject({ inicio: '2026-11-23', semanaDelBloque: 3 });
-    expect(bloqueDeHoy(perfil, '2026-12-21')).toMatchObject({ inicio: '2026-12-21', semanaDelBloque: 0 });
+    expect(bloqueDeHoy(perfil, '2026-12-14', [hecha, hecha, hecha])).toMatchObject({ semanaDelBloque: 3, bloques: 0 });
+    expect(bloqueDeHoy(perfil, '2026-12-21', [hecha, hecha, hecha, hecha])).toMatchObject({ semanaDelBloque: 0, bloques: 1 });
+    expect(bloqueDeHoy(perfil, '2026-12-21', [hecha, { previstas: 3, hechas: 0 }, hecha])).toMatchObject({ semanaDelBloque: 2 });
   });
 
-  it('la semilla es la fecha de inicio del bloque escrita como número', () => {
+  it('la semilla es el lunes de inicio escrito como número, más los bloques terminados', () => {
     expect(semillaDelBloque('2026-11-09')).toBe(20261109);
+    expect(semillaDelBloque('2026-11-09', 2)).toBe(20261111);
   });
 });
 
@@ -64,8 +68,8 @@ describe('plan del perfil de prueba', () => {
   it('da un plan que cumple las garantías del motor', () => {
     const plan = planDe(PERFIL_DE_PRUEBA);
     expect(problemasDeLaSemana(plan.contexto, plan.semana)).toEqual([]);
-    expect(plan.semana.semilla).toBe(20261109);
-    expect(plan.semana.semanaDelBloque).toBe(2);
+    expect(plan.semana.semilla).toBe(20260105);
+    expect(plan.semana.semanaDelBloque).toBe(0);
     expect(plan.semana.fechaLunes).toBe('2026-11-23');
     // Lunes, miércoles y viernes de fuerza, como pide el perfil.
     expect(plan.semana.sesiones.filter(esDeFuerza).map((s) => s.dia)).toEqual(['lun', 'mie', 'vie']);
@@ -85,16 +89,60 @@ describe('plan del perfil de prueba', () => {
     expect(lunes.bloque.diaDeHoy).toBe('lun');
   });
 
-  it('dentro de un bloque se conservan los ejercicios, y la descarga baja las series', () => {
+  it('sin registros, semanas después el plan es el mismo: no se adelanta ni cambia de ejercicios', () => {
     const perfil: Perfil = { ...PERFIL_DE_PRUEBA, objetivo: { ...PERFIL_DE_PRUEBA.objetivo, fechaInicio: '2026-11-25' } };
-    const carga = planDe(perfil, '2026-11-25');
-    const descarga = planDe(perfil, '2026-12-16');
-    expect(descarga.semana.descarga).toBe(true);
-    const ids = (p: typeof carga) => p.semana.sesiones.flatMap((s) => s.ejercicios.map((e) => e.ejercicioId));
-    expect(ids(descarga)).toEqual(ids(carga));
-    const series = (p: typeof carga) => p.semana.sesiones.reduce((n, s) => n + seriesDeLaSesion(s), 0);
-    expect(series(descarga)).toBeLessThan(series(carga));
-    expect(problemasDeLaSemana(descarga.contexto, descarga.semana)).toEqual([]);
+    const antes = planDe(perfil, '2026-11-25');
+    const despues = planDe(perfil, '2026-12-16');
+    expect(despues.semana.descarga).toBe(false);
+    expect(despues.semana.semanaDelBloque).toBe(0);
+    const ids = (p: typeof antes) => p.semana.sesiones.flatMap((s) => s.ejercicios.map((e) => e.ejercicioId));
+    expect(ids(despues)).toEqual(ids(antes));
+    const series = (p: typeof antes) => p.semana.sesiones.reduce((n, s) => n + seriesDeLaSesion(s), 0);
+    expect(series(despues)).toBe(series(antes));
+    expect(problemasDeLaSemana(despues.contexto, despues.semana)).toEqual([]);
+  });
+
+  it('las cargas a elegir dan un solo margen por serie (E4)', () => {
+    const plan = planDe(PERFIL_DE_PRUEBA);
+    for (const e of plan.semana.sesiones.flatMap((s) => s.ejercicios)) {
+      if (e.carga.tipo === 'por-elegir') expect(e.carga.rirMinimo).toBe(e.rir);
+    }
+  });
+});
+
+describe('textos de seguridad (TE1, TE2, TE4)', () => {
+  it('sin plan por una limitación de profesional, se dice cuál y que el ejercicio también necesita criterio profesional', () => {
+    const r = entrenoDePerfil(conEntreno({ limitaciones: ['embarazada de 5 meses'] }), HOY, catalogo);
+    expect(r).toMatchObject({ ok: false, motivo: 'requiere-profesional', limitacionesDeProfesional: ['embarazada de 5 meses'] });
+    if (r.ok) return;
+    const t = textoSinPlan(r.motivo, r.limitacionesDeProfesional);
+    expect(t.parrafos.join(' ')).toContain('«embarazada de 5 meses»');
+    expect(t.parrafos.join(' ')).toContain('No significa que no debas moverte');
+    expect(textoSinPlan('requiere-profesional').parrafos.join(' ')).toContain('también para el ejercicio');
+  });
+
+  it('con una zona limitada se enseña qué se ha quitado y que el plan no trata la lesión', () => {
+    const plan = planDe(conEntreno({ limitaciones: ['rodilla'] }));
+    const quitados = plan.contexto.quitadosPorZona.map((q) => ({ zona: q.zona, nombres: q.ejercicios.map((e) => e.nombre) }));
+    const avisos = textosDeAvisos(ordenarAvisos(plan.semana.avisos), true, quitados);
+    const profesional = avisos.find((a) => a.clave === 'profesional')?.texto ?? '';
+    expect(profesional).toMatch(/Por la rodilla se han quitado \d+ ejercicios/);
+    expect(profesional).toContain('El plan no trata ninguna lesión');
+    expect(avisos.find((a) => a.clave === 'prudente')).toBeDefined();
+  });
+
+  it('con cargas a elegir se explica la toma de contacto y qué es el margen', () => {
+    const plan = planDe(PERFIL_DE_PRUEBA);
+    const cargas = textosDeAvisos(ordenarAvisos(plan.semana.avisos)).find((a) => a.clave === 'cargas')?.texto ?? '';
+    expect(cargas).toContain('toma de contacto');
+    expect(cargas).toContain('repeticiones que aún podrías hacer');
+  });
+
+  it('zona media y gemelos cortos por tiempo no se avisan cada semana (RE8)', () => {
+    const plan = planDe(PERFIL_DE_PRUEBA);
+    for (const v of ordenarAvisos(plan.semana.avisos).volumenBajo) {
+      if (v.causa === 'tiempo-o-topes') expect(['abdomen', 'gemelos']).not.toContain(v.grupo);
+    }
   });
 });
 
@@ -115,7 +163,13 @@ describe('sin plan', () => {
   it('sin ningún ejercicio de fuerza posible no hay plan, y se devuelve lo que no se ha reconocido', () => {
     const soloCardio = { ejercicios: catalogo.ejercicios.filter((e) => e.tipo !== 'fuerza') };
     const r = entrenoDePerfil(conEntreno({ material: ['TRX'], limitaciones: ['zarzaparrilla'] }), HOY, soloCardio);
-    expect(r).toEqual({ ok: false, motivo: 'sin-ejercicios', detalle: expect.any(String), sinReconocer: { material: ['TRX'], limitaciones: ['zarzaparrilla'] } });
+    expect(r).toEqual({
+      ok: false,
+      motivo: 'sin-ejercicios',
+      detalle: expect.any(String),
+      sinReconocer: { material: ['TRX'], limitaciones: ['zarzaparrilla'] },
+      limitacionesDeProfesional: [],
+    });
   });
 
   it('una limitación que no se reconoce pone el plan en modo prudente y se devuelve para avisar', () => {

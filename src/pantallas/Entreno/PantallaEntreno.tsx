@@ -98,7 +98,7 @@ function SinPlan({
   entreno: Extract<EntrenoDePerfil, { ok: false }>;
   alRepetirCuestionario: () => void;
 }) {
-  const texto = textoSinPlan(entreno.motivo);
+  const texto = textoSinPlan(entreno.motivo, entreno.limitacionesDeProfesional);
   // Con «requiere profesional» no se habla de material: el motivo es otro.
   const avisos = entreno.motivo === 'requiere-profesional' ? [] : avisosSinPlan(entreno.sinReconocer);
   return (

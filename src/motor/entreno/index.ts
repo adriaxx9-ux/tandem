@@ -28,7 +28,14 @@ export {
   type PatronDePrueba,
 } from './prueba';
 export { generarSemana, elegirDiasDeFuerza, type OpcionesDeSemana, type ResultadoDeSemana } from './generador';
-export { sugerirCarga, evaluarRegistro, siguienteSemanaDelBloque, type CargaSugerida, type SiguienteSemana } from './progresion';
+export {
+  sugerirCarga,
+  evaluarRegistro,
+  siguienteSemanaDelBloque,
+  semanaDelBloqueSegunLoHecho,
+  type CargaSugerida,
+  type SiguienteSemana,
+} from './progresion';
 export { ajustarPorRecuperacion, semaforoDe, ESCALA_DE_ENERGIA, type EstadoDelDia, type Semaforo } from './recuperacion';
 export {
   equivalentesDe,
@@ -41,5 +48,5 @@ export {
 export { problemasDeLaSemana } from './garantias';
 export { estimar1RM, cargaPara, porcentajeDe1RM } from './rm';
 export { interpretarMaterial, sePuedeHacer } from './material';
-export { interpretarLimitaciones, ZONAS, type Zona } from './limitaciones';
+export { interpretarLimitaciones, ZONAS, type Zona, type LimitacionesInterpretadas } from './limitaciones';
 export { minutosDeSesion } from './tiempos';

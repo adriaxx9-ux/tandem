@@ -5,12 +5,14 @@ import {
   FRACCION_MAXIMA_PENDIENTE,
   FRACCION_MINIMA_PENDIENTE,
   equivalentes,
+  problemasDelCambio,
   reajustarDia,
   sustituirAlimento,
   sustituirComida,
 } from './cambios';
+import { problemasDeFrecuencia } from './frecuencias';
 import { problemasDelDia } from './garantias';
-import { generarDia, prepararDieta, type ContextoDeDieta } from './generador';
+import { generarDia, generarPlanMensual, prepararDieta, type ContextoDeDieta } from './generador';
 import { fuera, intervalosDeComida } from './tolerancia';
 import type { DiaDeDieta, ObjetivoDiario, PreferenciasDeComida } from './tipos';
 
@@ -110,6 +112,75 @@ describe('sustituir un alimento', () => {
     const d = dia(contexto, 2);
     const c = d.comidas[0]!.componentes[0]!;
     expect(sustituirAlimento(contexto, d, { comida: 0, componente: 0, alimentoId: c.alimentoId })).toEqual({ ok: true, dia: d });
+  });
+});
+
+describe('cambios y límites de salud de la semana (D5, D6, D8)', () => {
+  const plan = generarPlanMensual(contexto, { semilla: 11 });
+  if (!plan.ok) throw new Error(plan.motivo);
+  const dias = plan.plan.semanas.flatMap((s) => s.dias);
+
+  it('con el resto del plan como entorno, ningún cambio de alimento rompe los límites de 7 días ni la fruta y verdura', { timeout: 120_000 }, () => {
+    let cambios = 0;
+    for (const indice of [3, 10, 17]) {
+      const d = dias[indice]!;
+      d.comidas.forEach((comida, m) => {
+        comida.componentes.forEach((componente, c) => {
+          if (componente.papel !== 'proteina' && componente.papel !== 'verdura' && componente.papel !== 'fruta') return;
+          const lista = equivalentes(contexto, d, { comida: m, componente: c }, dias);
+          if (!Array.isArray(lista)) throw new Error(lista.motivo);
+          for (const { alimentoId } of lista) {
+            const r = sustituirAlimento(contexto, d, { comida: m, componente: c, alimentoId }, dias);
+            if (!r.ok) throw new Error(`${alimentoId}: ${r.motivo}`);
+            cambios++;
+            expect(problemasDelDia(contexto, r.dia)).toEqual([]);
+            const nuevos = dias.map((x) => (x.indice === indice ? r.dia : x));
+            expect(problemasDeFrecuencia(nuevos), `${componente.alimentoId} → ${alimentoId}`).toEqual([]);
+          }
+        });
+      });
+    }
+    expect(cambios).toBeGreaterThan(20);
+  });
+
+  it('no deja meter una cuarta carne roja en 7 días, pero sí otras proteínas', () => {
+    const esRoja = (id: string) => /^(ternera|cerdo|cordero)-/.test(id);
+    const sinRoja = (x: DiaDeDieta) => !x.comidas.some((c) => c.componentes.some((y) => esRoja(y.alimentoId)));
+    const d = dias.find((x) => x.indice >= 3 && sinRoja(x))!;
+    // Los tres días de antes, sin carne roja salvo tres platos de 100 g que se añaden a mano.
+    const conRoja = (x: DiaDeDieta, cuantas: number): DiaDeDieta => ({
+      ...x,
+      comidas: x.comidas.map((c, k) => ({
+        ...c,
+        componentes: [
+          ...c.componentes.filter((y) => !esRoja(y.alimentoId)),
+          ...(k < cuantas ? [{ ...c.componentes[0]!, alimentoId: 'ternera-filete-crudo', gramos: 100, papel: 'proteina' as const, contexto: 'principal' as const }] : []),
+        ],
+      })),
+    });
+    const entorno = [conRoja(dias[d.indice - 3]!, 2), conRoja(dias[d.indice - 2]!, 1), conRoja(dias[d.indice - 1]!, 0)];
+    expect(problemasDeFrecuencia([...entorno, d])).toEqual([]);
+    const m = d.comidas.findIndex((c) => c.momento === 'comida');
+    const c = d.comidas[m]!.componentes.findIndex((x) => x.papel === 'proteina' && x.contexto === 'principal');
+    for (const alimentoId of ['ternera-filete-crudo', 'cerdo-lomo-crudo']) {
+      expect(sustituirAlimento(contexto, d, { comida: m, componente: c, alimentoId }, entorno), alimentoId).toMatchObject({
+        ok: false,
+        motivo: 'cambio-no-cuadra',
+      });
+      // Sin el entorno, el mismo cambio sí cabe (solo se mira el propio día).
+      expect(sustituirAlimento(contexto, d, { comida: m, componente: c, alimentoId }).ok, alimentoId).toBe(true);
+    }
+    const lista = equivalentes(contexto, d, { comida: m, componente: c }, entorno);
+    if (!Array.isArray(lista)) throw new Error(lista.motivo);
+    expect(lista.length).toBeGreaterThan(3);
+    expect(lista.some((x) => esRoja(x.alimentoId))).toBe(false);
+  });
+
+  it('problemasDelCambio señala un día con menos de 400 g de fruta y verdura', () => {
+    const d = dias[0]!;
+    const sinFruta: DiaDeDieta = { ...d, comidas: d.comidas.map((c) => ({ ...c, componentes: c.componentes.filter((x) => x.papel !== 'fruta') })) };
+    expect(problemasDelCambio(d, dias)).toEqual([]);
+    expect(problemasDelCambio(sinFruta, dias)).toContain('fruta y verdura por debajo del mínimo');
   });
 });
 

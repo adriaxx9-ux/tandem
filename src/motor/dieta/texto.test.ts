@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import datos from '../../datos/alimentos/alimentos.json';
 import { crearCatalogo } from '../../datos/alimentos/base';
-import { coincide, normalizar, variantes } from './texto';
+import { coincide, normalizar, trozos, variantes } from './texto';
 
 const catalogo = crearCatalogo(datos);
 const alimento = (id: string) => {
@@ -68,5 +68,66 @@ describe('coincidencias con alimentos', () => {
 
   it('un texto que no es ningún alimento no coincide con nada', () => {
     expect(queCoinciden('xyzzy')).toEqual([]);
+  });
+});
+
+describe('partir lo escrito en trozos (docs/referencias.md, 17, D2)', () => {
+  it('por comas, punto y coma, barras, «y», «e», «o» y «u»', () => {
+    expect(trozos('pescado y marisco')).toEqual(['pescado', 'marisco']);
+    expect(trozos('kiwi, fresa / piña o mango')).toEqual(['kiwi', 'fresa', 'piña', 'mango']);
+    expect(trozos('Soja e higos; ostras u otros')).toEqual(['Soja', 'higos', 'ostras', 'otros']);
+    expect(trozos('leche de vaca')).toEqual(['leche de vaca']);
+    expect(trozos(' , ')).toEqual([]);
+  });
+
+  it('basta con que coincida un trozo', () => {
+    expect(coincide(alimento('gambas-crudas'), 'pescado y marisco')).toBe(true);
+    expect(coincide(alimento('bacalao-fresco-crudo'), 'pescado y marisco')).toBe(true);
+    expect(coincide(alimento('kiwi'), 'fresas/kiwi')).toBe(true);
+  });
+});
+
+describe('fugas de alergias encontradas por el revisor (docs/referencias.md, 17)', () => {
+  // Cada texto debe quitar estos alimentos de los menús. Antes de D2 no quitaban nada o casi nada.
+  const casos: [string, string[]][] = [
+    ['nuez', ['nueces', 'almendras', 'avellanas', 'anacardos', 'pistachos', 'bebida-de-almendra']],
+    ['Nueces', ['nueces', 'almendras']],
+    ['melocotón', ['melocoton', 'nectarina']],
+    ['nectarina', ['melocoton', 'nectarina']],
+    ['cereales', ['pan-de-barra', 'pasta-seca', 'copos-de-avena', 'cuscus-seco', 'bulgur-seco']],
+    ['celíaca', ['pan-de-barra', 'pasta-seca', 'bebida-de-avena']],
+    ['frutos de cáscara', ['nueces', 'almendras', 'pistachos']],
+    ['caseína', ['leche-semidesnatada', 'yogur-natural', 'queso-cottage']],
+    ['proteína de leche', ['leche-semidesnatada', 'yogur-griego-2']],
+    ['leche de vaca', ['leche-entera', 'yogur-natural-desnatado']],
+    ['APLV', ['leche-desnatada', 'queso-cottage-desnatado']],
+    ['pescado y marisco', ['bacalao-fresco-crudo', 'salmon-crudo', 'gambas-crudas', 'mejillones-crudos', 'calamar-crudo']],
+    ['cefalópodos', ['calamar-crudo', 'sepia-cruda']],
+    ['lupino', ['altramuces-cocidos']],
+    ['cacahuate', ['cacahuetes-tostados', 'crema-de-cacahuete']],
+    ['soya', ['tofu-firme', 'bebida-de-soja', 'edamame-cocido']],
+    ['ajonjolí', ['hummus']],
+    ['cebada', ['pan-de-barra']],
+    ['espelta', ['pasta-seca']],
+    ['avena', ['copos-de-avena', 'bebida-de-avena', 'pan-de-barra']],
+    ['legumbres', ['lentejas-secas', 'cacahuetes-tostados', 'tofu-firme', 'altramuces-cocidos']],
+  ];
+  for (const [texto, esperados] of casos) {
+    it(`«${texto}» quita ${esperados.join(', ')}`, () => {
+      const quitados = queCoinciden(texto);
+      for (const id of esperados) expect(quitados, id).toContain(id);
+    });
+  }
+
+  it('el cacahuete no quita los frutos de cáscara: son alérgenos distintos (anexo II)', () => {
+    expect(coincide(alimento('nueces'), 'cacahuete')).toBe(false);
+    expect(coincide(alimento('almendras'), 'cacahuete')).toBe(false);
+  });
+
+  it('con «por palabras», una frase con una palabra de grupo dentro también coincide', () => {
+    expect(coincide(alimento('yogur-natural'), 'alergia a la leche', { porPalabras: true })).toBe(true);
+    expect(coincide(alimento('pan-de-barra'), 'intolerancia al trigo', { porPalabras: true })).toBe(true);
+    // Para los gustos se exige la frase: así «no me gusta la leche condensada» no quita todo lo lácteo.
+    expect(coincide(alimento('yogur-natural'), 'alergia a la leche')).toBe(false);
   });
 });

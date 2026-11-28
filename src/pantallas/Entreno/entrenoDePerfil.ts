@@ -20,6 +20,7 @@ import {
   interpretarMaterial,
   moverSesion,
   prepararEntreno,
+  semanaDelBloqueSegunLoHecho,
   type AvisoDeEntreno,
   type CatalogoDeEntreno,
   type ContextoDeEntreno,
@@ -33,7 +34,7 @@ import {
 } from '../../motor/entreno';
 // No están en el punto de entrada del motor: fechas sin reloj, duración del bloque y recuento
 // de series. Son código puro del propio motor.
-import { diaDeLaSemana, diasEntre, sumarDias } from '../../motor/entreno/fechas';
+import { diaDeLaSemana, sumarDias } from '../../motor/entreno/fechas';
 import { SEMANAS_POR_BLOQUE } from '../../motor/entreno/prescripcion';
 import { volumenDe } from '../../motor/entreno/volumen';
 
@@ -48,9 +49,11 @@ export const LUNES_DE_REFERENCIA = '2026-01-05';
 
 /** Qué semana del bloque toca hoy. */
 export interface BloqueDeHoy {
-  /** Lunes en que empezó el bloque de cuatro semanas (AAAA-MM-DD). */
+  /** Lunes desde el que se cuenta el plan (AAAA-MM-DD): el de la semana en que se fijó el objetivo, o el de referencia. */
   inicio: string;
-  /** 0, 1 y 2: semanas de carga; 3: descarga (la decide el motor). */
+  /** Bloques de cuatro semanas ya terminados con sesiones registradas (cambian la semilla). */
+  bloques: number;
+  /** 0, 1 y 2: semanas de carga; 3: descarga (la decide el motor con lo hecho). */
   semanaDelBloque: number;
   /** Lunes de la semana de hoy. */
   fechaLunes: string;
@@ -61,28 +64,28 @@ function lunesDe(fecha: string): string {
   return sumarDias(fecha, -diaDeLaSemana(fecha));
 }
 
-/**
- * Los bloques empiezan el lunes de la semana en que se fijó el objetivo (o el lunes de
- * referencia) y se suceden cada cuatro semanas, por calendario. Todavía no se registra nada,
- * así que el bloque no puede adaptarse a lo hecho (`siguienteSemanaDelBloque`): cuando se
- * guarden las sesiones, esto debe pasar a contar semanas hechas.
- */
-export function bloqueDeHoy(perfil: Perfil, hoy: string): BloqueDeHoy {
-  const ancla = lunesDe(perfil.objetivo.fechaInicio ?? LUNES_DE_REFERENCIA);
-  const fechaLunes = lunesDe(hoy);
-  const semanas = Math.floor(diasEntre(ancla, fechaLunes) / DIAS_POR_SEMANA);
-  const bloques = Math.floor(semanas / SEMANAS_POR_BLOQUE);
-  return {
-    inicio: sumarDias(ancla, bloques * DIAS_DEL_BLOQUE),
-    semanaDelBloque: semanas - bloques * SEMANAS_POR_BLOQUE,
-    fechaLunes,
-    diaDeHoy: DIAS[diaDeLaSemana(hoy)] ?? 'lun',
-  };
+/** Lo hecho en una semana pasada: sesiones previstas y sesiones registradas. */
+export interface SemanaHecha {
+  previstas: number;
+  hechas: number;
 }
 
-/** Semilla estable: el primer día del bloque escrito como número (2026-11-23 → 20261123). */
-export function semillaDelBloque(inicio: string): number {
-  return Number(inicio.split('-').join(''));
+/**
+ * Qué semana del bloque toca hoy. La primera vez que se enseña el plan es la semana 0, y el
+ * bloque solo avanza con sesiones registradas (E6 del revisor; lo decide
+ * `semanaDelBloqueSegunLoHecho` del motor). Esta versión aún no guarda sesiones, así que sin
+ * `semanasHechas` el plan se queda en la semana 0 aunque pase el tiempo: es lo prudente.
+ */
+export function bloqueDeHoy(perfil: Perfil, hoy: string, semanasHechas: readonly SemanaHecha[] = []): BloqueDeHoy {
+  const inicio = lunesDe(perfil.objetivo.fechaInicio ?? LUNES_DE_REFERENCIA);
+  const fechaLunes = lunesDe(hoy);
+  const { semanaDelBloque, bloques } = semanaDelBloqueSegunLoHecho(semanasHechas);
+  return { inicio, bloques, semanaDelBloque, fechaLunes, diaDeHoy: DIAS[diaDeLaSemana(hoy)] ?? 'lun' };
+}
+
+/** Semilla estable: el lunes de inicio escrito como número (2026-11-23 → 20261123), más los bloques terminados. */
+export function semillaDelBloque(inicio: string, bloques = 0): number {
+  return Number(inicio.split('-').join('')) + bloques;
 }
 
 /** Lo que el usuario escribió y el motor no reconoce: la pantalla debe avisar. */
@@ -103,6 +106,8 @@ export type EntrenoDePerfil =
       motivo: MotivoSinPlan;
       detalle?: string;
       sinReconocer: TextosSinReconocer;
+      /** Con `requiere-profesional` por lo escrito en limitaciones: esos textos (E1). */
+      limitacionesDeProfesional: string[];
     };
 
 function sinReconocerDe(perfil: Perfil): TextosSinReconocer {
@@ -112,8 +117,14 @@ function sinReconocerDe(perfil: Perfil): TextosSinReconocer {
   };
 }
 
-function sinPlan(perfil: Perfil, motivo: MotivoSinPlan, detalle: string | undefined): EntrenoDePerfil {
-  return { ok: false, motivo, ...(detalle !== undefined ? { detalle } : {}), sinReconocer: sinReconocerDe(perfil) };
+function sinPlan(perfil: Perfil, motivo: MotivoSinPlan, detalle: string | undefined, limitaciones: readonly string[] = []): EntrenoDePerfil {
+  return {
+    ok: false,
+    motivo,
+    ...(detalle !== undefined ? { detalle } : {}),
+    sinReconocer: sinReconocerDe(perfil),
+    limitacionesDeProfesional: [...limitaciones],
+  };
 }
 
 /**
@@ -140,10 +151,10 @@ export function entrenoDePerfil(perfil: Perfil, hoy: string, catalogo: CatalogoD
       requiereProfesional: perfil.requiereProfesional,
     },
   });
-  if (!preparado.ok) return sinPlan(perfil, preparado.motivo, preparado.detalle);
+  if (!preparado.ok) return sinPlan(perfil, preparado.motivo, preparado.detalle, preparado.limitaciones);
 
   const generada = generarSemana(preparado.contexto, {
-    semilla: semillaDelBloque(bloque.inicio),
+    semilla: semillaDelBloque(bloque.inicio, bloque.bloques),
     semanaDelBloque: bloque.semanaDelBloque,
     fechaLunes: bloque.fechaLunes,
   });
@@ -171,6 +182,9 @@ export interface AvisosOrdenados {
   cargasProvisionales: number;
   diasSeguidos: [Dia, Dia][];
 }
+
+/** Grupos cuyo volumen bajo por falta de tiempo no se avisa (RE8). Las series siguen en la tabla de volumen. */
+export const GRUPOS_SIN_AVISO_POR_TIEMPO: readonly GrupoMuscular[] = ['abdomen', 'gemelos'];
 
 export function ordenarAvisos(avisos: readonly AvisoDeEntreno[]): AvisosOrdenados {
   const r: AvisosOrdenados = {
@@ -200,6 +214,9 @@ export function ordenarAvisos(avisos: readonly AvisoDeEntreno[]): AvisosOrdenado
         r.diasLimitados = { pedidos: a.pedidos, programados: a.programados };
         break;
       case 'volumen-bajo':
+        // RE8 del revisor: zona media y gemelos se quedan cortos casi siempre por tiempo; no se
+        // avisa cada semana. Sí se avisa si no hay ningún ejercicio posible para ellos.
+        if (a.causa === 'tiempo-o-topes' && GRUPOS_SIN_AVISO_POR_TIEMPO.includes(a.grupo)) break;
         r.volumenBajo.push(a);
         break;
       case 'hueco-sin-ejercicio':

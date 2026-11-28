@@ -25,6 +25,8 @@ interface HojaCambiarAlimentoProps {
   alCerrar: () => void;
   contexto: ContextoDeDieta;
   dia: DiaDeDieta;
+  /** Los días del plan, para que el cambio respete los límites de cada 7 días (carne roja, fiambres…). */
+  entorno: readonly DiaDeDieta[];
   posicion: PosicionDeAlimento;
   catalogo: CatalogoDeAlimentos;
   /** Recibe el día ya cambiado por el motor. */
@@ -43,21 +45,21 @@ interface Alternativa {
  * Hoja «Cambiar alimento»: los equivalentes que da el motor, del más parecido al menos, con
  * los gramos que tendría cada uno tras reajustar la comida. Todo lo calcula el motor.
  */
-export function HojaCambiarAlimento({ abierta, alCerrar, contexto, dia, posicion, catalogo, alElegir }: HojaCambiarAlimentoProps) {
+export function HojaCambiarAlimento({ abierta, alCerrar, contexto, dia, entorno, posicion, catalogo, alElegir }: HojaCambiarAlimentoProps) {
   const [todas, setTodas] = useState(false);
   const original = dia.comidas[posicion.comida]?.componentes[posicion.componente];
 
   const opciones = useMemo((): Alternativa[] => {
-    const lista = equivalentes(contexto, dia, posicion);
+    const lista = equivalentes(contexto, dia, posicion, entorno);
     if (!Array.isArray(lista)) return [];
     return lista.flatMap((e): Alternativa[] => {
-      const r = sustituirAlimento(contexto, dia, { ...posicion, alimentoId: e.alimentoId });
+      const r = sustituirAlimento(contexto, dia, { ...posicion, alimentoId: e.alimentoId }, entorno);
       if (!r.ok) return [];
       const nuevo = r.dia.comidas[posicion.comida]?.componentes.find((c) => c.alimentoId === e.alimentoId);
       const { nombre, estado } = nombreYEstado(catalogo, e.alimentoId, e.nombre);
       return [{ alimentoId: e.alimentoId, nombre, ...(estado ? { estado } : {}), dia: r.dia, ...(nuevo ? { gramos: nuevo.gramos } : {}) }];
     });
-  }, [contexto, dia, posicion, catalogo]);
+  }, [contexto, dia, entorno, posicion, catalogo]);
 
   const visibles = todas ? opciones : opciones.slice(0, ALTERNATIVAS_VISIBLES);
   const actual = original ? nombreYEstado(catalogo, original.alimentoId, original.nombre) : undefined;

@@ -102,11 +102,15 @@ test('recorre el primer arranque hasta el resultado y, al recargar, entra con el
   await page.getByLabel('Fecha deseada').fill(fechaDentroDe(14));
   await expect(page.getByText(/Ese plazo es demasiado corto/)).toBeVisible();
   await expect(page.getByRole('button', { name: 'Continuar', exact: true })).toBeDisabled();
-  // La salida de un toque es el plazo al ritmo recomendado, no el más corto que la app permite.
-  await expect(page.getByText(/El plazo más corto que la app permite es de unas \d+\s+semanas/)).toBeVisible();
+  // La salida de un toque es el plazo al ritmo recomendado, no el más corto que la app admite.
+  await expect(page.getByText(/El plazo más corto que la app admite es de unas \d+\s+semanas/)).toBeVisible();
   await expect(page.getByRole('button', { name: 'Usar el plazo seguro' })).toHaveCount(0);
-  await page.getByRole('button', { name: 'Usar el plazo recomendado' }).click();
-  await expect(page.getByText(/Plazo saludable/)).toBeVisible();
+  await page.getByRole('button', { name: 'Usar esa fecha' }).click();
+  // Ya no se dice «Plazo saludable»: el motor solo comprueba que el ritmo entra en lo que admite (apartado 19).
+  await expect(page.getByText(/Ese plazo entra en el ritmo que la app admite/)).toBeVisible();
+  await expect(page.getByText(/Plazo saludable/)).toHaveCount(0);
+  // Al ritmo recomendado no hay nota de ritmo rápido.
+  await expect(page.getByText(/Es más rápido que el ritmo recomendado/)).toHaveCount(0);
   await continuar(page);
 
   // Tramo C: comida.
@@ -247,9 +251,15 @@ async function llegarAlObjetivo(page: Page): Promise<void> {
 
 type PerfilDePrueba = typeof PERFIL_DE_PRUEBA;
 
-/** El perfil de prueba con una fecha deseada que no caduca con el paso de los días. */
+/**
+ * El perfil de prueba con una fecha deseada que no caduca con el paso de los días y fijada hoy:
+ * ni avisa de plazo terminado (F2) ni invita a repetir el cuestionario por ser antiguo (F4).
+ */
 function perfilConPlazoVigente(): PerfilDePrueba {
-  return { ...PERFIL_DE_PRUEBA, objetivo: { ...PERFIL_DE_PRUEBA.objetivo, fechaLimite: fechaDentroDe(200) } };
+  return {
+    ...PERFIL_DE_PRUEBA,
+    objetivo: { ...PERFIL_DE_PRUEBA.objetivo, fechaLimite: fechaDentroDe(200), fechaInicio: fechaDentroDe(0) },
+  };
 }
 
 /** Archivo de copia de seguridad con ese perfil (o sin perfil). */
@@ -365,9 +375,9 @@ test.describe('fallos encontrados por QA en la Fase 1', () => {
     await elegir(page, 'Perder grasa');
     await continuar(page);
 
-    // Antes aquí se pedía el peso deseado y la fecha, y se decía «Plazo saludable».
+    // Antes aquí se pedía el peso deseado y la fecha, y se valoraba el plazo.
     await estoyEn(page, '¿Tienes alguna alergia o intolerancia?');
-    await expect(page.getByText(/Plazo saludable/)).toHaveCount(0);
+    await expect(page.getByText(/Ese plazo entra en el ritmo que la app admite/)).toHaveCount(0);
   });
 
   test('I1: tras calcular el plan al repetir, ya no se ofrece «Salir sin cambiar nada»', async ({ page }) => {
@@ -467,14 +477,31 @@ test.describe('fallos menores de QA en la Fase 1', () => {
     await estoyEn(page, '¿Cuándo te gustaría llegar a tu peso deseado?');
     const fecha = page.getByLabel('Fecha deseada');
     await fecha.fill('9999-12-31');
-    // Antes decía «Plazo saludable» y dejaba continuar.
+    // Antes daba el plazo por bueno y dejaba continuar.
     await expect(page.getByText(/Esa fecha queda demasiado lejos/)).toBeVisible();
-    await expect(page.getByText(/Plazo saludable/)).toHaveCount(0);
+    await expect(page.getByText(/Ese plazo entra en el ritmo que la app admite/)).toHaveCount(0);
     await expect(botonContinuar(page)).toBeDisabled();
 
     await fecha.fill(fechaDentroDe(200));
     await expect(page.getByText(/Esa fecha queda demasiado lejos/)).toHaveCount(0);
-    await expect(page.getByText(/Plazo saludable/)).toBeVisible();
+    await expect(page.getByText(/Ese plazo entra en el ritmo que la app admite/)).toBeVisible();
+    await expect(botonContinuar(page)).toBeEnabled();
+  });
+
+  test('un plazo entre el ritmo recomendado y el máximo deja continuar, con una nota y no en verde', async ({ page }) => {
+    await llegarALaAltura(page);
+    await llegarAlObjetivo(page);
+    await elegir(page, 'Perder grasa');
+    await continuar(page);
+    await page.getByRole('textbox', { name: /Peso deseado/ }).fill('64');
+    await continuar(page);
+
+    // 6,5 kg de 70,5 en 14 semanas: un 0,66 % por semana, entre el recomendado (0,5 %) y el máximo (1 %).
+    await estoyEn(page, '¿Cuándo te gustaría llegar a tu peso deseado?');
+    await page.getByLabel('Fecha deseada').fill(fechaDentroDe(98));
+    const recuadro = page.getByRole('status').filter({ hasText: 'Ese plazo entra en el ritmo que la app admite' });
+    await expect(recuadro).toContainText(/Es más rápido que el ritmo recomendado: a ese ritmo, el plazo sería de unas \d+\s+semanas\./);
+    await expect(recuadro).toHaveAttribute('data-estado', 'nota');
     await expect(botonContinuar(page)).toBeEnabled();
   });
 
@@ -550,6 +577,50 @@ test.describe('fallos menores de QA en la Fase 1', () => {
     await page.getByRole('button', { name: 'Perfil' }).click();
     await expect(page.getByRole('heading', { name: 'Prueba' })).toBeVisible();
     await expect(page.getByText('Última copia: 20 de noviembre de 2026')).toBeVisible();
+  });
+});
+
+test.describe('vigencia del objetivo (revisor científico, apartado 19, F2 y F4)', () => {
+  /** El perfil de prueba (de 80 a 75 kg para el 1 de marzo de 2027) con el objetivo fijado el 27 de noviembre de 2026. */
+  const conInicio: PerfilDePrueba = {
+    ...PERFIL_DE_PRUEBA,
+    objetivo: { ...PERFIL_DE_PRUEBA.objetivo, fechaInicio: '2026-11-27' },
+  };
+  const plazoTerminado =
+    'El plazo que fijaste terminó el 1 de marzo de 2027. Las cifras siguen siendo las de entonces. Repite el cuestionario con tu peso de hoy.';
+
+  test('F2: con el reloj adelantado más allá de la fecha deseada, Hoy avisa de que el plazo terminó', async ({ page }) => {
+    // Dentro del plazo: ni aviso de plazo terminado ni invitación a repetir.
+    await page.clock.setFixedTime(new Date('2027-01-10T10:00:00'));
+    await entrarConCopia(page, conInicio);
+    await expect(page.getByRole('heading', { name: 'Tu plan de partida' })).toBeVisible();
+    await expect(page.getByText(/El plazo que fijaste terminó/)).toHaveCount(0);
+    await expect(page.getByText(/versión anterior de la app/)).toHaveCount(0);
+
+    // Pasada la fecha deseada: el plan sigue, con el aviso encima de las cifras.
+    await page.clock.setFixedTime(new Date('2027-04-15T10:00:00'));
+    await page.reload();
+    await expect(page.getByRole('navigation', { name: 'Secciones' })).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByText(plazoTerminado)).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Tu plan de partida' })).toBeVisible();
+    await expect(page.getByText(/^Calorías al día: \d+ kilocalorías$/)).toBeAttached();
+    await expect(page.getByText(/versión anterior de la app/)).toHaveCount(0);
+
+    // El aviso lleva a repetir el cuestionario.
+    await page.getByRole('button', { name: 'Repetir cuestionario' }).click();
+    await estoyEn(page, 'Antes de empezar');
+  });
+
+  test('F4: un perfil sin fecha de inicio recibe una invitación discreta a repetir el cuestionario', async ({ page }) => {
+    await page.clock.setFixedTime(new Date('2027-01-10T10:00:00'));
+    await entrarConCopia(page, PERFIL_DE_PRUEBA);
+    await expect(page.getByRole('heading', { name: 'Tu plan de partida' })).toBeVisible();
+    await expect(
+      page.getByText('Tu perfil viene de una versión anterior de la app. Repite el cuestionario para que el plan parta de tu peso de hoy.'),
+    ).toBeVisible();
+    await expect(page.getByText(/El plazo que fijaste terminó/)).toHaveCount(0);
+    await page.getByRole('button', { name: 'Repetir cuestionario' }).click();
+    await estoyEn(page, 'Antes de empezar');
   });
 });
 

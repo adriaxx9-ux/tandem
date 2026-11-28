@@ -46,6 +46,11 @@ export const TEXTOS = {
   cambiado: 'Cambiado',
   notaEnMemoria:
     'En esta versión los cambios no se guardan: al cerrar o recargar la app vuelve el plan de partida.',
+  // TE3 del revisor: cuándo parar, visible también durante la sesión.
+  cuandoParar:
+    'Para enseguida si notas dolor en el pecho, mareo, falta de aire que no te deja hablar o un dolor agudo. Si no se pasa, llama al 112.',
+  topesBarra: 'Con barra libre, pon los topes de seguridad del soporte o entrena con alguien que te ayude.',
+  queEsElMargen: 'Margen: las repeticiones que aún podrías hacer al acabar la serie. Nunca se llega al fallo.',
   fuente: 'Fichas de ejercicios: free-exercise-db (dominio público), traducidas al español.',
   descansoTitulo: 'Descanso',
   descansoTomas: 'Hoy no toca nada. Está en el plan, lo he puesto yo.',
@@ -205,13 +210,11 @@ export function margen(rir: number): string {
 }
 
 /**
- * Margen que se enseña. Con carga provisional, el motor pide elegirla de forma que queden al
- * menos `rirMinimo` repeticiones (docs/motor-entreno.md, apartado 5), que puede ser más que el
- * RIR de la semana: se enseña el mayor de los dos, que es el más prudente, para no dar dos
- * márgenes distintos en la misma serie. Pendiente de que el motor lo resuelva él (informe).
+ * Margen que se enseña. El motor da un solo margen por serie (E4): con carga provisional, el
+ * RIR del ejercicio ya es el margen con que se elige la carga; se dice «al menos».
  */
 export function margenDeEjercicio(e: Pick<EjercicioPlanificado, 'rir' | 'carga'>): string {
-  if (e.carga.tipo === 'por-elegir' && e.carga.rirMinimo > e.rir) return `al menos ${e.carga.rirMinimo} repeticiones de margen`;
+  if (e.carga.tipo === 'por-elegir') return `al menos ${margen(e.rir)}`;
   return margen(e.rir);
 }
 
@@ -233,8 +236,9 @@ export function textoDeCarga(carga: Carga): string {
 }
 
 const MOTIVO_DE_CARGA: Record<MotivoDeCarga, string> = {
-  'desde-prueba': 'Sale de tu prueba de nivel.',
+  'desde-prueba': 'Sale de tu prueba de nivel. Es una estimación, no una marca: si te cuesta más de lo previsto, baja.',
   subir: 'Sube lo mínimo: la última vez llegaste a lo alto del rango.',
+  'confirmar-subida': 'Misma carga: llegaste a lo alto del rango. Si lo repites hoy, la próxima vez sube.',
   mantener: 'Misma carga que la última vez, con una repetición más.',
   repetir: 'Misma carga y mismas repeticiones que la última vez.',
   bajar: 'Un poco menos que la última vez, para hacer las repeticiones previstas.',
@@ -249,7 +253,9 @@ export function explicacionDeCarga(carga: Carga): string {
     case 'kg':
       return MOTIVO_DE_CARGA[carga.motivo];
     case 'por-elegir':
-      return 'Sin prueba de nivel no hay kilos: elige una carga con la que te quede ese margen al acabar cada serie.';
+      return carga.paron === true
+        ? 'Hace mucho que no lo haces: empieza con poco peso, como una toma de contacto, y elige una carga con la que te quede ese margen.'
+        : 'Sin prueba de nivel no hay kilos. Empieza con poco peso: la primera sesión es de toma de contacto. Elige una carga con la que te quede ese margen al acabar cada serie.';
     case 'peso-corporal':
       return 'Sin carga añadida.';
     case 'sin-kg':
@@ -316,9 +322,32 @@ function entreComillas(texto: string): string {
 const MOTIVO_PRUDENTE: Record<MotivoPrudente, string> = {
   'salud-delicada': 'has indicado una enfermedad, una medicación o una lesión seria',
   edad: 'por tu edad',
-  'condicion-de-salud': 'tus limitaciones hablan de algo de salud',
+  'condicion-de-salud': 'en tus limitaciones has escrito algo que parece un problema de salud',
+  limitacion: 'has indicado una zona del cuerpo con limitación',
   'limitacion-no-reconocida': 'hay limitaciones que la app no reconoce',
+  'molestia-en-la-prueba': 'tuviste molestias en la prueba de nivel',
 };
+
+/** Con estos motivos conviene que el médico vea el plan (Garber 2011; apartado 19 de referencias). */
+const MOTIVOS_DE_MEDICO: readonly MotivoPrudente[] = ['salud-delicada', 'condicion-de-salud', 'edad'];
+
+/** Ejercicios quitados por una zona limitada, para el aviso (TE4). Los nombres los da el motor. */
+export interface QuitadosDeZona {
+  zona: string;
+  nombres: readonly string[];
+}
+
+/** Nombres que se citan como ejemplo de lo quitado por cada zona. */
+const EJEMPLOS_DE_QUITADOS = 4;
+
+function textoDeQuitados(q: QuitadosDeZona): string {
+  const zona = ZONA_EN_FRASE[q.zona] ?? q.zona;
+  if (q.nombres.length === 0) return `Por ${zona} no ha hecho falta quitar ningún ejercicio de tu plan.`;
+  const ejemplos = q.nombres.slice(0, EJEMPLOS_DE_QUITADOS).map((n) => n.toLocaleLowerCase('es-ES'));
+  const resto = q.nombres.length - ejemplos.length;
+  const cuantos = q.nombres.length === 1 ? '1 ejercicio' : `${q.nombres.length} ejercicios`;
+  return `Por ${zona} se han quitado ${cuantos}: ${lista(ejemplos)}${resto > 0 ? ` y ${resto} más` : ''}.`;
+}
 
 function conMayuscula(texto: string): string {
   return texto.charAt(0).toLocaleUpperCase('es-ES') + texto.slice(1);
@@ -328,14 +357,18 @@ function series(n: number): string {
   return formatearCifra(n, Number.isInteger(n) ? 0 : 1);
 }
 
-/** Los avisos del motor, en el orden en que se enseñan: primero los de seguridad. */
-export function textosDeAvisos(a: AvisosOrdenados, conPlan = true): TextoDeAviso[] {
+/**
+ * Los avisos del motor, en el orden en que se enseñan: primero los de seguridad. `quitados`
+ * son los ejercicios que el motor ha dejado fuera por cada zona limitada (TE4).
+ */
+export function textosDeAvisos(a: AvisosOrdenados, conPlan = true, quitados: readonly QuitadosDeZona[] = []): TextoDeAviso[] {
   const r: TextoDeAviso[] = [];
   if (a.prudente.length > 0) {
+    const medico = a.prudente.some((m) => MOTIVOS_DE_MEDICO.includes(m)) ? ' Conviene que tu médico vea el plan antes de seguirlo.' : '';
     r.push({
       clave: 'prudente',
       titulo: 'Plan en modo prudente',
-      texto: `${conMayuscula(lista(a.prudente.map((m) => MOTIVO_PRUDENTE[m])))}. Por eso el plan va con menos series, cargas más ligeras, más margen en cada serie y solo ejercicios sencillos.`,
+      texto: `${conMayuscula(lista(a.prudente.map((m) => MOTIVO_PRUDENTE[m])))}. Por eso el plan va con menos series, cargas más ligeras, más margen en cada serie y sin los ejercicios más exigentes, como la barra libre sobre la espalda, el pecho o la cabeza.${medico}`,
       seguridad: true,
     });
   }
@@ -345,8 +378,10 @@ export function textosDeAvisos(a: AvisosOrdenados, conPlan = true): TextoDeAviso
       const zonas = lista(a.zonas.map((z) => ZONA_EN_FRASE[z] ?? z));
       const esa = a.zonas.length === 1 ? 'esa zona' : 'esas zonas';
       partes.push(`Antes de cargar ${zonas}, que te lo mire un médico o un fisioterapeuta. Mientras, el plan deja fuera los ejercicios que cargan ${esa}.`);
+      for (const q of quitados) if (a.zonas.includes(q.zona)) partes.push(textoDeQuitados(q));
     }
     if (a.consultarPorSalud) partes.push('Por lo que has escrito en tus limitaciones, consulta con tu médico antes de empezar.');
+    partes.push('El plan no trata ninguna lesión. Si un ejercicio te duele, páralo y no lo repitas hasta consultarlo.');
     r.push({ clave: 'profesional', titulo: 'Consulta a un profesional', texto: partes.join(' '), seguridad: true });
   }
   if (a.limitacionesSinReconocer.length > 0) {
@@ -371,7 +406,7 @@ export function textosDeAvisos(a: AvisosOrdenados, conPlan = true): TextoDeAviso
       clave: 'cargas',
       titulo: 'Cargas a elegir',
       texto:
-        'Sin prueba de nivel, el plan no propone kilos. En cada ejercicio, elige una carga con la que te quede el margen que indica. Es provisional: la prueba de nivel y tus registros la irán ajustando.',
+        'Sin prueba de nivel, el plan no propone kilos. Empieza con poco peso: la primera sesión es de toma de contacto. En cada ejercicio, elige una carga con la que te quede el margen que indica: las repeticiones que aún podrías hacer al acabar la serie. Es provisional: la prueba de nivel y tus registros la irán ajustando.',
       seguridad: false,
     });
   }
@@ -423,14 +458,23 @@ export interface TextoSinPlan {
   parrafos: string[];
 }
 
-export function textoSinPlan(motivo: MotivoSinPlan): TextoSinPlan {
+/**
+ * Por qué no hay plan. Con `requiere-profesional`, `limitaciones` son los textos de tus
+ * limitaciones que lo han causado (vacío si viene de la pregunta del cuestionario).
+ */
+export function textoSinPlan(motivo: MotivoSinPlan, limitaciones: readonly string[] = []): TextoSinPlan {
   switch (motivo) {
     case 'requiere-profesional':
       return {
         titulo: 'Esto debe verlo un profesional',
         parrafos: [
-          'Has indicado una situación en la que el entrenamiento debe pautarlo un profesional. Por eso la app no prepara sesiones.',
-          'Habla con tu médico. Si algún dato no es correcto, repite el cuestionario desde Perfil.',
+          limitaciones.length > 0
+            ? `En tus limitaciones has escrito ${lista(limitaciones.map(entreComillas))}. Es una situación en la que también el ejercicio necesita criterio profesional, así que la app no prepara sesiones.`
+            : 'Has indicado una situación que necesita criterio profesional. No solo para la dieta: también para el ejercicio. Por eso la app no prepara sesiones.',
+          'No significa que no debas moverte: quien te trata debe decirte qué ejercicio te conviene.',
+          limitaciones.length > 0
+            ? 'Si algo no es correcto (por ejemplo, una operación de hace años: escríbelo así, «hace 5 años»), repite el cuestionario desde Perfil.'
+            : 'Si algún dato no es correcto, repite el cuestionario desde Perfil.',
         ],
       };
     case 'sin-ejercicios':

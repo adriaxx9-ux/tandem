@@ -8,11 +8,14 @@ import { IndicadorGiratorio } from '../../ui/IndicadorGiratorio';
 import { useFechaDeHoy } from '../../ui/useFechaDeHoy';
 import { AvisoCortoDeSalud } from '../Plan/AvisoDeSalud';
 import { AvisosDeTextos } from './AvisosDeTextos';
-import { dietaDePerfil, type DietaDePerfil } from './dietaDePerfil';
+import { claveDeAlergia, dietaDePerfil, type DietaDePerfil } from './dietaDePerfil';
 import { PlanDeDieta } from './PlanDeDieta';
 import {
   TEXTOS,
   TEXTO_DATOS_FUERA_DE_RANGO,
+  TEXTO_PLAN_NO_VALIDO,
+  botonConfirmarAlergias,
+  textoAlergiasSinReconocer,
   textoSinDieta,
   textoSinPlanBase,
   type TextoSinDieta,
@@ -39,16 +42,23 @@ export function PantallaDieta({ perfil, alRepetirCuestionario }: PantallaDietaPr
   const hoy = useFechaDeHoy();
   const [intento, setIntento] = useState(0);
   const [estado, setEstado] = useState<Estado>({ fase: 'cargando' });
+  // D1: alergias escritas a mano que el usuario confirma que no son un alimento. Por ahora
+  // solo viven en memoria: al cerrar la app se vuelve a preguntar.
+  const [confirmadas, setConfirmadas] = useState<ReadonlySet<string>>(() => new Set());
 
   useEffect(() => {
     let vigente = true;
     let temporizador: number | undefined;
+    // Cada cambio del perfil (alergias, dieta, gustos…) desmonta el plan anterior y genera
+    // uno nuevo de cero: nunca se enseña un plan hecho con otras restricciones (D3).
     setEstado({ fase: 'cargando' });
     cargarCatalogo().then(
       (catalogo) => {
         // Se deja pintar el indicador antes de componer el mes (unos 50 ms en el PC; más en el iPhone).
         temporizador = window.setTimeout(() => {
-          if (vigente) setEstado({ fase: 'lista', catalogo, dieta: dietaDePerfil(perfil, hoy, catalogo) });
+          if (vigente) {
+            setEstado({ fase: 'lista', catalogo, dieta: dietaDePerfil(perfil, hoy, catalogo, { alergiasConfirmadas: confirmadas }) });
+          }
         }, 0);
       },
       () => {
@@ -59,7 +69,7 @@ export function PantallaDieta({ perfil, alRepetirCuestionario }: PantallaDietaPr
       vigente = false;
       window.clearTimeout(temporizador);
     };
-  }, [perfil, hoy, intento]);
+  }, [perfil, hoy, intento, confirmadas]);
 
   return (
     <div className="dieta">
@@ -81,7 +91,13 @@ export function PantallaDieta({ perfil, alRepetirCuestionario }: PantallaDietaPr
       {estado.fase === 'lista' && (
         <>
           {estado.dieta.ok ? (
-            <PlanDeDieta key={estado.dieta.inicio} dieta={estado.dieta} catalogo={estado.catalogo} />
+            <PlanDeDieta key={`${estado.dieta.inicio}|${JSON.stringify(perfil)}`} dieta={estado.dieta} catalogo={estado.catalogo} />
+          ) : estado.dieta.causa === 'alergias-sin-reconocer' ? (
+            <RevisarAlergias
+              textos={estado.dieta.textos}
+              alRepetirCuestionario={alRepetirCuestionario}
+              alConfirmar={(textos) => setConfirmadas(new Set([...confirmadas, ...textos.map(claveDeAlergia)]))}
+            />
           ) : (
             <SinDieta dieta={estado.dieta} alRepetirCuestionario={alRepetirCuestionario} />
           )}
@@ -106,19 +122,54 @@ function AvisoDeRevision() {
   );
 }
 
-function textoDe(dieta: Exclude<DietaDePerfil, { ok: true }>): TextoSinDieta {
+type SinPlan = Exclude<DietaDePerfil, { ok: true } | { causa: 'alergias-sin-reconocer' }>;
+
+function textoDe(dieta: SinPlan): TextoSinDieta {
   if (dieta.causa === 'datos-fuera-de-rango') return TEXTO_DATOS_FUERA_DE_RANGO;
   if (dieta.causa === 'plan-base') return textoSinPlanBase(dieta.motivo);
+  if (dieta.causa === 'plan-no-valido') return TEXTO_PLAN_NO_VALIDO;
   return textoSinDieta(dieta.motivo, dieta.hueco, dieta.culpables);
 }
 
-function SinDieta({
-  dieta,
+/**
+ * D1: alguna alergia escrita a mano no coincide con ningún alimento. No hay menús hasta que
+ * el usuario la corrija en el cuestionario o confirme que no es un alimento.
+ */
+function RevisarAlergias({
+  textos,
   alRepetirCuestionario,
+  alConfirmar,
 }: {
-  dieta: Exclude<DietaDePerfil, { ok: true }>;
+  textos: string[];
   alRepetirCuestionario: () => void;
+  alConfirmar: (textos: string[]) => void;
 }) {
+  const texto = textoAlergiasSinReconocer(textos);
+  return (
+    <section className="dieta-sin-plan" aria-labelledby="dieta-alergias-titulo" data-dominio="peligro">
+      <WarningIcon className="icono icono--l dieta-sin-plan__icono" weight="bold" aria-hidden="true" />
+      <h2 id="dieta-alergias-titulo" className="dieta-sin-plan__titulo">
+        {texto.titulo}
+      </h2>
+      {texto.parrafos.map((parrafo) => (
+        <p key={parrafo} className="dieta-sin-plan__texto">
+          {parrafo}
+        </p>
+      ))}
+      <div className="dieta-sin-plan__acciones">
+        <Boton anchoCompleto onClick={alRepetirCuestionario}>
+          {TEXTOS.corregirAlergias}
+        </Boton>
+        <Boton variante="secundario" anchoCompleto onClick={() => alConfirmar(textos)}>
+          {botonConfirmarAlergias(textos)}
+        </Boton>
+      </div>
+      <p className="dieta-sin-plan__texto">{TEXTOS.notaConfirmacion}</p>
+    </section>
+  );
+}
+
+function SinDieta({ dieta, alRepetirCuestionario }: { dieta: SinPlan; alRepetirCuestionario: () => void }) {
   const texto = textoDe(dieta);
   return (
     <section className="dieta-sin-plan" aria-labelledby="dieta-sin-plan-titulo">

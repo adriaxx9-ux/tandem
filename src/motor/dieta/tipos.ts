@@ -50,10 +50,18 @@ export interface ObjetivoDiario {
   grasaG: number;
   carbohidratosG: number;
   /**
-   * Suelo calórico infranqueable (MINIMO_KCAL según sexo). Si se indica, ningún día
-   * planificado queda por debajo, aunque la tolerancia lo permitiera.
+   * Suelo calórico infranqueable (MINIMO_KCAL según sexo): ningún día planificado queda
+   * por debajo, aunque la tolerancia lo permitiera. Obligatorio para que ningún llamador
+   * se quede sin suelo por olvido (docs/referencias.md, 17, R5).
    */
-  kcalMinimo?: number;
+  kcalMinimo: number;
+  /**
+   * Proteína que se intenta dar, como mínimo, en el desayuno, la comida y la cena: 0,25 g
+   * por kilo de peso de referencia y nunca menos de 20 g (ISSN 2017; docs/referencias.md,
+   * 17, R1). Es una preferencia del ajuste, no una garantía. Sin ella, cada comida recibe
+   * solo su parte de la proteína del día.
+   */
+  proteinaMinimaPorComidaG?: number;
 }
 
 export interface Totales {

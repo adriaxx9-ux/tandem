@@ -11,18 +11,23 @@
 import { ajustarGramos, type RefuerzoDePeso, type TerminoDeAjuste, type VariableDeAjuste } from './ajuste';
 import { crearAzar, mezclar } from './azar';
 import type { Candidato } from './despensa';
+import { problemasDeFrecuencia } from './frecuencias';
 import {
   INTENTOS_POR_DIA,
+  MINIMO_FRUTA_Y_VERDURA_G,
   PESOS_COMIDA,
   PESOS_DIA,
   componenteDe,
   componerComida,
+  conFrutaYVerduraMinima,
   escalaDeComida,
+  gramosDeFrutaYVerdura,
+  miraDelDia,
   type ContextoDeDieta,
   type ResultadoDeDia,
   variableDe,
 } from './generador';
-import { CLAVES, centros, fuera, intervalosDeComida, type Clave, type Intervalo } from './tolerancia';
+import { CLAVES, fuera, intervalosDeComida, type Clave, type Intervalo } from './tolerancia';
 import { aporte, CERO, restar, sumar, totalesDe } from './totales';
 import type { Comida, Componente, DiaDeDieta, Papel, SinDieta, Totales } from './tipos';
 
@@ -73,21 +78,28 @@ function reajustar(
   piezas: readonly Pieza[],
   objetivosComida: ReadonlyMap<number, { objetivo: Totales; pesos: Totales }>,
   revisar: (totalesDia: Totales, totalesComida: ReadonlyMap<number, Totales>) => { dia: Clave[]; comidas: Map<number, Clave[]> },
+  opciones: { frutaYVerdura?: boolean } = {},
 ): { comidas: Comida[]; totalesDia: Totales; totalesComida: Map<number, Totales> } {
   const ajustables = new Set(piezas.map((p) => p.componente));
   const fijos = dia.comidas.map((c) => totalesDe(c.componentes.filter((x) => !ajustables.has(x))));
   const indiceDeTermino = new Map<number, number>();
   const terminos: TerminoDeAjuste[] = [
-    { objetivo: centros(contexto.intervalos), escala: contexto.objetivo, pesos: PESOS_DIA, base: sumar(fijos) },
+    { objetivo: miraDelDia(contexto), escala: contexto.objetivo, pesos: PESOS_DIA, base: sumar(fijos) },
   ];
   for (const [m, o] of objetivosComida) {
     indiceDeTermino.set(m, terminos.length);
     terminos.push({ objetivo: o.objetivo, escala: escalaDeComida(o.objetivo), pesos: o.pesos, base: fijos[m] ?? CERO });
   }
-  const variables: VariableDeAjuste[] = piezas.map((p) => {
+  const sinMinimos: VariableDeAjuste[] = piezas.map((p) => {
     const t = indiceDeTermino.get(p.comida);
     return variableDe(p.candidato, p.opcional, p.inicial, t === undefined ? [0] : [0, t]);
   });
+  // Fruta y verdura (D8): lo que no se ajusta cuenta ya; si ni así se llega, se ajusta igual
+  // y quien llama lo rechaza al comprobar el día.
+  const yaHay = gramosDeFrutaYVerdura(dia.comidas.flatMap((c) => c.componentes.filter((x) => !ajustables.has(x))));
+  const variables = opciones.frutaYVerdura
+    ? (conFrutaYVerduraMinima(sinMinimos, piezas.map((p) => p.componente.papel), yaHay) ?? sinMinimos)
+    : sinMinimos;
   const aTotales = (totales: readonly Totales[]): Map<number, Totales> =>
     new Map([...indiceDeTermino].map(([m, t]) => [m, totales[t]!] as const));
   const { gramos, totales } = ajustarGramos(variables, terminos, {
@@ -135,6 +147,23 @@ function cumple(r: ReturnType<ReturnType<typeof revisorDeCambio>>): boolean {
 }
 
 /**
+ * Lo que un día cambiado debe seguir cumpliendo además de la tolerancia: al menos 400 g de
+ * fruta y verdura (D8) y los límites de frecuencia duros en los tramos de 7 días que lo
+ * contienen (D5, D6, atún y bonito), contando los demás días del plan que se pasen en
+ * `entorno`. Sin entorno, solo se mira el propio día.
+ */
+export function problemasDelCambio(nuevo: DiaDeDieta, entorno: readonly DiaDeDieta[] = []): string[] {
+  const problemas: string[] = [];
+  const componentes = nuevo.comidas.flatMap((c) => c.componentes);
+  if (!componentes.some((c) => c.registrado) && gramosDeFrutaYVerdura(componentes) < MINIMO_FRUTA_Y_VERDURA_G - 1e-9) {
+    problemas.push('fruta y verdura por debajo del mínimo');
+  }
+  const otros = entorno.filter((d) => d.indice !== nuevo.indice);
+  problemas.push(...problemasDeFrecuencia([...otros, nuevo], { soloAlrededorDe: nuevo.indice }));
+  return problemas;
+}
+
+/**
  * Criterio de equivalencia: mismo papel y mismo contexto (una proteína de plato por otra
  * proteína de plato, una fruta de postre por otra fruta…). En las grasas se exige además
  * la misma categoría del catálogo, para no cambiar unas nueces por aceite.
@@ -145,11 +174,16 @@ export function esEquivalente(original: Componente, candidato: Candidato, catego
   return true;
 }
 
-/** Sustituye un alimento de una comida por otro equivalente y reajusta los gramos. */
+/**
+ * Sustituye un alimento de una comida por otro equivalente y reajusta los gramos.
+ * `entorno` son los demás días del plan (o al menos los 6 de antes y los 6 de después),
+ * para que el cambio respete los límites de frecuencia; sin él, solo se mira el propio día.
+ */
 export function sustituirAlimento(
   contexto: ContextoDeDieta,
   dia: DiaDeDieta,
   cambio: { comida: number; componente: number; alimentoId: string },
+  entorno: readonly DiaDeDieta[] = [],
 ): ResultadoDeDia {
   const error = validarPosicion(dia, cambio.comida, cambio.componente);
   if (error) return error;
@@ -178,13 +212,18 @@ export function sustituirAlimento(
   // Primero solo dentro de la comida; si no basta, el día entero.
   const soloLaComida = comida.componentes.map((c) => piezaDe(cambio.comida, c)).filter((p): p is Pieza => p !== null);
   const objetivoComida = new Map([[cambio.comida, { objetivo: comida.totales, pesos: PESOS_CAMBIO }]]);
-  let r = reajustar(contexto, dia, soloLaComida, objetivoComida, revisar);
-  if (!cumple(revisar(r.totalesDia, r.totalesComida))) {
+  const vale = (r: ReturnType<typeof reajustar>): boolean =>
+    cumple(revisar(r.totalesDia, r.totalesComida)) && problemasDelCambio(rehacerDia(dia, r.comidas), entorno).length === 0;
+  let r = reajustar(contexto, dia, soloLaComida, objetivoComida, revisar, { frutaYVerdura: true });
+  if (!vale(r)) {
     const todas = dia.comidas.flatMap((c, m) => c.componentes.map((x) => piezaDe(m, x))).filter((p): p is Pieza => p !== null);
     const objetivos = new Map(dia.comidas.map((c, m) => [m, { objetivo: c.totales, pesos: m === cambio.comida ? PESOS_CAMBIO : PESOS_COMIDA }] as const));
-    r = reajustar(contexto, dia, todas, objetivos, revisar);
-    if (!cumple(revisar(r.totalesDia, r.totalesComida))) {
-      return sinDieta('cambio-no-cuadra', 'con ese alimento la comida o el día se salen de la tolerancia');
+    r = reajustar(contexto, dia, todas, objetivos, revisar, { frutaYVerdura: true });
+    if (!vale(r)) {
+      return sinDieta(
+        'cambio-no-cuadra',
+        'con ese alimento la comida o el día se salen de la tolerancia, de la fruta y verdura mínima o de los límites de la semana',
+      );
     }
   }
   return { ok: true, dia: rehacerDia(dia, r.comidas) };
@@ -209,6 +248,7 @@ export function equivalentes(
   contexto: ContextoDeDieta,
   dia: DiaDeDieta,
   posicion: { comida: number; componente: number },
+  entorno: readonly DiaDeDieta[] = [],
 ): { alimentoId: string; nombre: string }[] | SinDieta {
   const error = validarPosicion(dia, posicion.comida, posicion.componente);
   if (error) return error;
@@ -219,7 +259,7 @@ export function equivalentes(
   return contexto.despensa
     .candidatos(original.papel, { contexto: original.contexto })
     .filter((c) => !enLaComida.has(c.ficha.id) && esEquivalente(original, c, base?.categoria))
-    .filter((c) => sustituirAlimento(contexto, dia, { ...posicion, alimentoId: c.ficha.id }).ok)
+    .filter((c) => sustituirAlimento(contexto, dia, { ...posicion, alimentoId: c.ficha.id }, entorno).ok)
     .map((c) => ({ c, d: base ? distanciaDePerfil(base, c.alimento) : 0 }))
     .sort((x, y) => x.d - y.d || x.c.ficha.id.localeCompare(y.c.ficha.id))
     .map(({ c }) => ({ alimentoId: c.ficha.id, nombre: c.alimento.nombre }));
@@ -232,7 +272,14 @@ export function equivalentes(
 export function sustituirComida(
   contexto: ContextoDeDieta,
   dia: DiaDeDieta,
-  opciones: { comida: number; semilla: number; anteriores?: readonly DiaDeDieta[] },
+  opciones: {
+    comida: number;
+    semilla: number;
+    /** Días anteriores, el más reciente al final: variedad y límites de frecuencia. */
+    anteriores?: readonly DiaDeDieta[];
+    /** Los demás días del plan, para comprobar los límites de frecuencia hacia delante. */
+    entorno?: readonly DiaDeDieta[];
+  },
 ): ResultadoDeDia {
   const error = validarPosicion(dia, opciones.comida);
   if (error) return error;
@@ -259,6 +306,7 @@ export function sustituirComida(
       { hoy, dias: opciones.anteriores ?? [], evitar },
       azar,
     );
+    if (elecciones === null) continue;
     // Se montan como componentes provisionales de la comida y se ajustan sus gramos.
     const provisionales = elecciones.map((e) => componenteDe(e, e.candidato.referencia));
     const borrador = rehacerDia(
@@ -278,8 +326,13 @@ export function sustituirComida(
       piezas,
       new Map([[opciones.comida, { objetivo: comida.totales, pesos: PESOS_CAMBIO }]]),
       revisar,
+      { frutaYVerdura: true },
     );
-    if (cumple(revisar(r.totalesDia, r.totalesComida))) return { ok: true, dia: rehacerDia(dia, r.comidas) };
+    const nuevo = rehacerDia(dia, r.comidas);
+    const entorno = opciones.entorno ?? opciones.anteriores ?? [];
+    if (cumple(revisar(r.totalesDia, r.totalesComida)) && problemasDelCambio(nuevo, entorno).length === 0) {
+      return { ok: true, dia: nuevo };
+    }
   }
   return sinDieta('cambio-no-cuadra', 'no se encuentra otra comida que mantenga las cifras');
 }
@@ -387,10 +440,10 @@ export function reajustarDia(contexto: ContextoDeDieta, dia: DiaDeDieta, registr
   };
   if (pendientes.length === 0) return resultado(base, ['sin-comidas-pendientes']);
 
-  // Lo que falta para el centro del margen, repartido entre lo pendiente en proporción a lo planificado.
+  // Lo que falta para el objetivo (dentro de su margen), repartido entre lo pendiente en proporción a lo planificado.
   const planificado = sumar(pendientes.map((m) => dia.comidas[m]!.totales));
   const yaComido = restar(base.totales, planificado);
-  const falta = restar(centros(contexto.intervalos), yaComido);
+  const falta = restar(miraDelDia(contexto), yaComido);
   const factor = {} as Record<Clave, number>;
   for (const k of CLAVES) {
     factor[k] = planificado[k] > 0 ? acotar(falta[k] / planificado[k], FRACCION_MINIMA_PENDIENTE, FRACCION_MAXIMA_PENDIENTE) : 1;

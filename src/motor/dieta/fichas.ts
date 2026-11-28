@@ -120,6 +120,9 @@ export const RANGO_COMPLEMENTO_CONSERVA: Rango = { min: 40, max: 80, paso: 20 };
 /** Segunda proteína pequeña del plato: tofu o edamame. */
 export const RANGO_COMPLEMENTO_TOFU: Rango = { min: 50, max: 150, paso: 25 };
 
+/** Peso de preferencia máximo de fiambres y ahumados (docs/referencias.md, 17, D5). */
+export const PESO_MAXIMO_FIAMBRE = 0.5;
+
 const PRINCIPAL: readonly Contexto[] = ['principal'];
 const LIGERO: readonly Contexto[] = ['ligero'];
 
@@ -171,7 +174,8 @@ export const FICHAS: readonly Ficha[] = [
   proteina('caballa-cruda', 'pescado-azul', RANGO_CARNE_PESCADO, 'bajo', 'rapida'),
   proteina('trucha-cruda', 'pescado-azul', RANGO_CARNE_PESCADO, 'bajo', 'rapida'),
   proteina('boquerones-crudos', 'pescado-azul', RANGO_CARNE_PESCADO, 'bajo', 'rapida'),
-  proteina('pez-espada-crudo', 'pescado-azul', RANGO_CARNE_PESCADO, 'medio', 'rapida', 0.5),
+  // Sin pez espada: es de las cuatro especies con más mercurio (AESAN; EFSA 2012). El usuario
+  // puede registrarlo, pero el generador no lo propone (docs/referencias.md, 17, D4).
   proteina('atun-al-natural', 'pescado-azul', RANGO_CONSERVA_PESCADO, 'bajo', 'rapida'),
   proteina('bonito-al-natural', 'pescado-azul', RANGO_CONSERVA_PESCADO, 'medio', 'rapida'),
   proteina('sardinas-en-aceite', 'pescado-azul', RANGO_CONSERVA_PESCADO, 'bajo', 'rapida', 0.5),
@@ -202,9 +206,11 @@ export const FICHAS: readonly Ficha[] = [
   proteina('tempeh', 'soja', RANGO_TOFU, 'medio', 'rapida', 0.7),
 
   /* --- Proteína del desayuno y los tentempiés --- */
-  lonchas('pavo-fiambre', { grupo: 'fiambre', peso: 1.5 }),
-  lonchas('jamon-cocido', { grupo: 'fiambre' }),
-  lonchas('salmon-ahumado', { grupo: 'pescado-azul', coste: 'alto', peso: 0.5 }),
+  // Fiambres y ahumados son carne o pescado procesados (IARC 2015; WCRF): peso de
+  // preferencia de 0,5 como mucho y, entre los tres, una vez cada 7 días (frecuencias.ts).
+  lonchas('pavo-fiambre', { grupo: 'fiambre', peso: PESO_MAXIMO_FIAMBRE }),
+  lonchas('jamon-cocido', { grupo: 'fiambre', peso: PESO_MAXIMO_FIAMBRE }),
+  lonchas('salmon-ahumado', { grupo: 'pescado-azul', coste: 'alto', peso: PESO_MAXIMO_FIAMBRE }),
   { id: 'huevo-cocido', papel: 'proteina', contextos: ['ligero', 'complemento'], grupo: 'huevo', ...RANGO_HUEVOS_LIGERO, coste: 'bajo', cocina: 'media' },
 
   /* --- Complemento de proteína en comida y cena (opcional) --- */

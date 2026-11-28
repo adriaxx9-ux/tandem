@@ -28,7 +28,8 @@ export type PlanDePerfil =
  * El plazo se mide desde el día en que se fijó el objetivo (`fechaInicio`), no desde hoy:
  * el peso del perfil es el de aquel día, así que contar desde hoy haría crecer el déficit
  * cada día que pasa sin que el usuario toque nada. Los perfiles antiguos sin esa fecha
- * cuentan desde hoy, como antes.
+ * cuentan desde hoy, como antes; la pantalla les invita a repetir el cuestionario
+ * (`vigenciaDelObjetivo`, docs/referencias.md, apartado 19, F4).
  */
 function ritmoDelPlazo(perfil: Perfil, fisicos: DatosFisicos, hoy: string): number | undefined {
   const { tipo, pesoDeseadoKg, fechaLimite, fechaInicio } = perfil.objetivo;

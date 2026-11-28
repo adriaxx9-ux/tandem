@@ -7,12 +7,17 @@
  * (más prudente) y las dos coinciden en 10. Fuente y límites en docs/motor-entreno.md, apartado 5.
  */
 
-/** Por encima de estas repeticiones hasta el fallo la fórmula pierde precisión: se usa este valor (subestima). */
+/**
+ * Por encima de estas repeticiones hasta el fallo las ecuaciones lineales pierden precisión
+ * (Reynolds, Gordon y Robergs, 2006): se usa este valor (subestima). El resultado es una
+ * estimación, no una marca.
+ */
 export const REPETICIONES_MAXIMAS_PARA_ESTIMAR = 10;
 
 /**
- * Repeticiones en reserva que se suman como mucho. Estimar el RIR es menos fiable cuanto más
- * lejos del fallo (Zourdos y otros, 2016), así que no se cuenta más de esto.
+ * Repeticiones en reserva que se suman como mucho. Estimar el RIR es menos exacto cuanto más
+ * lejos del fallo (Helms y otros, 2016; Halperin y otros, 2022; la escala es de Zourdos y otros,
+ * 2016), así que no se cuenta más de esto.
  */
 export const RIR_MAXIMO_CONTADO = 3;
 

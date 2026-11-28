@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { calcularPlanBase, ritmoPrudente, type EntradaDePlan, type PlanBase } from './plan';
+import { calcularPlanBase, motivoDelRitmoPrudente, ritmoPrudente, type EntradaDePlan, type PlanBase } from './plan';
 
 // Los valores esperados son los mismos casos calculados a mano en las pruebas de cada pieza.
 
@@ -122,6 +122,19 @@ describe('modo prudente', () => {
     expect(ritmoPrudente({ edad: 64, saludDelicada: false })).toBe(false);
     expect(ritmoPrudente({ edad: 65, saludDelicada: false })).toBe(true);
     expect(ritmoPrudente({ edad: 30, saludDelicada: true })).toBe(true);
+  });
+
+  it('el motivo del ritmo prudente: la edad, la salud o las dos (apartado 19, S3)', () => {
+    expect(motivoDelRitmoPrudente({ edad: 64, saludDelicada: false })).toBeNull();
+    expect(motivoDelRitmoPrudente({ edad: 65, saludDelicada: false })).toBe('edad');
+    expect(motivoDelRitmoPrudente({ edad: 30, saludDelicada: true })).toBe('salud');
+    expect(motivoDelRitmoPrudente({ edad: 70, saludDelicada: true })).toBe('edad-y-salud');
+    // `ritmoPrudente` dice lo mismo que el motivo: hay ritmo prudente si y solo si hay motivo.
+    for (const edad of [18, 64, 65, 80]) {
+      for (const saludDelicada of [false, true]) {
+        expect(ritmoPrudente({ edad, saludDelicada })).toBe(motivoDelRitmoPrudente({ edad, saludDelicada }) !== null);
+      }
+    }
   });
 
   it('un ritmo pedido más suave que el recomendado se respeta', () => {

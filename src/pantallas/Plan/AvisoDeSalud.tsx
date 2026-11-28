@@ -3,8 +3,11 @@ import { Boton } from '../../ui/Boton';
 import { HojaInferior } from '../../ui/HojaInferior';
 import './Plan.css';
 
-/** Título del aviso largo (04-voz-y-expertos.md, 6.1). */
+/** Título del aviso largo en el primer arranque (04-voz-y-expertos.md, 6.1). */
 export const TITULO_DEL_AVISO = 'Antes de empezar';
+
+/** Título del aviso largo cuando se abre desde «Aviso completo»: ya se ha empezado (05-revision-de-textos.md, S11). */
+export const TITULO_DEL_AVISO_COMPLETO = 'Aviso de salud';
 
 /** Aviso legal y de salud, versión larga (04-voz-y-expertos.md, 6.1). */
 export function TextoDelAvisoDeSalud() {
@@ -37,7 +40,7 @@ export function TextoDelAvisoDeSalud() {
       </p>
       <p>
         <strong>Tus datos se quedan aquí.</strong> Se guardan solo en este iPhone. Cuando hablas con los expertos o
-        envías la foto de un plato, la app manda lo necesario para responderte al proveedor de IA que elijas en Ajustes.
+        envías la foto de un plato, la app manda lo necesario para responderte al proveedor de IA que elijas en Perfil.
         Nada más sale del teléfono.
       </p>
       <p>Usas la app bajo tu responsabilidad.</p>
@@ -57,7 +60,7 @@ export function AvisoCortoDeSalud() {
       <Boton variante="texto" tamano="compacto" onClick={() => setAbierto(true)}>
         Aviso completo
       </Boton>
-      <HojaInferior abierta={abierto} alCerrar={() => setAbierto(false)} titulo={TITULO_DEL_AVISO}>
+      <HojaInferior abierta={abierto} alCerrar={() => setAbierto(false)} titulo={TITULO_DEL_AVISO_COMPLETO}>
         <TextoDelAvisoDeSalud />
       </HojaInferior>
     </div>

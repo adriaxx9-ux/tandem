@@ -3,7 +3,7 @@ import datos from '../../datos/ejercicios/ejercicios.json';
 import { crearCatalogo } from '../../datos/ejercicios/base';
 import { crearAzar } from '../dieta/azar';
 import { TOPE_DE_SUBIDA } from './prescripcion';
-import { evaluarRegistro, siguienteSemanaDelBloque, sugerirCarga, type Prescripcion } from './progresion';
+import { evaluarRegistro, semanaDelBloqueSegunLoHecho, siguienteSemanaDelBloque, sugerirCarga, type Prescripcion } from './progresion';
 import type { RegistroDeEjercicio } from './tipos';
 
 const catalogo = crearCatalogo(datos);
@@ -40,8 +40,41 @@ describe('carga sugerida a partir de la sesión anterior', () => {
   });
 
   it('en modo prudente el tope es el 5 %: barra de 40 kg no sube a 42,5 (6,25 %)', () => {
-    const s = sugerir('sentadilla-barra', [registro('sentadilla-barra', 40, [10, 10, 10])], '2026-12-02', PRES, 'prudente');
+    const dos = [registro('sentadilla-barra', 40, [10, 10, 10], { fecha: '2026-11-27' }), registro('sentadilla-barra', 40, [10, 10, 10])];
+    const s = sugerir('sentadilla-barra', dos, '2026-12-02', PRES, 'prudente');
     expect(s.carga).toEqual({ tipo: 'kg', kg: 40, motivo: 'tope-de-subida' });
+  });
+
+  it('principiante y prudente: sube solo tras dos sesiones seguidas en lo alto con la misma carga (E11)', () => {
+    for (const perfil of ['principiante', 'prudente'] as const) {
+      const una = sugerirCarga({ ejercicio: ej('prensa'), prescripcion: PRES, perfil, registros: [registro('prensa', 50, [10, 10, 10])], fecha: '2026-12-02' });
+      expect(una).toEqual({ carga: { tipo: 'kg', kg: 50, motivo: 'confirmar-subida' }, objetivo: 10 });
+      const conOtraCarga = [registro('prensa', 45, [10, 10, 10], { fecha: '2026-11-27' }), registro('prensa', 50, [10, 10, 10])];
+      expect(sugerirCarga({ ejercicio: ej('prensa'), prescripcion: PRES, perfil, registros: conOtraCarga, fecha: '2026-12-02' }).carga).toMatchObject({ motivo: 'confirmar-subida' });
+      const noEnTope = [registro('prensa', 50, [10, 9, 10], { fecha: '2026-11-27' }), registro('prensa', 50, [10, 10, 10])];
+      expect(sugerirCarga({ ejercicio: ej('prensa'), prescripcion: PRES, perfil, registros: noEnTope, fecha: '2026-12-02' }).carga).toMatchObject({ motivo: 'confirmar-subida' });
+    }
+    const dos = [registro('prensa', 100, [10, 10, 10], { fecha: '2026-11-27' }), registro('prensa', 100, [10, 10, 10])];
+    expect(sugerirCarga({ ejercicio: ej('prensa'), prescripcion: PRES, perfil: 'principiante', registros: dos, fecha: '2026-12-02' }).carga).toEqual({ tipo: 'kg', kg: 105, motivo: 'subir' });
+    // Intermedio: basta una.
+    expect(sugerir('prensa', [registro('prensa', 100, [10, 10, 10])]).carga).toMatchObject({ kg: 105, motivo: 'subir' });
+  });
+
+  it('con 56 días o más sin registrar, o con una prueba así de antigua, no hay cifra (E8)', () => {
+    const r = [registro('sentadilla-barra', 60, [10, 10, 10], { fecha: '2026-05-01' })];
+    expect(sugerir('sentadilla-barra', r, '2026-11-23')).toEqual({ carga: { tipo: 'por-elegir', rirMinimo: 3, paron: true }, objetivo: 6 });
+    // 55 días: aún se retoma con el 80 %.
+    expect(sugerir('sentadilla-barra', [registro('sentadilla-barra', 60, [10, 10, 10], { fecha: '2026-10-07' })], '2026-12-01').carga).toMatchObject({ tipo: 'kg', motivo: 'retomar' });
+    const desdePrueba = (fechaPrueba: string) =>
+      sugerirCarga({
+        ejercicio: ej('press-pecho-maquina'),
+        prescripcion: { ...PRES, rir: 3 },
+        perfil: 'intermedio',
+        referencia: { ejercicioId: 'press-pecho-maquina', fecha: fechaPrueba, e1rmKg: 80 },
+        fecha: '2026-11-23',
+      });
+    expect(desdePrueba('2026-01-22').carga).toEqual({ tipo: 'por-elegir', rirMinimo: 3, paron: true });
+    expect(desdePrueba('2026-11-22').carga).toMatchObject({ tipo: 'kg', motivo: 'desde-prueba' });
   });
 
   it('si quedó más cerca del fallo de lo previsto, no cuenta como "en lo alto"', () => {
@@ -138,7 +171,31 @@ describe('semana del bloque', () => {
   it('avanza al cumplir; tras la descarga empieza un bloque nuevo', () => {
     expect(siguienteSemanaDelBloque(0, { previstas: 3, hechas: 3 })).toEqual({ semanaDelBloque: 1, nuevoBloque: false, repetida: false });
     expect(siguienteSemanaDelBloque(2, { previstas: 3, hechas: 2 })).toEqual({ semanaDelBloque: 3, nuevoBloque: false, repetida: false });
-    expect(siguienteSemanaDelBloque(3, { previstas: 3, hechas: 0 })).toEqual({ semanaDelBloque: 0, nuevoBloque: true, repetida: false });
+    expect(siguienteSemanaDelBloque(3, { previstas: 3, hechas: 1 })).toEqual({ semanaDelBloque: 0, nuevoBloque: true, repetida: false });
+  });
+
+  it('sin sesiones registradas el bloque nunca avanza, tampoco desde la descarga (E6)', () => {
+    for (let s = 0; s < 4; s++) {
+      expect(siguienteSemanaDelBloque(s, { previstas: 3, hechas: 0 })).toEqual({ semanaDelBloque: s, nuevoBloque: false, repetida: true });
+      expect(siguienteSemanaDelBloque(s, { previstas: 0, hechas: 0 }).semanaDelBloque).toBe(s);
+    }
+    expect(semanaDelBloqueSegunLoHecho([])).toEqual({ semanaDelBloque: 0, bloques: 0 });
+    expect(semanaDelBloqueSegunLoHecho(Array.from({ length: 30 }, () => ({ previstas: 3, hechas: 0 })))).toEqual({ semanaDelBloque: 0, bloques: 0 });
+    const cumplidas = Array.from({ length: 5 }, () => ({ previstas: 3, hechas: 3 }));
+    expect(semanaDelBloqueSegunLoHecho(cumplidas)).toEqual({ semanaDelBloque: 1, bloques: 1 });
+  });
+
+  it('garantía en 2000 historiales al azar: las semanas sin registros nunca hacen avanzar el bloque', () => {
+    const azar = crearAzar(56);
+    for (let i = 0; i < 2000; i++) {
+      const semanas = Array.from({ length: 1 + Math.floor(azar.siguiente() * 12) }, () => {
+        const previstas = Math.floor(azar.siguiente() * 7);
+        return { previstas, hechas: azar.siguiente() < 0.4 ? 0 : Math.floor(azar.siguiente() * (previstas + 1)) };
+      });
+      const conHechas = semanas.filter((s) => s.hechas > 0);
+      expect(semanaDelBloqueSegunLoHecho(semanas)).toEqual(semanaDelBloqueSegunLoHecho(conHechas));
+      if (conHechas.length === 0) expect(semanaDelBloqueSegunLoHecho(semanas).semanaDelBloque).toBe(0);
+    }
   });
 
   it('con menos de la mitad hecha se repite la semana, sin acumular lo perdido', () => {

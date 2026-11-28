@@ -29,6 +29,8 @@ type Fase = 'calentamiento' | 'serie' | 'descanso' | 'lista' | 'salir' | 'fin';
 
 interface ModoSesionProps {
   sesion: SesionDeEntreno;
+  /** Ejercicios con barra libre en press o sentadilla: se recuerdan los topes de seguridad (TE3). */
+  conBarraLibre?: ReadonlySet<string>;
   alSalir: () => void;
 }
 
@@ -46,7 +48,7 @@ function serieEnTexto(e: EjercicioPlanificado): string {
  * grandes y lo necesario para completar una serie en el tercio inferior. Pantalla encendida con
  * Wake Lock si el navegador lo admite. En esta versión no se guarda nada al terminar.
  */
-export function ModoSesion({ sesion, alSalir }: ModoSesionProps) {
+export function ModoSesion({ sesion, conBarraLibre, alSalir }: ModoSesionProps) {
   const mov = useMovimiento();
   const pantalla = usePantallaEncendida(true);
   const [fase, setFase] = useState<Fase>(sesion.calentamiento.length > 0 ? 'calentamiento' : 'serie');
@@ -186,6 +188,7 @@ export function ModoSesion({ sesion, alSalir }: ModoSesionProps) {
             {fase === 'serie' && ejercicio && (
               <Serie
                 ejercicio={ejercicio}
+                barraLibre={conBarraLibre?.has(ejercicio.ejercicioId) ?? false}
                 pos={pos}
                 total={total}
                 destello={destello}
@@ -268,6 +271,7 @@ function Calentamiento({ sesion, alEmpezar }: { sesion: SesionDeEntreno; alEmpez
 
 function Serie({
   ejercicio: e,
+  barraLibre,
   pos,
   total,
   destello,
@@ -275,6 +279,7 @@ function Serie({
   alCompletar,
 }: {
   ejercicio: EjercicioPlanificado;
+  barraLibre: boolean;
   pos: Posicion;
   total: number;
   destello: RefObject<HTMLSpanElement | null>;
@@ -339,6 +344,10 @@ function Serie({
         </span>
         <span className="sesion__apoyo">{explicacionDeCarga(e.carga)}</span>
         {pos.serie === 0 && e.seriesDeAproximacion > 0 && <span className="sesion__apoyo">{aproximacion(e.seriesDeAproximacion)}</span>}
+        {barraLibre && <span className="sesion__apoyo">{TEXTOS.topesBarra}</span>}
+        <span className="sesion__apoyo" role="note">
+          {TEXTOS.cuandoParar}
+        </span>
       </div>
 
       <div className="sesion__abajo">

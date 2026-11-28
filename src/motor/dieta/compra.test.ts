@@ -15,7 +15,7 @@ function componente(alimentoId: string, gramos: number, registrado = false): Com
 
 function diaCon(componentes: Componente[]): DiaDeDieta {
   const cero = { kcal: 0, proteinaG: 0, grasaG: 0, carbohidratosG: 0 };
-  return { indice: 0, comidas: [{ momento: 'comida', componentes, totales: cero, objetivo: cero }], totales: cero, objetivo: { ...cero, kcal: 1 } };
+  return { indice: 0, comidas: [{ momento: 'comida', componentes, totales: cero, objetivo: cero }], totales: cero, objetivo: { ...cero, kcal: 1, kcalMinimo: 0 } };
 }
 
 describe('lista de la compra', () => {
@@ -39,7 +39,7 @@ describe('lista de la compra', () => {
     const preparada = prepararDieta({
       catalogo,
       preferencias: { alergias: [], dieta: 'omnivora', comidasAlDia: 5, gustan: [], noGustan: [], presupuesto: 'medio', minutosDeCocina: 30 },
-      objetivo: { kcal: 2400, proteinaG: 150, grasaG: 67, carbohidratosG: 300 },
+      objetivo: { kcal: 2400, proteinaG: 150, grasaG: 67, carbohidratosG: 300, kcalMinimo: 1500 },
     });
     if (!preparada.ok) throw new Error(preparada.motivo);
     const semana = generarSemana(preparada.contexto, { semilla: 4 });

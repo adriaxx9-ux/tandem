@@ -8,6 +8,8 @@ import { modoDeCarga, redondearAbajo, siguientePeso } from './material';
 import {
   CUMPLIMIENTO_MINIMO_PARA_AVANZAR,
   DIAS_PARA_RETOMAR,
+  DIAS_SIN_CIFRA,
+  SESIONES_EN_TOPE_PARA_SUBIR,
   FACTOR_BAJADA,
   FACTOR_CARGA_DESCARGA,
   RIR_CARGA_PROVISIONAL,
@@ -101,7 +103,9 @@ export function sugerirCarga(entrada: {
     .filter((r) => r.ejercicioId === ejercicio.id && fechaValida(r.fecha))
     .sort((a, b) => a.fecha.localeCompare(b.fecha));
   const ultimo = registros[registros.length - 1];
-  const base = [...registros].reverse().find((r) => !r.descarga) ?? ultimo;
+  const deCarga = registros.filter((r) => !r.descarga);
+  const base = deCarga[deCarga.length - 1] ?? ultimo;
+  const previa = deCarga.length >= 2 ? deCarga[deCarga.length - 2] : undefined;
   const fechaUltima = ultimo?.fecha ?? entrada.referencia?.fecha;
   const dias = entrada.fecha !== undefined && fechaUltima !== undefined && fechaValida(entrada.fecha) && fechaValida(fechaUltima)
     ? diasEntre(fechaUltima, entrada.fecha)
@@ -111,6 +115,11 @@ export function sugerirCarga(entrada: {
   const provisional: Carga = { tipo: 'por-elegir', rirMinimo: Math.max(p.rir, RIR_CARGA_PROVISIONAL) };
   const kg = (valor: number | undefined, motivo: MotivoDeCarga): Carga =>
     valor === undefined ? provisional : { tipo: 'kg', kg: valor, motivo };
+
+  /* Parón largo (E8): ni el último registro ni la prueba sirven para dar una cifra. */
+  if (modo === 'kg' && dias >= DIAS_SIN_CIFRA) {
+    return { carga: { tipo: 'por-elegir', rirMinimo: Math.max(p.rir, RIR_CARGA_PROVISIONAL), paron: true }, objetivo: p.minimo };
+  }
 
   /* Sin registros */
   if (base === undefined) {
@@ -145,6 +154,13 @@ export function sugerirCarga(entrada: {
   if (ev.incompleta) return { carga: kg(ultimoKg, 'repetir'), objetivo: acotar(ev.peor, p.minimo, p.maximo) };
   if (ev.pocas) return { carga: kg(redondearAbajo(material, ultimoKg * FACTOR_BAJADA), 'bajar'), objetivo: p.minimo };
   if (ev.enTope) {
+    // E11: en principiante y prudente, dos sesiones seguidas en lo alto del rango con la misma carga.
+    if (SESIONES_EN_TOPE_PARA_SUBIR[perfil] >= 2) {
+      const antes = previa === undefined ? undefined : evaluarRegistro(previa);
+      if (antes === undefined || !antes.enTope || antes.kg === undefined || Math.abs(antes.kg - ultimoKg) > EPSILON) {
+        return { carga: kg(ultimoKg, 'confirmar-subida'), objetivo: p.maximo };
+      }
+    }
     const siguiente = siguientePeso(material, ultimoKg);
     if (siguiente <= ultimoKg * (1 + TOPE_DE_SUBIDA[perfil]) + EPSILON) {
       return { carga: kg(siguiente, 'subir'), objetivo: p.minimo };
@@ -165,16 +181,36 @@ export interface SiguienteSemana {
 }
 
 /**
- * Semana del bloque que toca después de `actual`. Si se hizo menos de la mitad de las sesiones
- * previstas, se repite la semana (sin reproches: el plan no se acumula ni se recupera lo
- * perdido). La descarga no se repite nunca.
+ * Semana del bloque que toca después de `actual`. Sin ninguna sesión registrada, nunca avanza
+ * (E6: tampoco desde la descarga). Si se hizo menos de la mitad de las sesiones previstas, se
+ * repite la semana (sin reproches: el plan no se acumula ni se recupera lo perdido); la
+ * descarga con alguna sesión hecha no se repite.
  */
 export function siguienteSemanaDelBloque(actual: number, cumplimiento: { previstas: number; hechas: number }): SiguienteSemana {
   const semana = acotar(Math.floor(actual), 0, SEMANAS_POR_BLOQUE - 1);
-  const fraccion = cumplimiento.previstas > 0 ? cumplimiento.hechas / cumplimiento.previstas : 1;
+  const hechas = Number.isFinite(cumplimiento.hechas) ? Math.max(0, cumplimiento.hechas) : 0;
+  if (hechas === 0) return { semanaDelBloque: semana, nuevoBloque: false, repetida: true };
+  const fraccion = cumplimiento.previstas > 0 ? hechas / cumplimiento.previstas : 1;
   if (semana !== SEMANA_DE_DESCARGA && fraccion < CUMPLIMIENTO_MINIMO_PARA_AVANZAR) {
     return { semanaDelBloque: semana, nuevoBloque: false, repetida: true };
   }
   const siguiente = (semana + 1) % SEMANAS_POR_BLOQUE;
   return { semanaDelBloque: siguiente, nuevoBloque: siguiente === 0, repetida: false };
+}
+
+/**
+ * Semana del bloque que toca hoy a partir de lo hecho en cada semana pasada, de la más antigua
+ * a la más reciente. Sin semanas (la primera vez que se enseña el plan) o sin sesiones
+ * registradas, es la semana 0 (E6). `bloques` cuenta los bloques terminados (para cambiar de
+ * semilla al empezar uno nuevo).
+ */
+export function semanaDelBloqueSegunLoHecho(semanas: readonly { previstas: number; hechas: number }[]): { semanaDelBloque: number; bloques: number } {
+  let semana = 0;
+  let bloques = 0;
+  for (const s of semanas) {
+    const r = siguienteSemanaDelBloque(semana, s);
+    if (r.nuevoBloque) bloques++;
+    semana = r.semanaDelBloque;
+  }
+  return { semanaDelBloque: semana, bloques };
 }

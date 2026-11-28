@@ -2,7 +2,7 @@
  * Material disponible: traduce lo que escribe el usuario a la lista cerrada de la base,
  * dice si un ejercicio se puede hacer y cómo se redondean los kilos de cada material.
  */
-import { normalizar } from '../dieta/texto';
+import { normalizar } from './texto';
 import { MATERIALES, type EjercicioDelMotor, type Lugar, type Material } from './tipos';
 
 /**

@@ -48,13 +48,14 @@ describe('semáforo del día', () => {
     expect(semaforoDe({})).toEqual({ semaforo: 'normal', motivos: [] });
   });
 
-  it('menos de 6 horas o energía 2: reducir; menos de 5 horas o energía 1: suave', () => {
+  it('6 horas o menos o energía 2: reducir; menos de 5 horas o energía 1: suave (RE3)', () => {
     expect(semaforoDe({ horasDeSueno: 5.5 })).toEqual({ semaforo: 'reducir', motivos: ['sueno'] });
     expect(semaforoDe({ energia: 2 })).toEqual({ semaforo: 'reducir', motivos: ['energia'] });
     expect(semaforoDe({ horasDeSueno: 4.9 })).toEqual({ semaforo: 'suave', motivos: ['sueno'] });
     expect(semaforoDe({ horasDeSueno: 7, energia: 1 })).toEqual({ semaforo: 'suave', motivos: ['energia'] });
     expect(semaforoDe({ horasDeSueno: 4, energia: 2 })).toEqual({ semaforo: 'suave', motivos: ['sueno', 'energia'] });
-    expect(semaforoDe({ horasDeSueno: 6 })).toEqual({ semaforo: 'normal', motivos: [] });
+    expect(semaforoDe({ horasDeSueno: 6 })).toEqual({ semaforo: 'reducir', motivos: ['sueno'] });
+    expect(semaforoDe({ horasDeSueno: 6.5 })).toEqual({ semaforo: 'normal', motivos: [] });
   });
 
   it('valores imposibles se ignoran', () => {

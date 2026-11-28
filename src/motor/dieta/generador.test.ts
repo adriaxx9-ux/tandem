@@ -4,8 +4,18 @@ import { crearCatalogo } from '../../datos/alimentos/base';
 import { ALERGENOS } from '../../datos/perfil';
 import { calcularPlanBase, type EntradaDePlan } from '../plan';
 import { crearAzar } from './azar';
-import { problemasDelDia } from './garantias';
-import { generarDia, generarPlanMensual, generarSemana, prepararDieta, sumarDias, type ContextoDeDieta } from './generador';
+import { problemasDeFrecuencia } from './frecuencias';
+import { problemasDelDia, problemasDelPlan } from './garantias';
+import {
+  conFrutaYVerduraMinima,
+  conProteinaMinima,
+  generarDia,
+  generarPlanMensual,
+  generarSemana,
+  prepararDieta,
+  sumarDias,
+  type ContextoDeDieta,
+} from './generador';
 import { objetivoDiarioDesdePlan } from './index';
 import { coincide, normalizar } from './texto';
 import type { DiaDeDieta, ObjetivoDiario, PlanMensualDeDieta, PreferenciasDeComida } from './tipos';
@@ -130,6 +140,9 @@ describe('garantías recorriendo muchos perfiles y semillas', () => {
     let dias = 0;
     for (const { caso, preparada, plan } of resultados) {
       if (!preparada.ok || !plan?.ok) continue;
+      // Límites de cada 7 días (carne roja, fiambres, atún y bonito), fruta y verdura y grasa mínima.
+      expect(problemasDelPlan(preparada.contexto, diasDe(plan.plan)), JSON.stringify(caso.preferencias)).toEqual([]);
+      expect(comprobarSalud(diasDe(plan.plan), preparada.contexto)).toEqual([]);
       for (const dia of diasDe(plan.plan)) {
         dias++;
         expect(problemasDelDia(preparada.contexto, dia), JSON.stringify(caso.preferencias)).toEqual([]);
@@ -173,12 +186,84 @@ describe('perfiles habituales', () => {
         sinPlan.push(`${JSON.stringify(caso)} → ${JSON.stringify(plan)}`);
         return;
       }
-      for (const dia of diasDe((plan as { plan: PlanMensualDeDieta }).plan)) {
+      const dias = diasDe((plan as { plan: PlanMensualDeDieta }).plan);
+      expect(problemasDelPlan(preparada.contexto, dias)).toEqual([]);
+      expect(comprobarSalud(dias, preparada.contexto)).toEqual([]);
+      // En los perfiles habituales siempre hay alternativa al huevo: el límite blando se cumple.
+      expect(problemasDeFrecuencia(dias, { incluirBlandos: true })).toEqual([]);
+      for (const dia of dias) {
         expect(problemasDelDia(preparada.contexto, dia)).toEqual([]);
         expect(comprobarRestricciones(dia, caso.preferencias)).toEqual([]);
       }
     });
     expect(sinPlan).toEqual([]);
+  });
+});
+
+/**
+ * Comprobaciones de salud independientes de las del motor (docs/referencias.md, 17), escritas
+ * con los identificadores a mano para no fiarse de frecuencias.ts:
+ * - D4: nunca pez espada.
+ * - D5: fiambre o ahumado, como mucho 1 vez en cualquier tramo de 7 días.
+ * - D6: carne roja, como mucho 3 platos y 700 g en crudo en cualquier tramo de 7 días.
+ * - R4: atún y bonito, como mucho 3 veces en 7 días; al menos 2 platos de legumbre y 2 de
+ *   pescado en cada semana del plan si la despensa los tiene.
+ * - D7: grasa del día no por debajo de max(90 % del objetivo, min(objetivo, 20 % de las kcal)).
+ * - D8: al menos 400 g de fruta y verdura al día.
+ */
+function comprobarSalud(dias: DiaDeDieta[], contexto: ContextoDeDieta): string[] {
+  const problemas: string[] = [];
+  const todos = (ds: DiaDeDieta[]) => ds.flatMap((d) => d.comidas.flatMap((c) => c.componentes));
+  const empieza = (prefijos: string[]) => (id: string) => prefijos.some((p) => id.startsWith(p));
+  const esRoja = empieza(['ternera-', 'cerdo-', 'cordero-']);
+  const esFiambre = empieza(['pavo-fiambre', 'jamon-cocido', 'salmon-ahumado']);
+  const esAtun = empieza(['atun-', 'bonito-']);
+  for (let i = 0; i < dias.length; i++) {
+    const tramo = todos(dias.slice(Math.max(0, i - 6), i + 1));
+    const rojas = tramo.filter((c) => esRoja(c.alimentoId));
+    if (rojas.length > 3) problemas.push(`día ${i}: ${rojas.length} platos de carne roja en 7 días`);
+    if (rojas.reduce((s, c) => s + c.gramos, 0) > 700 + 1e-6) problemas.push(`día ${i}: más de 700 g de carne roja en 7 días`);
+    if (tramo.filter((c) => esFiambre(c.alimentoId)).length > 1) problemas.push(`día ${i}: más de un fiambre o ahumado en 7 días`);
+    if (tramo.filter((c) => esAtun(c.alimentoId)).length > 3) problemas.push(`día ${i}: más de 3 veces atún o bonito en 7 días`);
+  }
+  for (const d of dias) {
+    const componentes = todos([d]);
+    if (componentes.some((c) => c.alimentoId.startsWith('pez-espada'))) problemas.push(`día ${d.indice}: pez espada`);
+    const fv = componentes.filter((c) => c.papel === 'fruta' || c.papel === 'verdura').reduce((s, c) => s + c.gramos, 0);
+    if (fv < 400 - 1e-9) problemas.push(`día ${d.indice}: ${fv} g de fruta y verdura`);
+    const suelo = Math.max(d.objetivo.grasaG * 0.9, Math.min(d.objetivo.grasaG, (d.objetivo.kcal * 0.2) / 9));
+    if (d.totales.grasaG < suelo - 1e-9) problemas.push(`día ${d.indice}: grasa ${d.totales.grasaG} g bajo el suelo ${suelo} g`);
+  }
+  const grupo = (id: string) => contexto.despensa.ficha(id, 'proteina', 'principal')?.ficha.grupo;
+  const hay = new Set(contexto.despensa.candidatos('proteina', { contexto: 'principal' }).map((c) => c.ficha.grupo));
+  for (let s = 0; s * 7 < dias.length; s++) {
+    const platos = todos(dias.slice(s * 7, s * 7 + 7)).filter((c) => c.papel === 'proteina' && c.contexto === 'principal').map((c) => grupo(c.alimentoId));
+    if (hay.has('legumbre') && platos.filter((g) => g === 'legumbre').length < 2) problemas.push(`semana ${s + 1}: menos de 2 platos de legumbre`);
+    if ((hay.has('pescado-blanco') || hay.has('pescado-azul')) && platos.filter((g) => g === 'pescado-blanco' || g === 'pescado-azul').length < 2) {
+      problemas.push(`semana ${s + 1}: menos de 2 platos de pescado`);
+    }
+  }
+  return problemas;
+}
+
+describe('piezas de los cambios de la revisión científica', () => {
+  it('proteína mínima por comida: sube desayuno, comida y cena quitándosela a las demás, sin cambiar el día (R1)', () => {
+    const t = (proteinaG: number) => ({ kcal: 0, proteinaG, grasaG: 0, carbohidratosG: 0 });
+    const r = conProteinaMinima([t(10), t(50), t(15), t(45)], [true, true, false, true], 20);
+    // Faltan 10 g en el desayuno; se quitan en proporción a lo que cada una tiene por encima de su suelo (30, 15 y 25 g).
+    expect(r.map((x) => x.proteinaG)).toEqual([20, expect.closeTo(50 - 300 / 70, 6), expect.closeTo(15 - 150 / 70, 6), expect.closeTo(45 - 250 / 70, 6)]);
+    expect(r.reduce((s, x) => s + x.proteinaG, 0)).toBeCloseTo(120, 9);
+    // Si no hay proteína para todas, no se toca nada.
+    expect(conProteinaMinima([t(10), t(10)], [true, true], 20).map((x) => x.proteinaG)).toEqual([10, 10]);
+  });
+
+  it('fruta y verdura mínima: sube primero la verdura y falla si no cabe (D8)', () => {
+    const v = (min: number, max: number) => ({ porGramo: { kcal: 0, proteinaG: 0, grasaG: 0, carbohidratosG: 0 }, min, max, paso: 10, opcional: false, inicial: min, referencia: min, terminos: [0] });
+    const r = conFrutaYVerduraMinima([v(100, 300), v(80, 250), v(100, 300)], ['verdura', 'fruta', 'verdura'], 0)!;
+    expect(r.map((x) => x.min)).toEqual([160, 80, 160]);
+    expect(conFrutaYVerduraMinima([v(100, 150), v(80, 100)], ['verdura', 'fruta'], 0)).toBeNull();
+    // Lo que ya hay cuenta.
+    expect(conFrutaYVerduraMinima([v(100, 300)], ['verdura'], 350)!.map((x) => x.min)).toEqual([100]);
   });
 });
 
@@ -333,7 +418,7 @@ describe('casos sin solución', () => {
   });
 
   it('300 g de proteína en 1500 kcal: el objetivo no cuadra', () => {
-    const r = generarPlanMensual(preparar({}, { kcal: 1500, proteinaG: 300, grasaG: 20, carbohidratosG: 130 }), { semilla: 1 });
+    const r = generarPlanMensual(preparar({}, { kcal: 1500, proteinaG: 300, grasaG: 20, carbohidratosG: 130, kcalMinimo: 1200 }), { semilla: 1 });
     expect(r.ok).toBe(false);
     if (!r.ok) expect(r.motivo).toBe('objetivo-no-cuadra');
   });

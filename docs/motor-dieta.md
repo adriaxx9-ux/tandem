@@ -2,7 +2,7 @@
 
 Documento del arquitecto. Explica cómo compone el motor los menús de la dieta, qué reglas sigue y por qué. Código en `src/motor/dieta/`.
 
-Estado: primera versión, 28 de noviembre de 2026. **Nada de esto se enseña al usuario hasta que lo apruebe el revisor científico** (lista al final).
+Estado: segunda versión, 28 de noviembre de 2026, con los cambios que exige el revisor científico en la cuarta pasada (`docs/referencias.md`, apartado 17): D1 a D9, T1 a T5 y los recomendados R1 a R5. Resumen en el apartado 15. **Las pantallas de Dieta siguen ocultas en la versión publicada hasta que el revisor dé el visto bueno.**
 
 ## En pocas palabras
 
@@ -47,9 +47,10 @@ El motor es código puro: no lee el reloj, no usa azar real, no toca la red ni e
 | `ajuste.ts` | Busca los gramos que hacen cuadrar el día |
 | `azar.ts` | Azar reproducible a partir de una semilla |
 | `generador.ts` | Día, semana y mes |
+| `frecuencias.ts` | Límites de salud de cada 7 días (carne roja, fiambres y ahumados, atún y bonito, huevo como plato) y mínimos semanales de legumbre y pescado |
 | `cambios.ts` | Sustituir un alimento, sustituir una comida, reajustar el día |
 | `compra.ts` | Lista de la compra |
-| `garantias.ts` | Comprueba que un día cumple todas las garantías (sirve también para validar un plan que llegue de fuera, por ejemplo de la IA) |
+| `garantias.ts` | Comprueba que un día (`problemasDelDia`) o un plan entero (`problemasDelPlan`) cumple todas las garantías (sirve también para validar un plan que llegue de fuera, por ejemplo de la IA) |
 | `index.ts` | Punto de entrada y `objetivoDiarioDesdePlan` |
 
 Para el frontend: `prepararDieta({ catalogo, preferencias: perfil.comida, objetivo: objetivoDiarioDesdePlan(plan, perfil.sexo) })` y, si sale bien, `generarPlanMensual(contexto, { semilla, fechaInicio })`. El motor no importa nada de `src/datos/`: recibe el catálogo como parámetro y cualquier alimento de la base cumple su forma.
@@ -67,7 +68,7 @@ Y un **contexto**, que dice en qué tipo de hueco va:
 
 ## 2. Alimentos que usa el generador (`fichas.ts`)
 
-No se usa la base entera, sino una selección de 126 alimentos habituales en España, para que los menús sean cocinables: nada de sal, especias, harinas, gelatina, bacalao sin desalar ni platos raros. Lo que no está en la selección no lo propone el generador, pero el usuario sí puede registrarlo como comido.
+No se usa la base entera, sino una selección de 125 alimentos habituales en España (el pez espada se retiró en la cuarta pasada del revisor, D4: es de las cuatro especies con más mercurio; el usuario puede seguir registrándolo como comido), para que los menús sean cocinables: nada de sal, especias, harinas, gelatina, bacalao sin desalar ni platos raros. Lo que no está en la selección no lo propone el generador, pero el usuario sí puede registrarlo como comido.
 
 Todos están en el estado en que se compran y se pesan: **crudo, en seco, en conserva o tal cual** (más el huevo duro y el edamame, que se compran ya cocidos, y el salmón ahumado y los frutos secos tostados). Así los gramos del plan son también los de la lista de la compra. Se cocinan sin grasa añadida: el aceite va aparte, como un componente más.
 
@@ -105,7 +106,7 @@ Cada alimento lleva un **rango**: mínimo, máximo y salto (los gramos van de `m
 | Complemento en conserva (atún) | 40 | 80 | 20 | Media lata a una lata |
 | Complemento de tofu o edamame | 50 | 150 | 25 | |
 
-Cada alimento tiene además una **familia de proteína** si es proteína (pollo, pavo, cerdo, ternera, cordero, conejo, pescado blanco, pescado azul, marisco, huevo, legumbre, soja, lácteo, fiambre), un **peso de preferencia** (1 si no se dice; por ejemplo, el aceite de oliva pesa 6 frente al aguacate 0,7, porque es la grasa habitual en España) y la clasificación de **coste** y **tiempo de cocina**.
+Cada alimento tiene además una **familia de proteína** si es proteína (pollo, pavo, cerdo, ternera, cordero, conejo, pescado blanco, pescado azul, marisco, huevo, legumbre, soja, lácteo, fiambre), un **peso de preferencia** (1 si no se dice; por ejemplo, el aceite de oliva pesa 6 frente al aguacate 0,7, porque es la grasa habitual en España; fiambres y ahumados pesan 0,5 como mucho, D5) y la clasificación de **coste** y **tiempo de cocina**.
 
 ## 3. Plantillas de comida (`plantillas.ts`)
 
@@ -135,16 +136,17 @@ Un hueco opcional se omite si no queda ningún alimento permitido para él, y el
 
 Nunca se rompen. Un alimento queda fuera del plan si:
 
-1. **Alergia.** Cada texto de `alergias` se comprueba de dos maneras a la vez, porque no se sabe si se eligió de la lista o se escribió a mano:
+1. **Alergia.** Cada texto de `alergias` se **parte** antes por comas, punto y coma, barras y las palabras «y», «e», «o» y «u» («pescado y marisco» → «pescado» y «marisco»; `trozos` en `texto.ts`). Cada trozo se comprueba de tres maneras a la vez, porque no se sabe si se eligió de la lista o se escribió a mano:
    - como alérgeno: si el alimento lo declara (`gluten`, `leche`…), fuera;
    - como texto: si el nombre o el identificador del alimento lo contienen, ignorando mayúsculas, tildes y plurales, fuera. «Kiwi», «KIWI», «Kiwí» y «kiwis» excluyen el kiwi.
-   - Además, una lista de **palabras de grupo** traduce lo que no está en los nombres: «marisco» excluye crustáceos y moluscos, «pescado» todo pescado, «lactosa» o «lácteos» todo lo que lleva leche, «trigo» o «celiaquía» el gluten, «frutos secos», «legumbres», «carne», «carne roja», «cerdo», «pescado azul», «pescado blanco», «casquería», «verdura», «fruta».
-   - Es **conservador a propósito**: «pollo» también excluye el «repollo», y «huevo» la pasta al huevo. Sobra excluir de más; nunca de menos.
+   - como **palabras de grupo**, que traducen lo que no está en los nombres. En las alergias se buscan también dentro de la frase («alergia a la leche», «intolerancia al trigo»); en los gustos se exige la frase entera.
+   - Palabras de grupo (Reglamento (UE) 1169/2011, anexo II, y D2 del revisor): «marisco» (crustáceos y moluscos), «cefalópodos» (moluscos), «pescado», «lactosa», «lácteos», «caseína», «proteína de leche», «leche de vaca», «APLV» (todo lo que lleva leche), «gluten», «trigo», «celíaco», «celíaca», «celiaquía», «cereales», «cebada», «centeno», «espelta», «kamut», «khorasan», «avena» (todo lo que lleva gluten), «frutos secos», «frutos de cáscara», «nuez» (frutos de cáscara), «cacahuete», «cacahuate», «maní», «soja», «soya», «sésamo», «ajonjolí», «altramuz», «lupino», «apio», «mostaza», «sulfitos»; «melocotón», «nectarina» y «paraguayo» se excluyen juntos (misma especie); «legumbres» quita además los alérgenos cacahuete, soja y altramuces; y «carne», «carne roja», «cerdo», «pescado azul», «pescado blanco», «casquería», «verdura», «fruta».
+   - Es **conservador a propósito**: «pollo» también excluye el «repollo», y «huevo» la pasta al huevo. Sobra excluir de más; nunca de menos. «Cacahuete» deja los frutos de cáscara: son alérgenos distintos en el anexo II, y la pantalla lo avisa (T2).
    - Un texto de menos de 3 letras solo coincide con palabras enteras («té» no excluye el aguacate).
 2. **Dieta.** El alimento debe figurar como compatible con la dieta del perfil en la base.
-3. **No me gusta.** Mismo método que las alergias (texto y palabras de grupo). «Legumbres» excluye también tofu, tempeh, hummus, edamame, guisantes y habas, porque así están clasificados.
+3. **No me gusta.** Mismo método que las alergias (trozos, texto y palabras de grupo, pero sin buscarlas dentro de la frase). «Legumbres» excluye también tofu, tempeh, hummus, edamame, guisantes, habas y cacahuetes.
 
-Los textos que no coinciden con ningún alimento de la base se devuelven aparte (`despensa.sinCoincidencia`) para que la pantalla pueda avisar: «No hemos reconocido "zarzaparrilla"; revisa que esté bien escrito». Es especialmente importante en las alergias.
+Los **trozos** que no coinciden con ningún alimento de la base se devuelven aparte (`despensa.sinCoincidencia`): en «pescado y anisakis», solo «anisakis». En las alergias eso **bloquea el plan** (D1): la pantalla no enseña menús y explica que ese texto no quita nada; el usuario lo corrige en el cuestionario o confirma que no es un alimento. Por ahora la confirmación vive solo en memoria. Además, `despensa.quitadosPorAlergia` dice, por cada alergia, qué alimentos de los menús quita y con cuántos de la base coincide, y la pantalla lo enseña (D3).
 
 ## 5. Preferencias blandas
 
@@ -173,9 +175,31 @@ Criterio propio. Las reglas «duras» se relajan solo si no queda ninguna altern
 
 La memoria cruza las semanas: el mes entero es una sola secuencia de 28 días.
 
+### 6 bis. Frecuencias de salud (`frecuencias.ts`)
+
+A diferencia de la variedad, estos límites vienen del revisor científico (`docs/referencias.md`, apartado 17) y los **duros no se relajan nunca**, ni en los últimos intentos que olvidan la variedad: si un alimento no cabe, no se propone. Se cuentan en **cualquier tramo de 7 días seguidos** del plan, en todos los contextos (plato, complemento, desayuno o tentempié).
+
+| Límite | Alimentos | Máximo en 7 días | Tipo | Fuente |
+|---|---|---|---|---|
+| Carne roja (D6) | Ternera, cerdo y cordero, juntos | 3 platos y 700 g en crudo | Duro | WCRF |
+| Fiambres y ahumados (D5) | Pechuga de pavo en lonchas, jamón cocido, salmón ahumado | 1 vez | Duro | IARC 2015, WCRF; la cifra es del revisor |
+| Atún y bonito (R4) | Atún y bonito, en plato o como complemento | 3 veces | Duro | Prudencia del revisor, sin fuente leída |
+| Huevo como plato (R3) | Huevos de plato (no el huevo duro del complemento ni las claras) | 2 veces | Blando: cede solo si no queda otra proteína para ese hueco | Criterio del revisor; la AESAN admite hasta 4 huevos por semana |
+
+Los gramos de la carne roja se controlan en el ajuste: cada carne roja del día recibe como tope lo que queda en los 6 días anteriores, y al final se comprueba la suma.
+
+**Mínimos de cada semana del plan** (R4): al menos 2 platos de legumbre y 2 de pescado (blanco o azul; el marisco no cuenta) en cada una de las cuatro semanas, cuando la despensa los tiene (un vegetariano no recibe pescado; a quien no le gustan las legumbres no se le piden). Mientras falten, esos grupos pesan ×1,5; y cuando ya no quedan días para ellos, se eligen de esos grupos. Se cuentan por semana del plan (lunes a domingo), no en tramos móviles.
+
+Si con estos límites una comida no se puede componer (por ejemplo, el bocadillo de la merienda sin fiambre ni otra proteína ligera), se prueba otra forma de esa comida, y si ninguna sirve, otro intento del día.
+
 ## 7. Ajuste de gramos (`ajuste.ts`)
 
-Para cada día, con los alimentos ya elegidos, se buscan los gramos que dejan las calorías y los macros lo más cerca posible del **centro** del margen del día (para quedar holgados por los dos lados). Método:
+Para cada día, con los alimentos ya elegidos, se buscan los gramos que dejan las calorías y los macros lo más cerca posible del **objetivo**, metido dentro de su margen (`puntoDeMira`). Antes se apuntaba al centro del margen, y como el de calorías es asimétrico (−5 % / +3 %) la media quedaba por debajo del objetivo (R2). Además:
+
+- **Fruta y verdura (D8).** Antes de ajustar, los mínimos de las frutas y verduras imprescindibles del día se suben de salto en salto (primero la verdura, que aporta menos calorías, repartiendo entre los platos) hasta que entre todas sumen al menos **400 g** (OMS). Si ni con todo al máximo se llega, ese intento no vale. El aguacate cuenta como grasa y la patata como hidrato: no suman.
+- **Proteína por comida (R1).** El objetivo de cada comida lleva, en desayuno, comida y cena, al menos 0,25 g de proteína por kilo de peso de referencia y nunca menos de 20 g (ISSN 2017), quitándosela a las comidas que tienen más (sobre todo la cena), sin cambiar la del día. Es una preferencia del ajuste, no una garantía.
+
+Método:
 
 1. Mínimos cuadrados con límites, cantidad a cantidad (cada paso es exacto porque el error es cuadrático).
 2. Redondeo de cada cantidad a su rejilla (múltiplos del salto, entre el mínimo y el máximo).
@@ -197,9 +221,11 @@ Criterio propio. Motivo general: los gramos se redondean a cantidades de cocina 
 | Calorías | −5 % | +3 % | Nunca por debajo del mínimo calórico (1200 / 1500). Arriba más estrecho porque pasarse erosiona el déficit pactado |
 | Proteína | −5 % | +10 % | Quedarse corto importa más que pasarse un poco |
 | Hidratos | −10 % | +10 % | Nunca por debajo de 130 g, salvo que el objetivo ya sea menor |
-| Grasa | −10 % | +10 % | Nunca por encima del 35 % de las calorías, salvo que el objetivo ya lo esté |
+| Grasa | −10 % | +10 % | Nunca por encima del 35 % de las calorías, salvo que el objetivo ya lo esté. Nunca por debajo del 20 % de las calorías del objetivo, salvo que el objetivo ya lo esté: mínimo = máx(objetivo × 0,9; mín(objetivo; 20 % de las kcal / 9)) (D7) |
 
-Ejemplo: objetivo de 2000 kcal, 150 g de proteína, 60 g de grasa y 200 g de hidratos → calorías de 1900 a 2060, proteína de 142,5 a 165 g, grasa de 54 a 66 g, hidratos de 180 a 220 g.
+Además, todo día planificado lleva **al menos 400 g de fruta y verdura** (D8) y respeta los límites de frecuencia del apartado 6 bis. `kcalMinimo` es ahora obligatorio en el objetivo del día (R5): ningún llamador puede quedarse sin suelo calórico por olvido.
+
+Ejemplo: objetivo de 2000 kcal, 150 g de proteína, 60 g de grasa y 200 g de hidratos → calorías de 1900 a 2060, proteína de 142,5 a 165 g, grasa de 54 a 66 g, hidratos de 180 a 220 g. Con 46 g de grasa, el mínimo sería 44,4 g (el 20 % de 2000 kcal) en vez de 41,4 g.
 
 **De una comida** (al sustituir un alimento o una comida, frente a como estaba): el valor de partida más o menos el mayor de una fracción y un mínimo absoluto.
 
@@ -218,18 +244,22 @@ El mínimo absoluto existe para que una merienda pequeña no quede imposible de 
 
 **Sustituir una comida entera.** Se vuelve a componer esa comida con su plantilla, evitando los alimentos que tenía (si hay alternativa) y respetando la variedad con el resto del día. Mismas garantías que al sustituir un alimento. Una comida con algo registrado no se sustituye.
 
+**Límites al cambiar.** Los dos cambios anteriores aceptan el resto del plan (`entorno`): el día cambiado debe seguir teniendo 400 g de fruta y verdura y no romper ningún límite duro de frecuencia en los tramos de 7 días que lo contienen (`problemasDelCambio`). Sin entorno, solo se mira el propio día. La pantalla pasa siempre los 28 días del plan. Los mínimos semanales de legumbre y pescado no se exigen al cambiar: es el usuario quien elige.
+
 **Reajustar el día con lo comido de verdad.** El usuario indica qué comidas hizo tal cual y en cuáles comió otra cosa (alimentos de la base y gramos). Las comidas pendientes conservan sus alimentos y cambian solo los gramos: lo que falta (o sobra) para el centro del margen del día se reparte en proporción a lo planificado, con dos límites por comida pendiente:
 
 - nunca por debajo del **60 %** de lo que tenía (`FRACCION_MINIMA_PENDIENTE`), para no dejar comidas ridículas tras un exceso;
 - nunca por encima del **140 %** (`FRACCION_MAXIMA_PENDIENTE`), para no empujar a comer de más después de saltarse algo.
 
-Si con esos límites el día no puede volver a su margen, se dice (`por-encima-del-objetivo` o `por-debajo-del-objetivo`) y no se fuerza nada. Si el ajuste no lograra respetar los límites, las pendientes se quedan como estaban (`pendientes-sin-cambios`). Lo registrado no tiene por qué cumplir las restricciones (es lo que se comió) y no se puede sustituir.
+Si con esos límites el día no puede volver a su margen, se dice (`por-encima-del-objetivo` o `por-debajo-del-objetivo`) y no se fuerza nada. Si el ajuste no lograra respetar los límites, las pendientes se quedan como estaban (`pendientes-sin-cambios`). Lo registrado no tiene por qué cumplir las restricciones (es lo que se comió) y no se puede sustituir. Un día con algo registrado tampoco tiene que cumplir los 400 g de fruta y verdura. Los textos de estos avisos (T4: sin culpa, sin «compensar» al día siguiente y, si queda bajo el mínimo, proponer comer algo más hoy) están en `textoDeReajuste` de `textosDeDieta.ts`, listos para cuando la pantalla tenga registro.
 
 ## 10. Lista de la compra (`compra.ts`)
 
 Gramos totales de cada alimento en los días pedidos, agrupados por categoría en el orden de la tienda (fruta, verdura, patatas, carne, pescado, huevos, lácteos, legumbres, cereales, frutos secos, aceites, despensa, bebidas). Los gramos son de **parte comestible** en el estado del plan: no incluyen piel, huesos, espinas ni lo que se tira al limpiar, así que en la tienda hay que comprar algo más. Lo registrado como ya comido no cuenta.
 
 ## 11. Ejemplo real
+
+Ejemplo de la primera versión, antes de la cuarta pasada del revisor: con los cambios del apartado 15 el mismo perfil y la misma semilla dan otro menú (por ejemplo, el fiambre del desayuno ya no sale cada pocos días y el día lleva al menos 400 g de fruta y verdura). Se deja para ilustrar el método.
 
 Hombre de 35 años, 85 kg, 180 cm, actividad moderada, perder grasa. `calcularPlanBase` da 2330 kcal, 170 g de proteína, 65 g de grasa y 266 g de hidratos; márgenes del día: 2214-2400 kcal, 161,5-187 g de proteína, 58,5-71,5 g de grasa y 239,4-292,6 g de hidratos. Omnívoro, 4 comidas, sin alergias, presupuesto medio, 30 minutos. Semilla 7, primer día (7 de diciembre de 2026):
 
@@ -245,9 +275,12 @@ Se ve el efecto de una proteína alta (170 g): el generador recurre a los comple
 
 ## 12. Resultados medidos
 
-- Rendimiento: un mes (28 días) tarda unos 50 ms en el PC de desarrollo. La prueba fija un tope de 1500 ms. No se ha medido en un iPhone.
-- 65 perfiles habituales (omnívoros de 3 a 5 comidas con siete físicos distintos; omnívoros con cada grupo de alergias; pescetarianos y vegetarianos de 3 a 5 comidas): todos tienen plan mensual.
-- 80 combinaciones al azar, incluidas muy restrictivas (vegano sin soja, vegetariano sin lácteos ni huevo, alergias combinadas con cosas que no gustan): 59 con plan (74 %). Las que no lo tienen son veganas o vegetarianas sin lácteos ni huevo con mucha proteína (30 % o más de la energía), objetivos de más de 4000 kcal en 2 a 4 comidas, y combinaciones que vacían un papel (vegetariano sin huevo, sin lácteos y sin legumbres).
+- Rendimiento: un mes (28 días) de un perfil de 5 comidas tarda unos 76 ms en el PC de desarrollo (49 ms antes de los cambios de la cuarta pasada). La prueba fija un tope de 1500 ms. No se ha medido en un iPhone.
+- 65 perfiles habituales (omnívoros de 3 a 5 comidas con siete físicos distintos; omnívoros con cada grupo de alergias; pescetarianos y vegetarianos de 3 a 5 comidas), con la semilla de la prueba: todos tienen plan mensual, antes y después.
+- Los mismos 65 con tres semillas cada uno (195 planes): 193 con plan antes y 193 después. Los dos que fallan son siempre el mismo perfil (mujer de 60 kg, vegetariana, 1485 kcal y 120 g de proteína, con 3, 4 o 5 comidas), con semillas distintas antes y después.
+- 80 combinaciones al azar, incluidas muy restrictivas, con una misma semilla: 62 con plan antes y 59 después (74 %). Las tres que se pierden son vegetarianas: dos con alergia al gluten y 4123 kcal en 4 comidas, y una sin lácteos ni huevo con 2135 kcal y 152 g de proteína en 3 comidas. Las que no tienen plan siguen siendo veganas o vegetarianas sin lácteos ni huevo con mucha proteína, objetivos de más de 4000 kcal en 2 a 4 comidas y combinaciones que vacían un papel.
+- Medido en esos 195 + 80 planes, antes → después: carne roja, como mucho 6 platos y 1460 g en 7 días → 3 platos y 700 g; fiambre o ahumado, hasta 12 veces en 7 días → 1; atún y bonito, hasta 16 veces → 3; pez espada, hasta 2 veces y 500 g → nunca; fruta y verdura, mínimo de 280 g en un día y 191 días por debajo de 400 g → mínimo de 400 g y ninguno por debajo; semanas con al menos 2 platos de legumbre, 777 de 960 → 948 de 948 (las que la despensa permite); con al menos 2 de pescado, 738 de 740 → 740 de 740; desayunos con la proteína mínima de R1, 77 % antes y después (R1 apenas cambia nada: ver apartado 13); calorías medias frente al objetivo, 0,983 → 0,986 (habituales) y 0,980 → 0,983 (al azar). La grasa no bajó de su suelo en ningún día, ni antes ni después de D7.
+- Huevo como plato (límite blando): en los habituales nunca pasa de 2 en 7 días; en combinaciones muy restrictivas (vegetarianos sin legumbre ni soja) cede y llega a 14, igual que antes.
 
 ## 13. Limitaciones conocidas
 
@@ -258,8 +291,13 @@ Se ve el efecto de una proteína alta (170 g): el generador recurre a los comple
 - **Combinaciones raras.** Se eligen alimentos por papel, no platos: pueden salir combinaciones poco habituales (bebida de avena de postre en la cena, mejillones con edamame). No hay reglas de qué casa con qué.
 - **Coste y tiempo** son una clasificación aproximada propia, sin precios ni tiempos reales.
 - **Gramos de parte comestible.** La lista de la compra no suma desperdicios.
-- **La comprobación de textos** no entiende frases («todo lo que lleve leche de vaca»): busca palabras. Ante textos no reconocidos se devuelven aparte para avisar.
-- Si cambian las preferencias, un plan ya generado puede contener alimentos que ahora no se permiten: los cambios no los tocan. Hay que **regenerar el plan** al cambiar alergias, dieta o gustos (lo decide la pantalla).
+- **La comprobación de textos** no entiende frases: busca palabras. En las alergias busca palabras de grupo dentro de la frase y parte por «y», «o» y comas; un trozo que no reconoce bloquea el plan. No sabe nada de reactividad cruzada (LTP, látex, anisakis): esos textos se bloquean y la pantalla manda preguntar al alergólogo.
+- El plan **no se guarda**: se genera de cero cada vez que cambia el perfil, y la pantalla lo comprueba con `problemasDelPlan` antes de enseñarlo. Cuando se guarde, habrá que invalidarlo al cambiar alergias, dieta o gustos.
+- **Los límites de frecuencia no cruzan de un plan al siguiente**: el día 1 de un bloque de cuatro semanas no ve los días 22 a 28 del bloque anterior. En el cambio de bloque podrían juntarse, en 7 días, hasta el doble de lo permitido.
+- **R1 casi no se nota.** La proteína mínima por comida es un peso pequeño del ajuste; el desayuno depende de que haya proteína ligera (opcional en la plantilla). Para que se cumpla de verdad habría que hacer obligatoria la proteína del desayuno o subir su peso, y eso cambia la plantilla: queda para decidir con el revisor.
+- **El sesgo de calorías persiste (R2).** Apuntar al objetivo solo sube la media de 0,983 a 0,986. Lo probable es que choquen las calorías de USDA con los macros del objetivo (calculados con 4-4-9): cuadrar proteína, grasa e hidratos deja las kcal algo por debajo. Sin verificar.
+- **No aplicado de R2:** invertir la asimetría de las calorías con el objetivo de ganar músculo. `ObjetivoDiario` no lleva el tipo de objetivo y cambiar la tolerancia por objetivo es una decisión de salud que conviene ver con el revisor.
+- **No aplicado: R6** (mínimo de proteína del día no inferior al mínimo del rango): el objetivo diario no trae el rango y el −5 % actual lo aprobó el revisor como aceptable. **R7** (nota sobre cuajo y clarificantes en quesos, vino y cerveza): ninguno entra en el generador salvo el queso cottage; queda para cuando haya registro de comidas.
 
 ## 14. Lista para el revisor científico
 
@@ -276,3 +314,26 @@ Se ve el efecto de una proteína alta (170 g): el generador recurre a los comple
 11. **Alimentos elegidos** para cada papel (apartado 2 y `fichas.ts`): por ejemplo, fiambres, queso cottage, hummus o tofu en el desayuno, y la bebida vegetal como «lácteo».
 12. **Palabras de grupo** de alergias y gustos (`GRUPOS_DE_TEXTO` en `texto.ts`): ¿falta alguna habitual? ¿«Lactosa» debe excluir todo lo que lleva leche, como hace ahora?
 13. **Mínimo calórico**: el motor usa `MINIMO_KCAL` como suelo de cada día. Confirmar que debe aplicarse también a los días reajustados (ahora el reajuste avisa si se queda por debajo, pero no obliga a comer más de un 40 % extra).
+
+Veredicto de estos 13 puntos: `docs/referencias.md`, apartado 17.
+
+## 15. Cambios de la cuarta pasada del revisor (apartado 17 de `docs/referencias.md`)
+
+| | Qué se ha hecho | Dónde |
+|---|---|---|
+| D1 | Una alergia escrita que no coincide con ningún alimento bloquea el plan. Pantalla «Revisa tus alergias» con «Corregir alergias» (cuestionario) y «No es un alimento»; la confirmación vive en memoria | `dietaDePerfil.ts`, `PantallaDieta.tsx` |
+| D2 | Palabras de grupo nuevas, búsqueda dentro de la frase en las alergias, textos partidos por comas, «y», «o» y «/», melocotón y nectarina juntos, «legumbres» con cacahuete, soja y altramuz | `texto.ts`, `despensa.ts` |
+| D3 | Por cada alergia, la lista de alimentos de los menús que quita. El plan se genera de cero en cada cambio del perfil y no se enseña si no pasa `problemasDelPlan`; cada cambio de alimento o de comida se vuelve a comprobar | `AlergiasDelPlan.tsx`, `dietaDePerfil.ts`, `PlanDeDieta.tsx` |
+| D4 | Sin pez espada en el generador | `fichas.ts` |
+| D5 | Fiambres y ahumados: una familia, 1 vez cada 7 días, peso 0,5 | `fichas.ts`, `frecuencias.ts` |
+| D6 | Carne roja: 3 platos y 700 g en crudo cada 7 días | `frecuencias.ts`, `generador.ts` |
+| D7 | Suelo de grasa con la fórmula del revisor | `tolerancia.ts` |
+| D8 | Al menos 400 g de fruta y verdura al día, al generar y al cambiar | `generador.ts`, `cambios.ts`, `garantias.ts` |
+| D9 | Sulfitos en mosto, cerveza y dátiles; apio en kétchup; leche y soja en pan de centeno, pan rallado y biscotes (que dejan de figurar como veganos, como el pan de molde) | `herramientas/alimentos/seleccion.txt`, `alimentos.json` regenerado |
+| T1-T5 | Gramos en crudo y cocinar siempre lo de origen animal y la legumbre; etiqueta, trazas y cacahuete; B12 en dieta vegana y bebidas vegetales; textos del reajuste sin culpa; coste y tiempo aproximados | `textosDeDieta.ts` |
+| R1 | Proteína mínima blanda por comida (0,25 g/kg, al menos 20 g) | `generador.ts`, `index.ts` |
+| R2 | El ajuste apunta al objetivo, no al centro del margen (sin invertir la asimetría al ganar músculo) | `tolerancia.ts`, `generador.ts`, `cambios.ts` |
+| R3 | Huevo como plato, 2 veces en 7 días, límite blando | `frecuencias.ts` |
+| R4 | 2 platos de legumbre y 2 de pescado por semana del plan cuando la dieta lo permite; atún y bonito, 3 veces en 7 días | `frecuencias.ts`, `generador.ts` |
+| R5 | `kcalMinimo` obligatorio | `tipos.ts` |
+| R6, R7 | No aplicados (apartado 13) | — |

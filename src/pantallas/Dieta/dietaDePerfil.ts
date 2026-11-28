@@ -14,7 +14,9 @@ import {
   generarPlanMensual,
   objetivoDiarioDesdePlan,
   prepararDieta,
+  problemasDelPlan,
   sustituirComida,
+  type AlimentosQuitados,
   type CatalogoDelMotor,
   type ContextoDeDieta,
   type DiaDeDieta,
@@ -27,6 +29,7 @@ import {
 // No está en el punto de entrada del motor, pero es la única forma de saber qué textos del
 // usuario no coinciden con ningún alimento cuando el motor no llega a preparar la dieta.
 import { crearDespensa } from '../../motor/dieta/despensa';
+import { normalizar } from '../../motor/dieta/texto';
 import type { MotivoSinPlan } from '../../motor/plan';
 import { planDePerfil } from '../Plan/planDePerfil';
 
@@ -99,6 +102,16 @@ export interface Culpable {
   texto: string;
 }
 
+/** Lo que hay que enseñar sobre las alergias junto al plan (docs/referencias.md, 17, D3 y T2). */
+export interface AlergiasDelPlan {
+  /** Por cada alergia del perfil, los alimentos de los menús que quita. */
+  quitados: readonly AlimentosQuitados[];
+  /** Textos que el usuario ha confirmado que no son un alimento (no quitan nada). */
+  confirmadas: string[];
+  /** La alergia al cacahuete quita los cacahuetes pero no los frutos secos: hay que decirlo (T2). */
+  avisoCacahuete: boolean;
+}
+
 export type DietaDePerfil =
   | {
       ok: true;
@@ -109,9 +122,19 @@ export type DietaDePerfil =
       /** Posición de hoy dentro del plan, de 0 a 27. */
       indiceDeHoy: number;
       sinCoincidencia: TextosSinCoincidencia;
+      alergias: AlergiasDelPlan;
+      /** Dieta vegana: aviso de vitamina B12 (T3). */
+      vegana: boolean;
     }
   /** Algún dato del perfil queda fuera de lo que admite el motor. */
   | { ok: false; causa: 'datos-fuera-de-rango' }
+  /**
+   * Alguna alergia escrita a mano no coincide con ningún alimento de la app. No se enseña el
+   * plan hasta que el usuario la corrija o confirme que no es un alimento (D1).
+   */
+  | { ok: false; causa: 'alergias-sin-reconocer'; textos: string[] }
+  /** El motor ha dado un plan que no pasa sus propias garantías: no se enseña (D3). */
+  | { ok: false; causa: 'plan-no-valido'; problemas: string[] }
   /** El motor de la Fase 1 no da plan base (por ejemplo, requiere un profesional). */
   | { ok: false; causa: 'plan-base'; motivo: MotivoSinPlan }
   /** Hay plan base, pero el motor de dietas no logra preparar menús. */
@@ -145,10 +168,28 @@ export function leerHueco(detalle: string | undefined): Hueco | undefined {
   return { momento, papeles: papeles.filter((p): p is Papel => p !== undefined) };
 }
 
-function sinCoincidenciaDe(catalogo: CatalogoDelMotor, preferencias: PreferenciasDeComida): TextosSinCoincidencia {
-  const { alergias, noGustan } = crearDespensa(catalogo, preferencias).sinCoincidencia;
-  return { alergias: alergias.filter((t) => !ES_ALERGENO_DE_LA_LISTA.has(t)), noGustan };
+/** Clave con la que se recuerda que el usuario ha confirmado una alergia escrita a mano. */
+export function claveDeAlergia(texto: string): string {
+  return normalizar(texto);
 }
+
+function sinCoincidenciaDe(
+  catalogo: CatalogoDelMotor,
+  preferencias: PreferenciasDeComida,
+  confirmadas: ReadonlySet<string>,
+): TextosSinCoincidencia & { confirmadas: string[] } {
+  const { alergias, noGustan } = crearDespensa(catalogo, preferencias).sinCoincidencia;
+  const escritas = alergias.filter((t) => !ES_ALERGENO_DE_LA_LISTA.has(t));
+  return {
+    alergias: escritas.filter((t) => !confirmadas.has(claveDeAlergia(t))),
+    confirmadas: escritas.filter((t) => confirmadas.has(claveDeAlergia(t))),
+    noGustan,
+  };
+}
+
+/** Alimentos de los menús que dejaría fuera una alergia al cacahuete y una a los frutos secos. */
+const CACAHUETES = 'cacahuetes-tostados';
+const FRUTO_SECO_DE_REFERENCIA = 'nueces';
 
 /**
  * Busca qué restricción deja la dieta sin alimentos: se prueba a quitar cada alergia, cada «no
@@ -177,8 +218,19 @@ function buscarCulpables(entrada: Parameters<typeof prepararDieta>[0]): Culpable
 /**
  * El plan de dieta del perfil para el día indicado (AAAA-MM-DD). La misma entrada da siempre
  * el mismo plan, y cualquier día del mismo bloque de cuatro semanas también.
+ *
+ * `alergiasConfirmadas` son las claves (`claveDeAlergia`) de las alergias escritas a mano que
+ * el usuario ha confirmado que no son un alimento. Cualquier otra que no se reconozca bloquea
+ * el plan. Cada llamada genera el plan de cero y lo valida con las garantías del motor: al
+ * cambiar las alergias, la dieta o los gustos, nunca queda un plan anterior.
  */
-export function dietaDePerfil(perfil: Perfil, hoy: string, catalogo: CatalogoDelMotor): DietaDePerfil {
+export function dietaDePerfil(
+  perfil: Perfil,
+  hoy: string,
+  catalogo: CatalogoDelMotor,
+  opciones: { alergiasConfirmadas?: ReadonlySet<string> } = {},
+): DietaDePerfil {
+  const confirmadas = opciones.alergiasConfirmadas ?? new Set<string>();
   const { inicio, indiceDeHoy } = bloqueDeHoy(perfil, hoy);
   let base: ReturnType<typeof planDePerfil>;
   try {
@@ -193,6 +245,11 @@ export function dietaDePerfil(perfil: Perfil, hoy: string, catalogo: CatalogoDel
   if (!base.ok) return { ok: false, causa: 'plan-base', motivo: base.motivo };
 
   const preferencias: PreferenciasDeComida = perfil.comida;
+  const textos = sinCoincidenciaDe(catalogo, preferencias, confirmadas);
+  // D1: una alergia escrita que no se reconoce no quita nada; mejor no enseñar menús.
+  if (textos.alergias.length > 0) return { ok: false, causa: 'alergias-sin-reconocer', textos: textos.alergias };
+  const sinCoincidencia: TextosSinCoincidencia = { alergias: [], noGustan: textos.noGustan };
+
   const entrada = { catalogo, preferencias, objetivo: objetivoDiarioDesdePlan(base.plan, perfil.sexo) };
   const preparada = prepararDieta(entrada);
   const sinDieta = (motivo: MotivoSinDieta, detalle: string | undefined): DietaDePerfil => {
@@ -205,7 +262,7 @@ export function dietaDePerfil(perfil: Perfil, hoy: string, catalogo: CatalogoDel
       ...(detalle !== undefined ? { detalle } : {}),
       ...(hueco ? { hueco } : {}),
       culpables: insuficiente ? buscarCulpables(entrada) : [],
-      sinCoincidencia: sinCoincidenciaDe(catalogo, preferencias),
+      sinCoincidencia,
     };
   };
   if (!preparada.ok) return sinDieta(preparada.motivo, preparada.detalle);
@@ -213,14 +270,26 @@ export function dietaDePerfil(perfil: Perfil, hoy: string, catalogo: CatalogoDel
   const generado = generarPlanMensual(preparada.contexto, { semilla: semillaDelBloque(inicio), fechaInicio: inicio });
   if (!generado.ok) return sinDieta(generado.motivo, generado.detalle);
 
-  const { alergias, noGustan } = preparada.contexto.despensa.sinCoincidencia;
+  // D3: el plan solo se enseña si pasa las garantías del motor, día a día y semana a semana.
+  const problemas = problemasDelPlan(preparada.contexto, diasDelPlan(generado.plan));
+  if (problemas.length > 0) return { ok: false, causa: 'plan-no-valido', problemas };
+
+  const { despensa } = preparada.contexto;
+  const quitaDeLosMenus = (id: string): boolean =>
+    despensa.quitadosPorAlergia.some((q) => q.enLosMenus.some((a) => a.id === id));
   return {
     ok: true,
     contexto: preparada.contexto,
     plan: generado.plan,
     inicio,
     indiceDeHoy,
-    sinCoincidencia: { alergias: alergias.filter((t) => !ES_ALERGENO_DE_LA_LISTA.has(t)), noGustan },
+    sinCoincidencia,
+    alergias: {
+      quitados: despensa.quitadosPorAlergia,
+      confirmadas: textos.confirmadas,
+      avisoCacahuete: quitaDeLosMenus(CACAHUETES) && !quitaDeLosMenus(FRUTO_SECO_DE_REFERENCIA),
+    },
+    vegana: preferencias.dieta === 'vegana',
   };
 }
 
@@ -246,5 +315,7 @@ export function otraComida(
     comida: posicion.comida,
     semilla: semillaDelPlan + intento,
     anteriores: dias.slice(Math.max(0, posicion.dia - DIAS_POR_SEMANA), posicion.dia),
+    // Los demás días del plan, para que el cambio respete los límites de cada 7 días.
+    entorno: dias,
   });
 }

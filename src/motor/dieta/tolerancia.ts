@@ -48,21 +48,41 @@ export const TOLERANCIA_DE_COMIDA: Record<Clave, { fraccion: number; minimo: num
 /** Margen de los decimales del ordenador al comparar. */
 const EPSILON = 1e-9;
 
+/**
+ * Suelo de la grasa del día, en % de las calorías del objetivo. Mínimo aprobado del
+ * apartado 8 de docs/referencias.md; el margen de −10 % no puede dejar el día por debajo
+ * salvo que el objetivo ya lo esté (apartado 17, D7).
+ */
+export const GRASA_PCT_KCAL_MINIMO_DEL_DIA = 20;
+
 export function intervalosDelDia(objetivo: ObjetivoDiario): Record<Clave, Intervalo> {
   const t = TOLERANCIA_DEL_DIA;
-  const kcalMin = Math.max(objetivo.kcal * (1 - t.kcal.abajo), objetivo.kcalMinimo ?? 0);
+  const kcalMin = Math.max(objetivo.kcal * (1 - t.kcal.abajo), objetivo.kcalMinimo);
   const carbohidratosMin = Math.max(
     objetivo.carbohidratosG * (1 - t.carbohidratosG.abajo),
     Math.min(objetivo.carbohidratosG, CARBOHIDRATOS_MIN_G),
   );
+  const grasaSuelo = (objetivo.kcal * (GRASA_PCT_KCAL_MINIMO_DEL_DIA / 100)) / KCAL_POR_GRAMO.grasa;
+  const grasaMin = Math.max(objetivo.grasaG * (1 - t.grasaG.abajo), Math.min(objetivo.grasaG, grasaSuelo));
   const grasaTecho = (objetivo.kcal * (GRASA.pctKcalMax / 100)) / KCAL_POR_GRAMO.grasa;
   const grasaMax = Math.max(objetivo.grasaG, Math.min(objetivo.grasaG * (1 + t.grasaG.arriba), grasaTecho));
   return {
     kcal: { min: kcalMin, max: objetivo.kcal * (1 + t.kcal.arriba) },
     proteinaG: { min: objetivo.proteinaG * (1 - t.proteinaG.abajo), max: objetivo.proteinaG * (1 + t.proteinaG.arriba) },
-    grasaG: { min: objetivo.grasaG * (1 - t.grasaG.abajo), max: grasaMax },
+    grasaG: { min: grasaMin, max: grasaMax },
     carbohidratosG: { min: carbohidratosMin, max: objetivo.carbohidratosG * (1 + t.carbohidratosG.arriba) },
   };
+}
+
+/**
+ * Punto al que apunta el ajuste del día: el propio objetivo, metido dentro de su margen
+ * (si el mínimo calórico lo sube, por ejemplo). Antes se apuntaba al centro del margen, y
+ * como el de calorías es asimétrico la media quedaba un 1-2 % por debajo del objetivo
+ * (docs/referencias.md, apartado 17, R2).
+ */
+export function puntoDeMira(objetivo: ObjetivoDiario, intervalos: Record<Clave, Intervalo>): Totales {
+  const dentro = (k: Clave): number => Math.min(Math.max(objetivo[k], intervalos[k].min), intervalos[k].max);
+  return { kcal: dentro('kcal'), proteinaG: dentro('proteinaG'), grasaG: dentro('grasaG'), carbohidratosG: dentro('carbohidratosG') };
 }
 
 export function intervalosDeComida(referencia: Totales): Record<Clave, Intervalo> {

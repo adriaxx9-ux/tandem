@@ -36,6 +36,42 @@ describe('exclusiones', () => {
     const d = crearDespensa(catalogo, { ...BASE, alergias: ['kiwi', 'zarzaparrilla'], noGustan: ['picante'], gustan: ['pollo'] });
     expect(d.sinCoincidencia).toEqual({ alergias: ['zarzaparrilla'], noGustan: ['picante'], gustan: [] });
   });
+
+  it('devuelve cada trozo sin reconocer: reconocer una parte de la frase no basta (D1, D2)', () => {
+    const d = crearDespensa(catalogo, { ...BASE, alergias: ['pescado y anisakis', 'LTP', 'látex', 'kiwi/zarzaparrilla'] });
+    expect(d.sinCoincidencia.alergias).toEqual(['anisakis', 'LTP', 'látex', 'zarzaparrilla']);
+  });
+
+  it('los textos del revisor que antes no quitaban nada ya se reconocen y quitan sus alimentos', () => {
+    const textos = [
+      'nuez', 'melocotón', 'cereales', 'celíaca', 'frutos de cáscara', 'caseína', 'proteína de leche',
+      'leche de vaca', 'pescado y marisco', 'cefalópodos', 'lupino', 'cacahuate', 'alergia a la leche',
+    ];
+    const d = crearDespensa(catalogo, { ...BASE, alergias: textos });
+    expect(d.sinCoincidencia.alergias).toEqual([]);
+    for (const q of d.quitadosPorAlergia) {
+      // «lupino» quita los altramuces, que no están en los menús pero sí en la base.
+      expect(q.enLosMenus.length + q.enLaBase, q.alergia).toBeGreaterThan(0);
+    }
+    const quitadoPor = (texto: string) => d.quitadosPorAlergia.find((q) => q.alergia === texto)!.enLosMenus.map((a) => a.id);
+    expect(quitadoPor('nuez')).toEqual(expect.arrayContaining(['nueces', 'almendras', 'avellanas', 'pistachos']));
+    expect(quitadoPor('melocotón')).toEqual(expect.arrayContaining(['melocoton', 'nectarina']));
+    expect(quitadoPor('alergia a la leche')).toEqual(expect.arrayContaining(['leche-semidesnatada', 'yogur-natural']));
+    // Y ninguno de esos alimentos queda en la despensa.
+    for (const id of ['nueces', 'nectarina', 'pan-de-barra', 'yogur-natural', 'gambas-crudas', 'calamar-crudo', 'cacahuetes-tostados']) {
+      expect(d.permitido(catalogo.porId(id)!), id).toBe(false);
+    }
+  });
+
+  it('dice qué alimentos de los menús quita cada alergia, en el orden del perfil (D3)', () => {
+    const d = crearDespensa(catalogo, { ...BASE, alergias: ['kiwi', 'gluten', 'apio'] });
+    expect(d.quitadosPorAlergia.map((q) => q.alergia)).toEqual(['kiwi', 'gluten', 'apio']);
+    expect(d.quitadosPorAlergia[0]!.enLosMenus).toEqual([{ id: 'kiwi', nombre: catalogo.porId('kiwi')!.nombre }]);
+    expect(d.quitadosPorAlergia[1]!.enLosMenus.map((a) => a.id)).toEqual(expect.arrayContaining(['pan-de-barra', 'pasta-seca', 'copos-de-avena']));
+    // Ningún alimento de los menús lleva apio, pero sí alguno de la base (el kétchup, D9).
+    expect(d.quitadosPorAlergia[2]!.enLosMenus).toEqual([]);
+    expect(d.quitadosPorAlergia[2]!.enLaBase).toBeGreaterThan(0);
+  });
 });
 
 describe('preferencias blandas', () => {

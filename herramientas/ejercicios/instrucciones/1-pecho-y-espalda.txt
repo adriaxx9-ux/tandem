@@ -89,8 +89,8 @@ Túmbate en el suelo con una kettlebell en una mano y el brazo apoyado en el sue
 Empuja la kettlebell hacia el techo girando la muñeca.
 Baja la kettlebell a la posición inicial y repite.
 
-@ Pushups
-Túmbate boca abajo en el suelo con las manos separadas unos 90 cm y el tronco elevado con los brazos extendidos.
+@ Pushups | texto propio: manos algo más separadas que los hombros (E13)
+Túmbate boca abajo en el suelo con las manos algo más separadas que los hombros y el tronco elevado con los brazos extendidos.
 Inspira y baja hasta que el pecho casi toque el suelo.
 Espira y empuja hasta la posición inicial apretando el pecho.
 Tras una breve pausa arriba, vuelve a bajar y repite las veces necesarias.
@@ -102,8 +102,8 @@ Lleva los pies hacia atrás con los brazos y el cuerpo rectos. Los brazos quedan
 Con el cuerpo recto, dobla los brazos y baja el pecho hasta el borde del banco.
 Empuja hasta extender los brazos y repite.
 
-@ Push-Ups_With_Feet_Elevated
-Túmbate boca abajo en el suelo con las manos separadas unos 90 cm y el tronco elevado con los brazos extendidos.
+@ Push-Ups_With_Feet_Elevated | texto propio: manos algo más separadas que los hombros (E13)
+Túmbate boca abajo en el suelo con las manos algo más separadas que los hombros y el tronco elevado con los brazos extendidos.
 Apoya las puntas de los pies sobre un banco plano para elevar el cuerpo.
 Nota: cuanto más alto el banco, más resistencia tiene el ejercicio.
 Inspira y baja hasta que el pecho casi toque el suelo.
@@ -175,18 +175,18 @@ Ponte de pie con las piernas juntas sujetando un palo o una barra ligera.
 Agarra el palo con las manos algo más separadas que los hombros, delante de ti y con las palmas hacia abajo.
 Con cuidado, sube el palo y llévalo por detrás de la cabeza.
 
-@ Pullups
+@ Pullups | texto propio: espalda neutra, pecho arriba (E13)
 Agarra la barra de dominadas con las palmas hacia delante y el agarre indicado.
 Agarre ancho: manos más separadas que los hombros. Medio: a la anchura de los hombros. Estrecho: más juntas que los hombros.
-Con los brazos extendidos, echa el tronco hacia atrás unos 30 grados, arqueando la zona lumbar y sacando pecho. Esta es la posición inicial.
+Con los brazos extendidos, inclina un poco el tronco hacia atrás, con la espalda neutra y el pecho arriba. Esta es la posición inicial.
 Espira y sube el tronco hasta que la barra toque la parte alta del pecho, llevando los hombros y los brazos hacia abajo y hacia atrás.
 Consejo: aprieta la espalda arriba. El tronco no cambia de postura; solo se mueven los brazos. Los antebrazos solo sujetan la barra.
 Tras un segundo arriba, inspira y baja despacio hasta extender los brazos y estirar del todo los dorsales.
 Repite las repeticiones indicadas.
 
-@ Chin-Up
+@ Chin-Up | texto propio: espalda neutra, pecho arriba (E13)
 Agarra la barra de dominadas con las palmas hacia ti y las manos más juntas que los hombros.
-Con los brazos extendidos, mantén el tronco lo más recto posible, arqueando la zona lumbar y sacando pecho. Esta es la posición inicial.
+Con los brazos extendidos, mantén el tronco lo más recto posible, con la espalda neutra y el pecho arriba. Esta es la posición inicial.
 Consejo: con el tronco recto trabaja más el bíceps y menos la espalda.
 Espira y sube el tronco hasta que la cabeza llegue más o menos a la altura de la barra. Concéntrate en usar el bíceps y mantén los codos pegados al cuerpo.
 Consejo: el tronco no cambia de postura; solo se mueven los brazos. Los antebrazos solo sujetan la barra.
@@ -201,32 +201,32 @@ Súbete contrayendo los dorsales mientras doblas los codos, llevándolos hacia l
 Tira hacia delante intentando pasar la barbilla por encima de la barra. Evita balanceos y tirones.
 Tras una breve pausa, vuelve a la posición inicial.
 
-@ Wide-Grip_Lat_Pulldown
+@ Wide-Grip_Lat_Pulldown | texto propio: espalda neutra, pecho arriba (E13)
 Siéntate en la máquina de jalón con una barra ancha en la polea alta.
 Ajusta el rodillo de las rodillas a tu altura: evita que la resistencia te levante del asiento.
 Agarra la barra con las palmas hacia delante y el agarre indicado.
 Agarre ancho: manos más separadas que los hombros. Medio: a la anchura de los hombros. Estrecho: más juntas que los hombros.
-Con los brazos extendidos, echa el tronco hacia atrás unos 30 grados, arqueando la zona lumbar y sacando pecho. Esta es la posición inicial.
+Con los brazos extendidos, inclina un poco el tronco hacia atrás, con la espalda neutra y el pecho arriba. Esta es la posición inicial.
 Espira y baja la barra hasta que toque la parte alta del pecho, llevando los hombros y los brazos hacia abajo y hacia atrás.
 Consejo: aprieta la espalda abajo. El tronco no se mueve; solo los brazos. Los antebrazos solo sujetan la barra: no tires con ellos.
 Tras un segundo abajo juntando las escápulas, inspira y sube la barra despacio hasta extender los brazos y estirar del todo los dorsales.
 Repite las repeticiones indicadas.
 
-@ Close-Grip_Front_Lat_Pulldown
+@ Close-Grip_Front_Lat_Pulldown | texto propio: espalda neutra, pecho arriba (E13)
 Siéntate en la máquina de jalón con una barra ancha en la polea alta.
 Ajusta el rodillo de las rodillas a tu altura: evita que la resistencia te levante del asiento.
 Agarra la barra con las palmas hacia delante y el agarre indicado; en esta versión, estrecho, con las manos más juntas que los hombros.
-Con los brazos extendidos, echa el tronco hacia atrás unos 30 grados, arqueando la zona lumbar y sacando pecho. Esta es la posición inicial.
+Con los brazos extendidos, inclina un poco el tronco hacia atrás, con la espalda neutra y el pecho arriba. Esta es la posición inicial.
 Espira y baja la barra hasta que toque la parte alta del pecho, llevando los hombros y los brazos hacia abajo y hacia atrás.
 Consejo: aprieta la espalda abajo. El tronco no se mueve; solo los brazos. Los antebrazos solo sujetan la barra: no tires con ellos.
 Tras un segundo abajo juntando las escápulas, inspira y sube la barra despacio hasta extender los brazos y estirar del todo los dorsales.
 Repite las repeticiones indicadas.
 
-@ Underhand_Cable_Pulldowns
+@ Underhand_Cable_Pulldowns | texto propio: espalda neutra, pecho arriba (E13)
 Siéntate en la máquina de jalón con una barra ancha en la polea alta.
 Ajusta el rodillo de las rodillas a tu altura: evita que la resistencia te levante del asiento.
 Agarra la barra con las palmas hacia ti (agarre supino) y las manos más juntas que los hombros.
-Con los brazos extendidos, echa el tronco hacia atrás unos 30 grados, arqueando la zona lumbar y sacando pecho. Esta es la posición inicial.
+Con los brazos extendidos, inclina un poco el tronco hacia atrás, con la espalda neutra y el pecho arriba. Esta es la posición inicial.
 Espira y baja la barra hasta que toque la parte alta del pecho, llevando los hombros y los brazos hacia abajo y hacia atrás.
 Consejo: aprieta la espalda abajo y mantén los codos pegados al cuerpo. El tronco no se mueve; solo los brazos. Los antebrazos solo sujetan la barra.
 Tras un segundo abajo, inspira y sube la barra despacio hasta extender los brazos y estirar del todo los dorsales.
@@ -334,14 +334,14 @@ Vuelve a la posición inicial doblando las rodillas a la vez que inclinas el tro
 Cuando los discos tocan el suelo estás de nuevo en la posición inicial, listo para otra repetición.
 Haz las repeticiones indicadas en tu plan.
 
-@ Hyperextensions_Back_Extensions
+@ Hyperextensions_Back_Extensions | texto propio: respiración corregida (E13)
 Túmbate boca abajo en un banco de hiperextensiones, con los tobillos bien sujetos bajo los rodillos.
 Si se puede, ajusta el apoyo superior para que la parte alta de los muslos quede sobre él y puedas doblarte por la cintura sin estorbo.
 Con el cuerpo recto, cruza los brazos delante del pecho o ponlos detrás de la cabeza. Esta es la posición inicial.
 Consejo: para más resistencia, puedes sujetar un disco delante de ti bajo los brazos cruzados.
 Inspira y dóblate despacio por la cintura todo lo que puedas manteniendo la espalda recta, hasta notar estiramiento en los isquiotibiales y no poder seguir sin redondear la espalda.
 Consejo: no redondees nunca la espalda. Cada persona llega hasta donde le permite su cuerpo sin redondearla.
-Sube despacio el tronco a la posición inicial mientras inspiras.
+Sube despacio el tronco a la posición inicial mientras espiras.
 Consejo: no arquees la espalda más allá de la línea recta y no balancees el tronco en ningún momento, para proteger la espalda.
 Repite las repeticiones indicadas.
 

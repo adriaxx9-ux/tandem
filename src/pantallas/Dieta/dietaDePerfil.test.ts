@@ -2,11 +2,12 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { cargarCatalogo, type CatalogoDeAlimentos } from '../../datos/alimentos/base';
 import type { Perfil } from '../../datos/perfil';
 import { PERFIL_DE_PRUEBA } from '../../datos/perfilDePrueba';
-import { problemasDelDia } from '../../motor/dieta';
+import { problemasDelDia, problemasDelPlan } from '../../motor/dieta';
 import {
   DIAS_DEL_PLAN,
   LUNES_DE_REFERENCIA,
   bloqueDeHoy,
+  claveDeAlergia,
   diasDelPlan,
   dietaDePerfil,
   leerHueco,
@@ -59,6 +60,7 @@ describe('dieta del perfil de prueba', () => {
     // Cuatro comidas al día, como pide el perfil.
     for (const dia of dias) expect(dia.comidas).toHaveLength(PERFIL_DE_PRUEBA.comida.comidasAlDia);
     for (const dia of dias) expect(problemasDelDia(dieta.contexto, dia)).toEqual([]);
+    expect(problemasDelPlan(dieta.contexto, dias)).toEqual([]);
     // «frutos-secos» es un alérgeno de la lista y «coliflor» un alimento: no hay nada que avisar.
     expect(dieta.sinCoincidencia).toEqual({ alergias: [], noGustan: [] });
   });
@@ -129,10 +131,57 @@ describe('sin plan', () => {
     expect(dieta.culpables).toEqual([{ tipo: 'no-gusta', texto: 'fruta' }]);
   });
 
-  it('una alergia escrita a mano que no coincide con nada se devuelve para avisar', () => {
-    const dieta = dietaDePerfil(conComida({ alergias: ['frutos-secos', 'zarzaparrilla'], noGustan: ['brócolis', 'xyzzy'] }), HOY, catalogo);
-    if (!dieta.ok) throw new Error('Sin plan');
-    expect(dieta.sinCoincidencia).toEqual({ alergias: ['zarzaparrilla'], noGustan: ['xyzzy'] });
+  it('una alergia escrita a mano que no coincide con nada bloquea el plan hasta confirmarla (D1)', () => {
+    const perfil = conComida({ alergias: ['frutos-secos', 'zarzaparrilla'], noGustan: ['brócolis', 'xyzzy'] });
+    expect(dietaDePerfil(perfil, HOY, catalogo)).toEqual({ ok: false, causa: 'alergias-sin-reconocer', textos: ['zarzaparrilla'] });
+    // Confirmada como «no es un alimento», hay plan; lo que no gusta sin reconocer sigue avisándose.
+    const confirmada = dietaDePerfil(perfil, HOY, catalogo, { alergiasConfirmadas: new Set([claveDeAlergia('Zarzaparrilla')]) });
+    if (!confirmada.ok) throw new Error(`Sin plan: ${JSON.stringify(confirmada)}`);
+    expect(confirmada.sinCoincidencia).toEqual({ alergias: [], noGustan: ['xyzzy'] });
+    expect(confirmada.alergias.confirmadas).toEqual(['zarzaparrilla']);
+  });
+
+  it('también bloquea la parte no reconocida de una frase y los textos que el revisor encontró sin efecto', () => {
+    for (const texto of ['pescado y anisakis', 'LTP', 'látex']) {
+      const dieta = dietaDePerfil(conComida({ alergias: [texto] }), HOY, catalogo);
+      expect(dieta.ok, texto).toBe(false);
+      if (!dieta.ok) expect(dieta.causa, texto).toBe('alergias-sin-reconocer');
+    }
+    // Una confirmación vale solo para ese texto: otro sin reconocer sigue bloqueando.
+    const dos = dietaDePerfil(conComida({ alergias: ['LTP', 'látex'] }), HOY, catalogo, { alergiasConfirmadas: new Set([claveDeAlergia('LTP')]) });
+    expect(dos).toEqual({ ok: false, causa: 'alergias-sin-reconocer', textos: ['látex'] });
+  });
+});
+
+describe('alergias en el plan (D3)', () => {
+  it('dice qué quita cada alergia y el plan nuevo no lleva nada de eso ni rompe las garantías', () => {
+    const antes = dietaDePerfil(PERFIL_DE_PRUEBA, HOY, catalogo);
+    const despues = dietaDePerfil(conComida({ alergias: ['frutos-secos', 'nuez', 'melocotón', 'leche'] }), HOY, catalogo);
+    if (!antes.ok || !despues.ok) throw new Error('Sin plan');
+    // Cambiar las alergias da otro plan, hecho de cero.
+    expect(despues.plan).not.toEqual(antes.plan);
+    expect(problemasDelPlan(despues.contexto, diasDelPlan(despues.plan))).toEqual([]);
+    const quitados = new Set(despues.alergias.quitados.flatMap((q) => q.enLosMenus.map((a) => a.id)));
+    for (const id of ['nueces', 'almendras', 'melocoton', 'nectarina', 'leche-semidesnatada', 'yogur-natural']) expect(quitados, id).toContain(id);
+    const usados = diasDelPlan(despues.plan).flatMap((d) => d.comidas.flatMap((c) => c.componentes.map((x) => x.alimentoId)));
+    for (const id of usados) expect(quitados.has(id), id).toBe(false);
+  });
+
+  it('avisa de que la alergia al cacahuete no quita los frutos secos (T2)', () => {
+    const cacahuete = dietaDePerfil(conComida({ alergias: ['cacahuete'] }), HOY, catalogo);
+    const ambos = dietaDePerfil(conComida({ alergias: ['cacahuete', 'frutos-secos'] }), HOY, catalogo);
+    if (!cacahuete.ok || !ambos.ok) throw new Error('Sin plan');
+    expect(cacahuete.alergias.avisoCacahuete).toBe(true);
+    expect(ambos.alergias.avisoCacahuete).toBe(false);
+  });
+
+  it('marca la dieta vegana para el aviso de vitamina B12 (T3)', () => {
+    const dieta = dietaDePerfil(conComida({ dieta: 'vegana', comidasAlDia: 5 }), HOY, catalogo);
+    // Con el perfil de prueba puede no haber plan vegano; si lo hay, lleva la marca.
+    if (dieta.ok) expect(dieta.vegana).toBe(true);
+    const omnivora = dietaDePerfil(PERFIL_DE_PRUEBA, HOY, catalogo);
+    if (!omnivora.ok) throw new Error('Sin plan');
+    expect(omnivora.vegana).toBe(false);
   });
 });
 

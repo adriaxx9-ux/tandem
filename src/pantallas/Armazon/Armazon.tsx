@@ -2,6 +2,8 @@ import { Suspense, lazy, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, m } from 'motion/react';
 import { BarbellIcon, BowlFoodIcon, ChartLineUpIcon, ChatsCircleIcon, WarningCircleIcon } from '@phosphor-icons/react';
 import type { Perfil } from '../../datos/perfil';
+import { vigenciaDelObjetivo } from '../../motor/plazo';
+import type { VigenciaDelObjetivo } from '../../motor/plazo';
 import { AvatarPerfil } from '../../ui/AvatarPerfil';
 import { BarraNavegacion } from '../../ui/BarraNavegacion';
 import { Boton } from '../../ui/Boton';
@@ -111,6 +113,14 @@ export function Armazon({ perfil, alRepetirCuestionario, alRestaurar }: ArmazonP
       return null;
     }
   }, [perfil, hoy]);
+  // Si el objetivo ha caducado o el perfil es anterior a la fecha de inicio, lo dice el motor (F2 y F4).
+  const vigencia = useMemo((): VigenciaDelObjetivo | undefined => {
+    try {
+      return vigenciaDelObjetivo(perfil.objetivo, hoy);
+    } catch {
+      return undefined;
+    }
+  }, [perfil, hoy]);
 
   if (muestraAbierta) {
     return (
@@ -174,6 +184,12 @@ export function Armazon({ perfil, alRepetirCuestionario, alRestaurar }: ArmazonP
                     {plan.ok && <h2 className="armazon__titulo">Tu plan de partida</h2>}
                     <ResumenDePlan
                       resultado={plan}
+                      {...(vigencia ? { vigencia } : {})}
+                      accionDeRepetir={
+                        <Boton variante="secundario" tamano="compacto" onClick={alRepetirCuestionario}>
+                          Repetir cuestionario
+                        </Boton>
+                      }
                       // Sin plan, el texto invita a revisar las respuestas: aquí está la forma de hacerlo.
                       accionSinPlan={
                         <Boton variante="secundario" anchoCompleto onClick={alRepetirCuestionario}>

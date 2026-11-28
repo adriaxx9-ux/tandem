@@ -3,8 +3,8 @@
  * (requiere profesional, modo prudente), interpreta material y limitaciones y deja la lista de
  * ejercicios permitidos.
  */
-import { normalizar } from '../dieta/texto';
 import { afectaA, interpretarLimitaciones, permitidoPorRiesgo, type Zona } from './limitaciones';
+import { normalizar } from './texto';
 import { interpretarMaterial, sePuedeHacer } from './material';
 import { EDAD_MODO_PRUDENTE, type PerfilDeCarga } from './prescripcion';
 import type { ValoracionDePrueba } from './prueba';
@@ -47,6 +47,11 @@ export interface ContextoDeEntreno {
   readonly esFavorito: (ejercicio: EjercicioDelMotor) => boolean;
   readonly valoracion?: ValoracionDePrueba;
   readonly avisos: readonly AvisoDeEntreno[];
+  /**
+   * Por cada zona limitada, los ejercicios de fuerza que se habrían podido proponer (material,
+   * nivel y riesgo) y que quedan fuera por esa zona. Para enseñar qué se ha quitado (TE4).
+   */
+  readonly quitadosPorZona: readonly { zona: Zona; ejercicios: readonly EjercicioDelMotor[] }[];
 }
 
 export type ResultadoDeContexto = { ok: true; contexto: ContextoDeEntreno } | SinPlan;
@@ -96,19 +101,34 @@ export function prepararEntreno(entrada: {
     return { ok: false, motivo: 'datos-no-validos' };
   }
 
+  // E1: una limitación que habla de embarazo, corazón, cáncer, epilepsia, una operación reciente…
+  // da lo mismo que `requiereProfesional`: sin plan.
+  const limitaciones = interpretarLimitaciones(preferencias.limitaciones);
+  if (limitaciones.profesional.length > 0) {
+    return {
+      ok: false,
+      motivo: 'requiere-profesional',
+      detalle: `Limitación que necesita criterio profesional: ${limitaciones.profesional.join('; ')}. El motor no genera plan.`,
+      limitaciones: [...limitaciones.profesional],
+    };
+  }
+
   const avisos: AvisoDeEntreno[] = [];
   const material = interpretarMaterial(preferencias.lugar, preferencias.material);
   for (const texto of material.sinReconocer) avisos.push({ tipo: 'texto-no-reconocido', campo: 'material', texto });
 
-  const limitaciones = interpretarLimitaciones(preferencias.limitaciones);
   for (const texto of limitaciones.sinReconocer) avisos.push({ tipo: 'texto-no-reconocido', campo: 'limitaciones', texto });
   const zonas = new Set<Zona>([...limitaciones.zonas, ...(valoracion?.zonasConMolestia ?? [])]);
 
-  // Modo prudente: salud delicada, edad, o limitaciones que no se entienden del todo.
+  // Modo prudente: salud delicada, edad, cualquier limitación (reconocida o no) o una molestia
+  // en la prueba de nivel (E2: el motor no distingue una molestia de una lesión).
   if (persona.saludDelicada) avisos.push({ tipo: 'modo-prudente', motivo: 'salud-delicada' });
   if (persona.edad >= EDAD_MODO_PRUDENTE) avisos.push({ tipo: 'modo-prudente', motivo: 'edad' });
   if (limitaciones.salud.length > 0) avisos.push({ tipo: 'modo-prudente', motivo: 'condicion-de-salud' });
+  if (limitaciones.zonas.length > 0) avisos.push({ tipo: 'modo-prudente', motivo: 'limitacion' });
   if (limitaciones.sinReconocer.length > 0) avisos.push({ tipo: 'modo-prudente', motivo: 'limitacion-no-reconocida' });
+  const molestiaEnLaPrueba = (valoracion?.zonasConMolestia.length ?? 0) > 0 || (valoracion?.motivosDeNivel.includes('molestia-en-la-prueba') ?? false);
+  if (molestiaEnLaPrueba) avisos.push({ tipo: 'modo-prudente', motivo: 'molestia-en-la-prueba' });
   const prudente = avisos.some((a) => a.tipo === 'modo-prudente');
   for (const zona of zonas) avisos.push({ tipo: 'consultar-profesional', zona });
   if (limitaciones.salud.length > 0 || limitaciones.sinReconocer.length > 0) {
@@ -120,12 +140,14 @@ export function prepararEntreno(entrada: {
   if (prudente) nivel = 'principiante';
   const perfil: PerfilDeCarga = prudente ? 'prudente' : nivel;
 
-  const esPermitido = (e: EjercicioDelMotor): boolean =>
-    sePuedeHacer(e, material.disponible) &&
-    NIVELES.indexOf(e.nivel) <= NIVELES.indexOf(nivel) &&
-    permitidoPorRiesgo(e, nivel, prudente) &&
-    ![...zonas].some((z) => afectaA(z, e));
+  const sinZonas = (e: EjercicioDelMotor): boolean =>
+    sePuedeHacer(e, material.disponible) && NIVELES.indexOf(e.nivel) <= NIVELES.indexOf(nivel) && permitidoPorRiesgo(e, nivel, prudente);
+  const esPermitido = (e: EjercicioDelMotor): boolean => sinZonas(e) && ![...zonas].some((z) => afectaA(z, e));
   const permitidos = catalogo.ejercicios.filter(esPermitido);
+  const quitadosPorZona = [...zonas].map((zona) => ({
+    zona,
+    ejercicios: catalogo.ejercicios.filter((e) => e.tipo === 'fuerza' && sinZonas(e) && afectaA(zona, e)),
+  }));
   if (!permitidos.some((e) => e.tipo === 'fuerza')) {
     return { ok: false, motivo: 'sin-ejercicios', detalle: 'Con el material y las limitaciones no queda ningún ejercicio de fuerza.' };
   }
@@ -147,6 +169,7 @@ export function prepararEntreno(entrada: {
       esFavorito: (e) => gustos.some((t) => coincideNombre(e, t)),
       ...(valoracion !== undefined ? { valoracion } : {}),
       avisos,
+      quitadosPorZona,
     },
   };
 }

@@ -5,7 +5,7 @@
  */
 import { EDAD_MAXIMA_VALIDADA, gastoEnergeticoDiario, tasaMetabolicaBasal, type FormulaTmb } from './energia';
 import { objetivoDeAguaMl } from './hidratacion';
-import { repartoDeMacros, type RepartoDeMacros } from './macros';
+import { PROTEINA_PCT_KCAL_A_EXPLICAR, repartoDeMacros, type RepartoDeMacros } from './macros';
 import { caloriasObjetivo, conCaloriasSubidas, RITMO_SEMANAL_PCT, type PlanCalorico } from './objetivo';
 import { estadoDePeso } from './seguridad';
 import type { DatosFisicos, NivelActividad, Objetivo } from './tipos';
@@ -74,12 +74,45 @@ function motivoParaNoPlanificar(entrada: EntradaDePlan): MotivoSinPlan | null {
 }
 
 /**
+ * Por qué se aplica el ritmo prudente: por la edad (65 años o más), por la salud delicada o por las dos.
+ * Lo pide la pantalla del plazo para decir el motivo sin deducirlo ella (docs/referencias.md, apartado 19, S3).
+ */
+export type MotivoDeRitmoPrudente = 'edad' | 'salud' | 'edad-y-salud';
+
+/** El motivo del ritmo prudente de esta persona, o `null` si no se le aplica. */
+export function motivoDelRitmoPrudente(persona: { edad: number; saludDelicada: boolean }): MotivoDeRitmoPrudente | null {
+  const porEdad = persona.edad >= EDAD_RITMO_PRUDENTE;
+  if (porEdad && persona.saludDelicada) return 'edad-y-salud';
+  if (porEdad) return 'edad';
+  if (persona.saludDelicada) return 'salud';
+  return null;
+}
+
+/**
  * Indica si a esta persona se le aplica el ritmo prudente (el recomendado como máximo):
  * salud delicada o 65 años o más. Sirve también para evaluar un plazo con el mismo criterio que el plan.
+ * El motivo lo da `motivoDelRitmoPrudente`.
  */
 export function ritmoPrudente(persona: { edad: number; saludDelicada: boolean }): boolean {
-  return persona.saludDelicada || persona.edad >= EDAD_RITMO_PRUDENTE;
+  return motivoDelRitmoPrudente(persona) !== null;
 }
+
+/*
+ * Cifras que solo se citan en los textos del plan (docs/diseno/05-revision-de-textos.md, S7). No entran
+ * en ningún cálculo: están aquí para que ninguna cifra vaya escrita a mano dentro de una frase.
+ */
+
+/** Error individual del gasto diario estimado, en %: «del 10 % o más» (docs/referencias.md, apartados 1 y 16, T5). */
+export const ERROR_DEL_GASTO_PCT = 10;
+
+/**
+ * Rango general de la proteína, en % de la energía (IOM 2005, docs/referencias.md, apartado 8).
+ * El máximo es el mismo umbral a partir del cual el plan explica la proteína.
+ */
+export const PROTEINA_RANGO_GENERAL_PCT_KCAL = { min: 10, max: PROTEINA_PCT_KCAL_A_EXPLICAR } as const;
+
+/** Semanas seguidas perdiendo por encima del máximo tras las que se pide comer más (N3, criterio del revisor). */
+export const SEMANAS_SEGUIDAS_PARA_AVISAR = 2;
 
 /**
  * Con salud delicada o a partir de 65 años, el ritmo nunca pasa del recomendado

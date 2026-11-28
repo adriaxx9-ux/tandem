@@ -17,7 +17,8 @@ import {
   PRESUPUESTOS,
   edadEnFecha,
 } from '../../datos/perfil';
-import { ritmoPrudente } from '../../motor/plan';
+import { motivoDelRitmoPrudente } from '../../motor/plan';
+import type { MotivoDeRitmoPrudente } from '../../motor/plan';
 import { evaluarPlazo, semanasEntre } from '../../motor/plazo';
 import type { EvaluacionDePlazo } from '../../motor/plazo';
 import { LIMITES } from '../../motor/validacion';
@@ -158,10 +159,12 @@ const OPCIONES_DE_SEXO = opcionesDe(SEXOS, {
 });
 
 const OPCIONES_DE_ACTIVIDAD = opcionesDe(NIVELES_ACTIVIDAD, {
-  // «Muy bajo» y «Bajo»: sin adjetivo con género y con la escala simétrica (05, cambio 23). Las descripciones no cambian.
+  // «Muy bajo» y «Bajo»: sin adjetivo con género y con la escala simétrica (05, cambio 23).
+  // Tramos sin solape fijados por el revisor científico (docs/referencias.md, apartado 19, S10): son textos
+  // de ayuda, no umbrales del motor. Quien hace 3 días cae en «Moderado».
   sedentario: { etiqueta: 'Muy bajo', descripcion: 'Trabajo sentado y poco o ningún ejercicio' },
-  ligero: { etiqueta: 'Bajo', descripcion: 'Algo de movimiento o ejercicio suave de 1 a 3 días por semana' },
-  moderado: { etiqueta: 'Moderado', descripcion: 'Ejercicio moderado de 3 a 5 días por semana' },
+  ligero: { etiqueta: 'Bajo', descripcion: 'Algo de movimiento o ejercicio suave 1 o 2 días por semana' },
+  moderado: { etiqueta: 'Moderado', descripcion: 'Ejercicio de 3 a 5 días por semana' },
   alto: { etiqueta: 'Alto', descripcion: 'Ejercicio intenso 6 o 7 días por semana' },
   'muy-alto': { etiqueta: 'Muy alto', descripcion: 'Trabajo físico exigente o dos entrenos al día' },
 });
@@ -427,7 +430,7 @@ export const PREGUNTAS: readonly Pregunta[] = [
     tramo: 'tu',
     rotulo: 'Medición de la grasa',
     titulo: '¿De dónde sale ese porcentaje?',
-    ayuda: 'Solo una medición fiable se usa para estimar tu gasto. Si es aproximado, el cálculo se hace con tu peso, tu altura y tu edad.',
+    ayuda: 'Solo una medición fiable se usa para estimar tu gasto. Si es aproximado, el cálculo se hace con tu peso, tu altura, tu edad y tu sexo.',
     visible: (respuestas) => respuestas.grasaPct !== undefined,
     si: { etiqueta: 'Medición fiable', descripcion: 'Densitometría (DEXA) o pliegues medidos por un profesional' },
     no: { etiqueta: 'Aproximado', descripcion: 'Báscula doméstica o a ojo' },
@@ -473,7 +476,8 @@ export const PREGUNTAS: readonly Pregunta[] = [
     // «Fecha deseada», pareja de «Peso deseado», y un título que se entiende solo (05, cambio 13).
     rotulo: 'Fecha deseada',
     titulo: '¿Cuándo te gustaría llegar a tu peso deseado?',
-    ayuda: 'Elige una fecha. Se comprueba al momento si el ritmo es saludable.',
+    // «Saludable» sería un veredicto de salud que el motor no da (docs/referencias.md, apartado 19).
+    ayuda: 'Elige una fecha. La app comprueba al momento si el ritmo entra en lo que admite.',
     visible: tieneMeta,
     limites: (hoy) => ({ min: sumarDias(hoy, 1), max: fechaMaximaDelPlazo(hoy) }),
   },
@@ -681,10 +685,19 @@ export function referenciaDelPesoDeseado(respuestas: Respuestas, hoy: string): E
  * el plazo se juzga con el mismo criterio que usará después el plan.
  */
 export function conRitmoPrudente(respuestas: Respuestas, hoy: string): boolean {
+  return motivoDeRitmoPrudente(respuestas, hoy) !== null;
+}
+
+/**
+ * Por qué el motor aplica el ritmo prudente (la edad, la salud o las dos), o `null` si no lo aplica.
+ * Lo dice el motor; la pantalla solo lo pone en palabras.
+ */
+export function motivoDeRitmoPrudente(respuestas: Respuestas, hoy: string): MotivoDeRitmoPrudente | null {
   const saludDelicada = respuestas.saludDelicada === true;
   const { fechaNacimiento } = respuestas;
-  if (fechaNacimiento === undefined) return saludDelicada;
-  return ritmoPrudente({ edad: edadEnFecha(fechaNacimiento, hoy), saludDelicada });
+  // Sin fecha de nacimiento aún no hay edad que contar: solo cuenta la salud.
+  if (fechaNacimiento === undefined) return saludDelicada ? 'salud' : null;
+  return motivoDelRitmoPrudente({ edad: edadEnFecha(fechaNacimiento, hoy), saludDelicada });
 }
 
 /** El motor acepta ese peso deseado: ni es bajo para la altura ni se parte ya de un peso bajo. */
@@ -762,7 +775,7 @@ export function estaCompleta(pregunta: Pregunta, respuestas: Respuestas, hoy: st
       if (pregunta.campo === 'fechaNacimiento') return edadAdmitida(valor, hoy);
       if (!dentroDelPlazoMaximo(valor, hoy)) return false;
       const plazo = evaluarPlazoElegido(respuestas, hoy);
-      return plazo !== null && plazo.coherente && plazo.evaluacion.saludable;
+      return plazo !== null && plazo.coherente && plazo.evaluacion.admitido;
     }
   }
 }

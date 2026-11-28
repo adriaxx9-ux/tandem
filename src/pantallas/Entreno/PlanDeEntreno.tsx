@@ -94,7 +94,19 @@ export function PlanDeEntreno({ entreno, catalogo }: PlanDeEntrenoProps) {
   const [aviso, setAviso] = useState<AvisoAbierto | null>(null);
   const [contadorDeAvisos, setContadorDeAvisos] = useState(0);
 
-  const avisos = useMemo(() => textosDeAvisos(ordenarAvisos(semana.avisos)), [semana.avisos]);
+  const quitados = useMemo(
+    () => contexto.quitadosPorZona.map((q) => ({ zona: q.zona, nombres: q.ejercicios.map((e) => e.nombre) })),
+    [contexto],
+  );
+  const avisos = useMemo(() => textosDeAvisos(ordenarAvisos(semana.avisos), true, quitados), [semana.avisos, quitados]);
+  // TE3: con barra libre en press o sentadilla, topes de seguridad o ayudante (lo dice el modo sesión).
+  const conBarraLibre = useMemo(() => {
+    const ids = new Set<string>();
+    for (const e of contexto.porId.values()) {
+      if (e.material[0] === 'barra' && ['empuje-horizontal', 'empuje-vertical', 'dominante-rodilla'].includes(e.patron)) ids.add(e.id);
+    }
+    return ids;
+  }, [contexto]);
   // Los de seguridad van arriba y se leen enteros (A10); los informativos, después de la sesión.
   const deSeguridad = avisos.filter((a) => a.seguridad);
   const informativos = avisos.filter((a) => !a.seguridad);
@@ -187,6 +199,14 @@ export function PlanDeEntreno({ entreno, catalogo }: PlanDeEntrenoProps) {
                 </li>
               ))}
             </ol>
+            <p className="entreno__nota">
+              <InfoIcon className="icono icono--xs" aria-hidden="true" />
+              <span>{TEXTOS.queEsElMargen}</span>
+            </p>
+            <p className="entreno__nota">
+              <InfoIcon className="icono icono--xs" aria-hidden="true" />
+              <span>{TEXTOS.cuandoParar}</span>
+            </p>
           </section>
           <ListaDeMovilidad titulo={TEXTOS.vueltaALaCalma} items={sesion.vueltaALaCalma} alAbrir={abrirFicha} />
         </>
@@ -258,7 +278,7 @@ export function PlanDeEntreno({ entreno, catalogo }: PlanDeEntrenoProps) {
         />
       )}
 
-      {enSesion && <ModoSesion sesion={enSesion} alSalir={() => setEnSesion(null)} />}
+      {enSesion && <ModoSesion sesion={enSesion} conBarraLibre={conBarraLibre} alSalir={() => setEnSesion(null)} />}
 
       <Aviso
         abierto={aviso !== null}

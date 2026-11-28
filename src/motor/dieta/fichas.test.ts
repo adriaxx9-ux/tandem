@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import datos from '../../datos/alimentos/alimentos.json';
 import { crearCatalogo } from '../../datos/alimentos/base';
-import { TODAS_LAS_FICHAS } from './fichas';
+import { PESO_MAXIMO_FIAMBRE, TODAS_LAS_FICHAS } from './fichas';
 import { PLANTILLAS_DEL_DIA, plantillaDelDia } from './plantillas';
 
 const catalogo = crearCatalogo(datos);
@@ -39,6 +39,18 @@ describe('fichas del generador', () => {
     for (const f of TODAS_LAS_FICHAS) {
       if (f.papel === 'proteina') expect(f.grupo, f.id).toBeDefined();
     }
+  });
+
+  it('el generador no propone pez espada (D4), aunque se pueda registrar', () => {
+    expect(TODAS_LAS_FICHAS.filter((f) => f.id.startsWith('pez-espada'))).toEqual([]);
+    expect(catalogo.porId('pez-espada-crudo')).toBeDefined();
+  });
+
+  it('fiambres y ahumados pesan como mucho 0,5 al elegir (D5)', () => {
+    const fiambres = TODAS_LAS_FICHAS.filter((f) => ['pavo-fiambre', 'jamon-cocido', 'salmon-ahumado'].includes(f.id));
+    expect(fiambres).toHaveLength(3);
+    for (const f of fiambres) expect(f.peso ?? 1, f.id).toBeLessThanOrEqual(PESO_MAXIMO_FIAMBRE);
+    expect(PESO_MAXIMO_FIAMBRE).toBeLessThanOrEqual(0.5);
   });
 });
 

@@ -16,8 +16,10 @@ export const EDAD_MODO_PRUDENTE = 65;
 /**
  * Series efectivas por semana de cada grupo con objetivo. El mínimo y el máximo son los
  * límites; el generador apunta al objetivo.
- * Fuentes: Schoenfeld, Ogborn y Krieger (2017); Baz-Valle y otros (2022); ACSM (2009) y
- * Fragala y otros (2019) para el modo prudente. Los cortes por nivel son criterio propio.
+ * Fuentes: Schoenfeld, Ogborn y Krieger (2017: relación gradual entre series y ganancia; la
+ * comparación por tramos fue solo una tendencia); Baz-Valle y otros (2022: 12-20 series en
+ * hombres jóvenes entrenados). Principiante y prudente: criterio propio coherente con ACSM
+ * (2009). Los cortes por nivel son criterio propio (docs/referencias.md, apartado 18).
  */
 export const VOLUMEN_SEMANAL: Readonly<Record<PerfilDeCarga, RangoDeVolumen>> = {
   prudente: { min: 4, objetivo: 6, max: 8 },
@@ -46,9 +48,10 @@ export const SERIES_DE_BASE: Readonly<Record<PerfilDeCarga, number>> = {
   intermedio: 3,
   avanzado: 3,
 };
+/** RE1 del revisor: principiante, 3 como máximo (ACSM 2009: 1-3 series al empezar). */
 export const SERIES_MAXIMAS_POR_EJERCICIO: Readonly<Record<PerfilDeCarga, number>> = {
   prudente: 3,
-  principiante: 4,
+  principiante: 3,
   intermedio: 5,
   avanzado: 5,
 };
@@ -58,8 +61,8 @@ export const EJERCICIOS_MAXIMOS_POR_SESION = 8;
 
 /**
  * Días de fuerza por semana según el nivel: ACSM (2009), principiantes 2-3, intermedios 3-4,
- * avanzados 4-6; adultos mayores 2-3 (Chodzko-Zajko y otros, 2009). Los demás días
- * disponibles se usan para cardio suave.
+ * avanzados 4-6; adultos mayores 2-3 (también ACSM 2009; la cifra no se ha verificado en
+ * Chodzko-Zajko y otros, 2009). Los demás días disponibles se usan para cardio suave.
  */
 export const DIAS_DE_FUERZA_MAXIMOS: Readonly<Record<PerfilDeCarga, number>> = {
   prudente: 3,
@@ -75,7 +78,8 @@ export interface Rango {
 
 /**
  * Repeticiones por serie. ACSM (2009): 8-12 para principiantes, 1-12 periodizado en
- * avanzados; 10-15 con cargas moderadas para adultos mayores (Fragala y otros, 2019).
+ * avanzados, 8-12 con el 60-80 % en mayores. El 10-15 del modo prudente es criterio propio
+ * (más ligero que ACSM; la cifra de Fragala y otros, 2019, no se ha verificado).
  * Los rangos concretos son criterio propio dentro de esos márgenes.
  */
 export const REPETICIONES: Readonly<Record<PerfilDeCarga, { compuesto: Rango; aislamiento: Rango }>> = {
@@ -107,15 +111,29 @@ export const SUBIDA_SEGUNDOS = 5;
 export const ISOMETRICOS: readonly string[] = ['plancha', 'superman', 'isometrico-cuello-delante-detras', 'isometrico-cuello-lados'];
 
 /**
- * Repeticiones en reserva por semana del bloque (semanas 0, 1 y 2; la 3 es de descarga).
- * Escala de Zourdos y otros (2016) y Helms y otros (2016). Nunca se programa el fallo (RIR 0):
- * no hace falta para ganar fuerza ni músculo (Refalo y otros, 2023). Criterio propio dentro de eso.
+ * Repeticiones en reserva por semana del bloque (semanas 0, 1 y 2; la 3 es de descarga), para
+ * ejercicios de aislamiento. Escala de Zourdos y otros (2016) y Helms y otros (2016). Nunca se
+ * programa el fallo (RIR 0): no hay evidencia de que sea superior para la hipertrofia (Refalo y
+ * otros, 2023). Criterio propio dentro de eso.
  */
 export const RIR_POR_SEMANA: Readonly<Record<PerfilDeCarga, readonly [number, number, number]>> = {
   prudente: [3, 3, 3],
   principiante: [3, 2, 2],
   intermedio: [3, 2, 1],
   avanzado: [2, 1, 1],
+};
+/**
+ * En ejercicios compuestos, nunca menos de 2 repeticiones en reserva (E5 del revisor): Helms y
+ * otros (2016) proponen 2-4 en los ejercicios principales, y la estimación del RIR se equivoca
+ * en una repetición de media (Halperin y otros, 2022), así que con 1 parte de las series
+ * acabarían en el fallo.
+ */
+export const RIR_MINIMO_COMPUESTO = 2;
+export const RIR_POR_SEMANA_COMPUESTO: Readonly<Record<PerfilDeCarga, readonly [number, number, number]>> = {
+  prudente: [3, 3, 3],
+  principiante: [3, 2, 2],
+  intermedio: [3, 2, 2],
+  avanzado: [2, 2, 2],
 };
 /** RIR mínimo en semana de descarga. */
 export const RIR_DESCARGA = 4;
@@ -135,10 +153,15 @@ export const DESCANSO_S: Readonly<Record<PerfilDeCarga, { compuesto: number; ais
 
 /* --- Semanas de descarga --- */
 
-/** Semanas por bloque: tres de carga y una de descarga. Bell y otros (2023): descargas cada 4-8 semanas. */
+/**
+ * Semanas por bloque: tres de carga y una de descarga. Bell y otros (2023, consenso de
+ * entrenadores) describen descargas cada 4-8 semanas, con poca evidencia de que sean
+ * necesarias; en no entrenados no perjudican (Pancar y otros, 2026). Se presenta como una
+ * semana más suave, no como imprescindible (RE5).
+ */
 export const SEMANAS_POR_BLOQUE = 4;
 export const SEMANA_DE_DESCARGA = 3;
-/** En descarga, las series se multiplican por esto (Bell y otros, 2023: bajar el volumen un 30-50 %). */
+/** En descarga, las series se multiplican por esto. Criterio propio (la cifra del 30-50 % no está en Bell y otros, 2023). */
 export const FACTOR_SERIES_DESCARGA = 0.5;
 /** En descarga, la carga se multiplica por esto. Criterio propio. */
 export const FACTOR_CARGA_DESCARGA = 0.9;
@@ -147,9 +170,11 @@ export const FACTOR_CARGA_DESCARGA = 0.9;
 
 /**
  * Tope de subida de carga de una sesión a la siguiente: ACSM (2009) recomienda subir un 2-10 %
- * cuando se superan las repeticiones previstas. Se usa el extremo alto como techo (nunca se
- * pasa) y la mitad en modo prudente (criterio propio). La subida real es siempre el salto
- * mínimo del material, si cabe en el tope.
+ * (menos en ejercicios de poca masa muscular) cuando se hacen 1-2 repeticiones más de las
+ * previstas en dos sesiones seguidas. Se usa el extremo alto como techo (nunca se pasa) y la
+ * mitad en modo prudente (criterio propio). La subida real es siempre el salto mínimo del
+ * material, si cabe en el tope. Las dos sesiones seguidas se exigen en principiante y prudente
+ * (`SESIONES_EN_TOPE_PARA_SUBIR`, E11); en intermedio y avanzado basta una.
  */
 export const TOPE_DE_SUBIDA: Readonly<Record<PerfilDeCarga, number>> = {
   prudente: 0.05,
@@ -159,11 +184,27 @@ export const TOPE_DE_SUBIDA: Readonly<Record<PerfilDeCarga, number>> = {
 };
 /** Si la mitad o más de las series quedaron por debajo del rango, la carga se multiplica por esto. Criterio propio. */
 export const FACTOR_BAJADA = 0.9;
-/** Tras estos días sin hacer un ejercicio, se retoma con menos carga. Criterio propio. */
+/** Sesiones seguidas en lo alto del rango para subir la carga (E11: ACSM 2009). */
+export const SESIONES_EN_TOPE_PARA_SUBIR: Readonly<Record<PerfilDeCarga, number>> = {
+  prudente: 2,
+  principiante: 2,
+  intermedio: 1,
+  avanzado: 1,
+};
+/**
+ * Tras estos días sin hacer un ejercicio, se retoma con menos carga. Criterio propio; Mujika y
+ * Padilla (2000) solo describen parones de menos de 4 semanas (la fuerza baja poco).
+ */
 export const DIAS_PARA_RETOMAR: readonly { dias: number; factor: number }[] = [
   { dias: 28, factor: 0.8 },
   { dias: 14, factor: 0.9 },
 ];
+/**
+ * Con estos días o más sin registrar el ejercicio (o con una prueba de nivel así de antigua y
+ * sin registros) no se da cifra de kilos: carga por elegir con al menos 3 en reserva (E8).
+ * Criterio del revisor: no hay fuente para parones largos.
+ */
+export const DIAS_SIN_CIFRA = 56;
 /** Si se hace menos de esta fracción de las sesiones de la semana, se repite la semana del bloque. Criterio propio. */
 export const CUMPLIMIENTO_MINIMO_PARA_AVANZAR = 0.5;
 

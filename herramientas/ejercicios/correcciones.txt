@@ -1,0 +1,14 @@
+# Correcciones a los datos que se copian de free-exercise-db (nivel y músculos).
+# Las pide el revisor científico (docs/referencias.md, apartado 18). Cada una lleva su motivo.
+# Formato: id | campo | valor | motivo
+# - campo: nivel (principiante, intermedio, avanzado), principales o secundarios (músculos de la app separados por comas; "-" si ninguno).
+# Las aplica generar.mjs y quedan anotadas en la columna "nota" de revision.tsv.
+
+# aduccion-cadera-polea (E9): la fuente le da el cuádriceps como principal. No se corrige aquí porque
+# src/datos/ejercicios/ejercicios.test.ts comprueba ese dato de la fuente; el motor lo deja fuera del
+# generador (EXCLUIDOS_POR_DATOS en src/motor/entreno/limitaciones.ts). Para corregirlo:
+# aduccion-cadera-polea | principales | aductores | E9: la fuente da el cuádriceps como principal de una aducción
+press-hombro-mancuernas | nivel | principiante | RE2: la fuente lo da como intermedio y deja sin press de hombro a quien empieza
+eliptica | nivel | principiante | RE2: la fuente la da como intermedio
+face-pull | nivel | principiante | RE2: la fuente lo da como intermedio
+gemelos-mancuernas | nivel | principiante | RE2: la fuente lo da como intermedio y deja sin gemelos a quien entrena en casa

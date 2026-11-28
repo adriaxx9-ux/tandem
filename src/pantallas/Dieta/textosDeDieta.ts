@@ -2,9 +2,10 @@
  * Textos de las pantallas de Dieta. Escritos por el frontend con la voz de
  * 04-voz-y-expertos.md: PENDIENTES de que los revise el redactor (y los que hablan de salud,
  * el revisor científico). Van juntos aquí para que se puedan revisar de una vez.
+ * Los marcados T1 a T5 y D1/D3 responden a docs/referencias.md, apartado 17.
  */
 import type { Dieta } from '../../datos/alimentos/tipos';
-import type { Momento, MotivoSinDieta, Papel } from '../../motor/dieta';
+import type { AlimentosQuitados, AvisoDeReajuste, Momento, MotivoSinDieta, Papel } from '../../motor/dieta';
 import type { MotivoSinPlan } from '../../motor/plan';
 import type { Culpable, Hueco } from './dietaDePerfil';
 
@@ -75,7 +76,90 @@ export const TEXTOS = {
     'Datos de alimentos: U.S. Department of Agriculture, Agricultural Research Service. FoodData Central, 2019. fdc.nal.usda.gov.',
   repetirCuestionario: 'Repetir cuestionario',
   reintentar: 'Reintentar',
+  // T1: gramos en crudo o en seco; lo de origen animal y la legumbre, siempre cocinado.
+  notaGramos:
+    'Los gramos son en crudo o en seco, salvo lo que ya se compra cocido. La carne, el pescado, el huevo y la legumbre se comen siempre cocinados.',
+  // T5: coste y tiempo son una clasificación propia.
+  notaCosteYTiempo:
+    'El presupuesto y el tiempo de cocina se tienen en cuenta con una clasificación aproximada de la app, no con precios ni tiempos medidos.',
+  // T3: dieta vegana y bebidas vegetales.
+  notaVegana:
+    'Con alimentación vegana necesitas vitamina B12 de un suplemento o de alimentos enriquecidos. Tu médico o dietista-nutricionista te indicará cuál.',
+  notaBebidaVegetal:
+    'Las bebidas vegetales no equivalen a la leche en proteína ni en calcio. Mejor si están enriquecidas con calcio.',
+  // D3 y T2: lo que quitan las alergias.
+  alergiasTitulo: 'Lo que quitan tus alergias',
+  alergiasEtiqueta: 'Etiqueta y trazas',
+  alergiasNota: 'Esto no sustituye a leer la etiqueta. La app no tiene en cuenta las trazas.',
+  alergiaCacahuete:
+    'La alergia al cacahuete no quita los frutos secos, que son otro alérgeno. Pregunta a tu alergólogo si debes evitarlos y, si es así, añádelos a tus alergias.',
+  // D1: alergias sin reconocer.
+  corregirAlergias: 'Corregir alergias',
+  notaConfirmacion: 'La confirmación dura hasta que cierres la app.',
+  avisoCambioNoValido: 'Ese cambio no pasa las comprobaciones. No se ha aplicado',
 } as const;
+
+/* --- D1: alergias escritas que no coinciden con ningún alimento --- */
+
+export function textoAlergiasSinReconocer(textos: readonly string[]): TextoSinDieta {
+  const cuales = lista(textos.map(entreComillas));
+  const escrito = textos.length === 1 ? 'Tal como está escrito, no quita' : 'Tal como están escritos, no quitan';
+  return {
+    titulo: 'Revisa tus alergias',
+    parrafos: [
+      `Ningún alimento de la app coincide con ${cuales}, de tus alergias. ${escrito} nada del plan.`,
+      'Para no arriesgar, no se enseñan menús hasta aclararlo. Si está mal escrito, corrígelo en el cuestionario.',
+      'Si no es un alimento (por ejemplo, un medicamento), confírmalo. Si es una alergia que afecta a varios alimentos, como LTP, látex o anisakis, la app no sabe cuáles quitar: pregunta a tu alergólogo antes de seguir un menú.',
+    ],
+  };
+}
+
+export function botonConfirmarAlergias(textos: readonly string[]): string {
+  return textos.length === 1 ? `«${textos[0] ?? ''}» no es un alimento` : 'No son alimentos';
+}
+
+/* --- D3: lo que quita cada alergia --- */
+
+export function resumenDeAlergia(q: AlimentosQuitados, confirmada: boolean): string {
+  const n = q.enLosMenus.length;
+  if (confirmada) return `${entreComillas(nombreAlergia(q.alergia))}: confirmado que no es un alimento.`;
+  if (n === 0) return `${entreComillas(nombreAlergia(q.alergia))}: los menús no tenían ningún alimento así.`;
+  return `${entreComillas(nombreAlergia(q.alergia))}: quita ${n} ${n === 1 ? 'alimento' : 'alimentos'} de los menús.`;
+}
+
+export function detalleDeAlergia(q: AlimentosQuitados): string {
+  if (q.enLosMenus.length === 0) {
+    return q.enLaBase > 0
+      ? `Coincide con ${q.enLaBase} ${q.enLaBase === 1 ? 'alimento' : 'alimentos'} de la app que los menús no usan.`
+      : 'No coincide con ningún alimento de la app.';
+  }
+  return `${q.enLosMenus.map((a) => a.nombre).join(', ')}.`;
+}
+
+/* --- T4: día reajustado con lo comido de verdad (para cuando haya registro) --- */
+
+export function textoDeReajuste(aviso: AvisoDeReajuste, bajoElMinimo: boolean): string {
+  switch (aviso) {
+    case 'por-encima-del-objetivo':
+      return 'Hoy el día queda por encima de tu objetivo. Es normal que pase. Mañana se sigue el plan tal cual, sin comer menos.';
+    case 'por-debajo-del-objetivo':
+      return bajoElMinimo
+        ? 'Hoy el día queda por debajo de lo mínimo que conviene comer. Mejor añadir algo más hoy, como un tentempié de tu plan. Mañana se sigue el plan tal cual.'
+        : 'Hoy el día queda algo por debajo de tu objetivo. No pasa nada. Mañana se sigue el plan tal cual, sin comer más.';
+    case 'pendientes-sin-cambios':
+      return 'Lo que queda del día se mantiene como estaba en el plan.';
+    case 'sin-comidas-pendientes':
+      return 'No quedan comidas por hacer hoy.';
+  }
+}
+
+export const TEXTO_PLAN_NO_VALIDO: TextoSinDieta = {
+  titulo: 'No se ha podido preparar la dieta',
+  parrafos: [
+    'El plan que ha salido no pasa las comprobaciones de la app, así que no se enseña.',
+    'Revisa tus datos en el cuestionario. Si todo está bien, el fallo es de la app.',
+  ],
+};
 
 /** Línea de apoyo bajo el título (04, 4.1): «Plan de diciembre · semana 2». */
 export function lineaDeApoyo(mes: string, semana: number): string {

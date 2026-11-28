@@ -59,9 +59,18 @@ describe('protocolo de la prueba de nivel', () => {
     expect(p.movilidad).toEqual(['tocar-pies']);
   });
 
-  it('en modo prudente se para antes: 5-7 repeticiones dejando 3 en reserva', () => {
-    const p = protocolo({}, { edad: 70 });
-    expect(p.fuerza[0]).toMatchObject({ repeticionesMin: 5, repeticionesMax: 7, rirMinimo: 3 });
+  it('en modo prudente y en principiante: 8-10 repeticiones dejando 3 en reserva (E7)', () => {
+    for (const p of [protocolo({}, { edad: 70 }), protocolo({ experiencia: 'principiante' })]) {
+      for (const f of p.fuerza.filter((x) => x.medida === 'carga')) expect(f).toMatchObject({ repeticionesMin: 8, repeticionesMax: 10, rirMinimo: 3 });
+      for (const f of p.fuerza.filter((x) => x.medida !== 'carga')) expect(f.rirMinimo).toBe(3);
+    }
+    const plancha = protocolo({}, { edad: 70 }).fuerza.find((f) => f.medida === 'segundos');
+    expect(plancha?.tope).toBe(45);
+  });
+
+  it('nadie hace la prueba de cadera con bisagras de peso libre (E7)', () => {
+    for (const id of ['peso-muerto-piernas-rigidas-mancuernas', 'peso-muerto-rumano']) expect(CANDIDATOS_DE_PRUEBA.cadera).not.toContain(id);
+    expect(protocolo({}, { edad: 70 }).fuerza.find((f) => f.patron === 'cadera')?.ejercicioId).not.toMatch(/peso-muerto/);
   });
 
   it('con "requiere profesional" no hay prueba', () => {

@@ -170,7 +170,7 @@ pasas | Uvas pasas | desecado | 168165 | vegana | sulfitos | 1 puñado=30; 1 cuc
 orejones | Orejones de albaricoque | desecado | 173941 | vegana | sulfitos | 1 orejón=8; 1 ración (5 unidades)=40 | USDA indica "sulfured".
 ciruelas-pasas | Ciruelas pasas | desecado | 168162 | vegana | sulfitos | 1 ciruela=10; 1 ración (4 unidades)=40 | DUDOSO sulfitos: no siempre los llevan; declarado por prudencia.
 higos-secos | Higos secos | desecado | 174665 | vegana | sulfitos | 1 higo=20; 1 ración (2 higos)=40 | DUDOSO sulfitos: no siempre los llevan; declarado por prudencia.
-datiles | Dátiles | desecado | 171726 | vegana | - | 1 dátil (sin hueso)=8; 1 ración (4 dátiles)=30 |
+datiles | Dátiles | desecado | 171726 | vegana | sulfitos | 1 dátil (sin hueso)=8; 1 ración (4 dátiles)=30 | Sulfitos declarados por prudencia: algunos dátiles los llevan (revisión científica, apartado 17, D9).
 arandanos-rojos-deshidratados | Arándanos rojos deshidratados, azucarados | desecado | 171723 | vegana | - | 1 puñado=30 |
 pina-en-su-jugo | Piña en su jugo, escurrida | conserva | 167767 | vegana | - | 1 rodaja=40; 1 ración=120 |
 melocoton-en-su-jugo | Melocotón en su jugo | conserva | 169930 | vegana | - | 1 mitad con jugo=100 | El dato incluye fruta y jugo.
@@ -251,11 +251,11 @@ pan-integral-de-barra | Pan integral de barra | listo | 174091 | vegana | gluten
 pan-de-molde-blanco | Pan de molde blanco | listo | 174924 | vegetariana | gluten, leche, soja | 1 rebanada=28 | DUDOSO leche y soja: muchas marcas no los llevan; declarados por prudencia (por eso no figura como vegano). Mirar la etiqueta.
 pan-de-molde-integral | Pan de molde integral | listo | 172688 | vegetariana | gluten, leche, soja | 1 rebanada=30 | DUDOSO leche y soja: igual que el pan de molde blanco.
 pan-multicereales | Pan multicereales | listo | 168013 | vegetariana | gluten, leche, soja, sesamo | 1 rebanada=30 | DUDOSO leche, soja y sésamo: dependen de la receta; declarados por prudencia.
-pan-de-centeno | Pan de centeno | listo | 172684 | vegana | gluten | 1 rebanada=35 | DUDOSO leche: el pan de centeno de EE. UU. puede llevarla; el habitual en España no. No se declara.
+pan-de-centeno | Pan de centeno | listo | 172684 | vegetariana | gluten, leche, soja | 1 rebanada=35 | DUDOSO leche y soja: el pan de centeno de EE. UU. puede llevar leche y algunas marcas soja; declarados por prudencia (revisión científica, apartado 17, D9), por eso no figura como vegano.
 pan-de-pita | Pan de pita | listo | 174915 | vegana | gluten | 1 pan=60 |
 pan-de-pita-integral | Pan de pita integral | listo | 174916 | vegana | gluten | 1 pan=60 |
-pan-rallado | Pan rallado | listo | 174928 | vegana | gluten | 1 cucharada=10 | DUDOSO leche: algunas marcas la llevan; no se declara.
-biscotes | Biscotes (pan tostado) | listo | 174977 | vegana | gluten | 1 biscote=8; 1 ración (4 biscotes)=32 | DUDOSO leche y soja: algunas marcas los llevan; no se declaran. El dato es de tostadas tipo melba.
+pan-rallado | Pan rallado | listo | 174928 | vegetariana | gluten, leche, soja | 1 cucharada=10 | DUDOSO leche y soja: algunas marcas los llevan; declarados por prudencia (revisión científica, apartado 17, D9), por eso no figura como vegano.
+biscotes | Biscotes (pan tostado) | listo | 174977 | vegetariana | gluten, leche, soja | 1 biscote=8; 1 ración (4 biscotes)=32 | DUDOSO leche y soja: algunas marcas los llevan; declarados por prudencia (revisión científica, apartado 17, D9), por eso no figura como vegano. El dato es de tostadas tipo melba.
 tortilla-de-trigo | Tortilla de trigo | listo | 175037 | vegana | gluten | 1 tortilla mediana=40 |
 tortilla-de-maiz | Tortilla de maíz | listo | 175036 | vegana | - | 1 tortilla=25 |
 tortitas-de-arroz | Tortitas de arroz integral | listo | 170250 | vegana | - | 1 tortita=9 |
@@ -484,7 +484,7 @@ vinagre-de-manzana | Vinagre de manzana | listo | 173469 | vegana | sulfitos | 1
 vinagre-balsamico | Vinagre balsámico | listo | 172241 | vegana | sulfitos | 1 cucharada=16 |
 salsa-de-soja | Salsa de soja | listo | 174277 | vegana | soja, gluten | 1 cucharada=16 |
 mostaza | Mostaza | listo | 172234 | vegana | mostaza, sulfitos | 1 cucharadita=5 | DUDOSO sulfitos: algunas mostazas los llevan; declarado por prudencia.
-ketchup | Kétchup | listo | 168556 | vegana | - | 1 cucharada=17 | DUDOSO apio: algunas marcas llevan extracto de apio; no se declara.
+ketchup | Kétchup | listo | 168556 | vegana | apio | 1 cucharada=17 | DUDOSO apio: algunas marcas llevan extracto de apio; declarado por prudencia (revisión científica, apartado 17, D9).
 salsa-pesto | Salsa pesto | listo | 171580 | vegetariana | leche, frutos-secos | 1 cucharada=15 | DUDOSO frutos secos y dieta: lleva queso (cuajo animal en el parmesano) y piñones o anacardos según la marca.
 aceitunas-verdes | Aceitunas verdes | conserva | 169096 | vegana | - | 1 aceituna (sin hueso)=4; 1 ración (10 aceitunas)=40 |
 aceitunas-negras | Aceitunas negras | conserva | 169094 | vegana | - | 1 aceituna (sin hueso)=4; 1 ración (10 aceitunas)=40 |
@@ -528,14 +528,14 @@ zumo-de-naranja-natural | Zumo de naranja recién exprimido | listo | 169098 | v
 zumo-de-naranja-envasado | Zumo de naranja envasado | listo | 169100 | vegana | - | 1 vaso=200 |
 zumo-de-manzana | Zumo de manzana envasado | listo | 173933 | vegana | - | 1 vaso=200 |
 zumo-de-pina | Zumo de piña envasado | listo | 169947 | vegana | - | 1 vaso=200 |
-zumo-de-uva | Mosto (zumo de uva) | listo | 173042 | vegana | - | 1 vaso=200 | DUDOSO sulfitos: el mosto puede llevarlos; no se declara.
+zumo-de-uva | Mosto (zumo de uva) | listo | 173042 | vegana | sulfitos | 1 vaso=200 | DUDOSO sulfitos: el mosto puede llevarlos; declarado por prudencia (revisión científica, apartado 17, D9).
 zumo-de-limon | Zumo de limón | listo | 167747 | vegana | - | 1 cucharada=15; zumo de 1 limón=45 |
 bebida-de-soja | Bebida de soja sin azúcar | listo | 175215 | vegana | soja | 1 vaso=250; 1 taza=200 |
 bebida-de-almendra | Bebida de almendra sin azúcar | listo | 174832 | vegana | frutos-secos | 1 vaso=250; 1 taza=200 |
 bebida-de-avena | Bebida de avena sin azúcar | listo | 2257046 | vegana | gluten | 1 vaso=250; 1 taza=200 | La energía de este alimento es la de "Atwater General Factors" (Foundation Foods no trae el valor 1008).
 bebida-de-arroz | Bebida de arroz sin azúcar | listo | 171942 | vegana | - | 1 vaso=250; 1 taza=200 |
 refresco-de-cola | Refresco de cola | listo | 174852 | vegana | - | 1 lata=330; 1 vaso=250 |
-cerveza | Cerveza | listo | 168746 | vegana | gluten | 1 caña=200; 1 tercio=330 | Lleva alcohol. DUDOSO dieta y sulfitos: algunas cervezas se clarifican con productos animales o declaran sulfitos; no se tiene en cuenta.
+cerveza | Cerveza | listo | 168746 | vegana | gluten, sulfitos | 1 caña=200; 1 tercio=330 | Lleva alcohol. DUDOSO dieta y sulfitos: algunas cervezas se clarifican con productos animales (no se tiene en cuenta) o declaran sulfitos (declarados por prudencia: revisión científica, apartado 17, D9).
 vino-tinto | Vino tinto | listo | 173190 | vegana | sulfitos | 1 copa=125 | Lleva alcohol. DUDOSO dieta: algunos vinos se clarifican con clara de huevo, caseína o cola de pescado; no se tiene en cuenta.
 vino-blanco | Vino blanco | listo | 174837 | vegana | sulfitos | 1 copa=125 | Lleva alcohol. DUDOSO dieta: igual que el vino tinto.
 destilados | Bebida destilada de 40° (ginebra, ron, vodka, whisky) | listo | 174815 | vegana | - | 1 chupito=30; 1 copa=50 | Lleva alcohol. DUDOSO gluten: los destilados de cereal se consideran sin gluten tras la destilación; no se declara.

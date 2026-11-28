@@ -399,3 +399,32 @@
   align-self: stretch;
   margin-block-start: var(--esp-8);
 }
+
+.dieta-sin-plan__acciones {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-8);
+  align-self: stretch;
+  margin-block-start: var(--esp-8);
+}
+
+/* --- Lo que quitan las alergias (D3) --- */
+
+.dieta-alergias__lista {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dieta-alergias__lista summary {
+  cursor: pointer;
+}
+
+.dieta-alergias__detalle {
+  margin-block-start: var(--esp-4);
+  color: var(--color-texto-2);
+  overflow-wrap: anywhere;
+}

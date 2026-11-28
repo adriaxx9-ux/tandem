@@ -26,6 +26,7 @@ import {
   REPETICIONES_PESO_CORPORAL,
   RIR_DESCARGA,
   RIR_POR_SEMANA,
+  RIR_POR_SEMANA_COMPUESTO,
   SEGUNDOS_ISOMETRICO,
   SEMANA_DE_DESCARGA,
   SEMANAS_POR_BLOQUE,
@@ -82,7 +83,11 @@ export const FACTOR_EN_GIMNASIO: Readonly<Record<ReturnType<typeof modoDeCarga>,
 export const EJERCICIOS_CON_APROXIMACION = 2;
 /** Descanso entre series de un isométrico. */
 export const DESCANSO_ISOMETRICO_S = 60;
-/** Segundos de cada ejercicio de movilidad del calentamiento y de cada estiramiento final (Garber y otros, 2011: 10-30 s por estiramiento). */
+/**
+ * Segundos de cada ejercicio de movilidad del calentamiento y de cada estiramiento final.
+ * Criterio propio. Garber y otros (2011), en su resumen, dan 60 s en total por ejercicio de
+ * flexibilidad; los «10-30 s por estiramiento» no se han verificado.
+ */
 export const SEGUNDOS_MOVILIDAD = 45;
 export const SEGUNDOS_ESTIRAMIENTO = 30;
 /** Minutos de cardio que se suman por semana del bloque. Criterio propio. */
@@ -227,6 +232,12 @@ function elegirEjercicios(
 
 /* --- Prescripción --- */
 
+/**
+ * Materiales sin kilos que, como el propio cuerpo, no permiten ajustar la carga: llevan el rango
+ * del peso corporal (RE9: la rueda abdominal no debe ir a 10-15 como un aislamiento).
+ */
+const CON_RANGO_DE_PESO_CORPORAL: readonly string[] = ['rueda-abdominal'];
+
 export interface PrescripcionCompleta extends Prescripcion {
   compuesto: boolean;
   descansoS: number;
@@ -242,10 +253,11 @@ export function prescribir(ctx: ContextoDeEntreno, e: EjercicioDelMotor, semanaD
   const rango =
     medida === 'segundos'
       ? SEGUNDOS_ISOMETRICO[perfil]
-      : modo === 'peso-corporal'
+      : modo === 'peso-corporal' || CON_RANGO_DE_PESO_CORPORAL.includes(e.material[0] ?? 'peso-corporal')
         ? REPETICIONES_PESO_CORPORAL[perfil]
         : REPETICIONES[perfil][compuesto ? 'compuesto' : 'aislamiento'];
-  const rirSemana = RIR_POR_SEMANA[perfil][Math.min(semanaDelBloque, 2) as 0 | 1 | 2];
+  const tabla = compuesto ? RIR_POR_SEMANA_COMPUESTO : RIR_POR_SEMANA;
+  const rirSemana = tabla[perfil][Math.min(semanaDelBloque, 2) as 0 | 1 | 2];
   return {
     medida,
     minimo: rango.min,
@@ -540,6 +552,9 @@ export function planificar(
     ...(referencia !== undefined ? { referencia } : {}),
     ...(fecha !== undefined ? { fecha } : {}),
   });
+  // Un solo margen por serie (E4): con carga por elegir, el RIR de la serie es el mayor de los dos.
+  const rir = sugerida.carga.tipo === 'por-elegir' ? Math.max(pres.rir, sugerida.carga.rirMinimo) : pres.rir;
+  const carga = sugerida.carga.tipo === 'por-elegir' ? { ...sugerida.carga, rirMinimo: rir } : sugerida.carga;
   return {
     ejercicioId: e.id,
     nombre: e.nombre,
@@ -552,9 +567,9 @@ export function planificar(
     minimo: pres.minimo,
     maximo: pres.maximo,
     objetivo: sugerida.objetivo,
-    rir: pres.rir,
+    rir,
     descansoS: pres.descansoS,
-    carga: sugerida.carga,
+    carga,
     ...(sugerida.subirDificultad ? { subirDificultad: true } : {}),
   };
 }

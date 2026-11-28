@@ -155,7 +155,7 @@ const PREGUNTA_SALUD = '¿Tienes alguna otra enfermedad crónica, tomas medicaci
 
 /** Cómo se nombran las dos preguntas de salud en el resumen. */
 export const ROTULOS_DE_SALUD = {
-  requiereProfesional: 'Situación en la que la dieta la pauta un profesional',
+  requiereProfesional: 'Situación en la que la dieta debe pautarla un profesional',
   saludDelicada: 'Otra enfermedad crónica, medicación habitual o lesión seria',
 } as const;
 
@@ -212,8 +212,9 @@ export function AvisoDeSeguridad({ respuestas, leido, alResponder, alLeer, alCon
           />
           {respuestas.saludDelicada === true && (
             <Recuadro estado="nota">
-              Conviene que tu médico vea el plan antes de seguirlo. La app aplicará el modo prudente: el ritmo
-              recomendado como máximo y una proteína más moderada.
+              {/* Texto del revisor científico (docs/referencias.md, apartado 19, S6). */}
+              Conviene que tu médico vea el plan antes de seguirlo. La app irá con más prudencia: no pasará del ritmo
+              de cambio de peso recomendado y pondrá una proteína más moderada.
             </Recuadro>
           )}
         </div>

@@ -35,18 +35,27 @@ export const CANDIDATOS_DE_PRUEBA: Readonly<Record<PatronDePrueba, readonly stri
   empuje: ['press-pecho-maquina', 'press-banca-mancuernas', 'press-banca-multipower', 'press-banca-barra', 'press-pecho-polea', 'flexiones', 'flexiones-manos-elevadas'],
   traccion: ['remo-polea-baja', 'jalon-agarre-ancho', 'remo-alto-maquina', 'remo-mancuerna-una-mano', 'remo-mancuernas', 'remo-kettlebell', 'remo-barra', 'remo-invertido', 'dominadas-asistidas-banda', 'dominadas'],
   rodilla: ['prensa', 'sentadilla-goblet', 'sentadilla-mancuernas', 'sentadilla-multipower', 'sentadilla-barra', 'sentadilla-sin-peso'],
-  cadera: ['hip-thrust-barra', 'peso-muerto-piernas-rigidas-mancuernas', 'peso-muerto-rumano', 'pull-through-polea', 'puente-gluteos'],
+  // E7: nadie hace la prueba con bisagras de peso libre (peso muerto rumano o con piernas rígidas).
+  cadera: ['hip-thrust-barra', 'pull-through-polea', 'puente-gluteos'],
   nucleo: ['plancha', 'bicho-muerto'],
 };
 
-/** Repeticiones buscadas con la carga elegida y repeticiones que deben quedar en reserva. */
+/**
+ * Repeticiones buscadas con la carga elegida y repeticiones que deben quedar en reserva.
+ * E7 del revisor: principiante y modo prudente, 8-10 repeticiones dejando 3 o más en reserva
+ * (ACSM 2009: 8-12 al 60-70 % en principiantes; Helms 2016: quien empieza estima mal el RIR).
+ * Con 8 + 3 se pasa de 10 repeticiones hasta el fallo y el 1RM sale subestimado: el lado seguro.
+ * Intermedio y avanzado, 5-10 con al menos 1 en reserva (criterio propio, aceptado).
+ */
 export const SERIE_DE_PRUEBA = {
   normal: { repeticionesMin: 5, repeticionesMax: 10, rirMinimo: 1 },
-  prudente: { repeticionesMin: 5, repeticionesMax: 7, rirMinimo: 3 },
+  principiante: { repeticionesMin: 8, repeticionesMax: 10, rirMinimo: 3 },
 } as const;
 /** Tope de las pruebas con el propio cuerpo: se para al llegar aunque se puedan hacer más. */
 export const TOPE_REPETICIONES_PRUEBA = 30;
 export const TOPE_SEGUNDOS_PRUEBA = 90;
+/** Plancha de prueba en modo prudente (RE7). */
+export const TOPE_SEGUNDOS_PRUEBA_PRUDENTE = 45;
 /** Tope de la prueba de resistencia, en minutos. */
 export const TOPE_MINUTOS_RESISTENCIA = 20;
 /** Minutos de cardio de partida sin prueba. Criterio propio. */
@@ -114,9 +123,10 @@ export interface ProtocoloDePrueba {
 
 const PATRONES_DE_PRUEBA: readonly PatronDePrueba[] = ['empuje', 'traccion', 'rodilla', 'cadera', 'nucleo'];
 
-function pruebaDeFuerza(patron: PatronDePrueba, e: EjercicioDelMotor, prudente: boolean): PruebaDeFuerza | undefined {
+function pruebaDeFuerza(patron: PatronDePrueba, e: EjercicioDelMotor, prudente: boolean, nivel: Nivel): PruebaDeFuerza | undefined {
   const modo = modoDeCarga(e);
-  const serie = prudente ? SERIE_DE_PRUEBA.prudente : SERIE_DE_PRUEBA.normal;
+  const serie = prudente || nivel === 'principiante' ? SERIE_DE_PRUEBA.principiante : SERIE_DE_PRUEBA.normal;
+  const topeSegundos = prudente ? TOPE_SEGUNDOS_PRUEBA_PRUDENTE : TOPE_SEGUNDOS_PRUEBA;
   const base = { patron, ejercicioId: e.id, nombre: e.nombre };
   if (modo === 'kg') {
     return {
@@ -129,7 +139,9 @@ function pruebaDeFuerza(patron: PatronDePrueba, e: EjercicioDelMotor, prudente: 
         'Calienta con dos series ligeras de 10 y 5 repeticiones.',
         `Elige una carga con la que creas que puedes hacer entre ${serie.repeticionesMin} y ${serie.repeticionesMax} repeticiones con buena técnica.`,
         `Haz las repeticiones y para cuando te queden unas ${serie.rirMinimo} en reserva o la técnica empiece a fallar. Nunca llegues al fallo.`,
-        'Apunta los kilos, las repeticiones y cuántas más crees que podrías haber hecho.',
+        ...(e.material[0] === 'barra' ? ['Con barra libre, pon los topes de seguridad del soporte o pide a alguien que te ayude.'] : []),
+        'Para enseguida si notas dolor en el pecho, mareo, falta de aire o un dolor agudo.',
+        'Apunta los kilos, las repeticiones y cuántas más crees que podrías haber hecho. La app estima con eso tu repetición máxima: es una estimación, no una marca.',
       ],
     };
   }
@@ -139,9 +151,9 @@ function pruebaDeFuerza(patron: PatronDePrueba, e: EjercicioDelMotor, prudente: 
       ...base,
       medida: segundos ? 'segundos' : 'repeticiones',
       rirMinimo: serie.rirMinimo,
-      tope: segundos ? TOPE_SEGUNDOS_PRUEBA : TOPE_REPETICIONES_PRUEBA,
+      tope: segundos ? topeSegundos : TOPE_REPETICIONES_PRUEBA,
       pasos: segundos
-        ? ['Aguanta la postura con buena técnica.', `Para en cuanto la postura se deshaga, o a los ${TOPE_SEGUNDOS_PRUEBA} segundos. Apunta los segundos.`]
+        ? ['Aguanta la postura con buena técnica.', `Para en cuanto la postura se deshaga, o a los ${topeSegundos} segundos. Apunta los segundos.`]
         : ['Haz repeticiones con buena técnica y a ritmo constante.', `Para cuando te queden unas ${serie.rirMinimo} en reserva, la técnica falle o llegues a ${TOPE_REPETICIONES_PRUEBA}. Apunta cuántas.`],
     };
   }
@@ -173,7 +185,7 @@ export function protocoloDePrueba(entrada: {
     for (const id of CANDIDATOS_DE_PRUEBA[patron]) {
       const e = contexto.porId.get(id);
       if (e === undefined || !contexto.esPermitido(e)) continue;
-      prueba = pruebaDeFuerza(patron, e, contexto.prudente);
+      prueba = pruebaDeFuerza(patron, e, contexto.prudente, contexto.nivel);
       if (prueba) break;
     }
     if (prueba) fuerza.push(prueba);

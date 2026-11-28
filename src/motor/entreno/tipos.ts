@@ -215,6 +215,11 @@ export type MotivoDeCarga =
   | 'retomar'
   /** La subida mínima disponible superaría el tope semanal: se mantiene. */
   | 'tope-de-subida'
+  /**
+   * Principiante o modo prudente: llegó a lo alto del rango una vez; se repite la carga para
+   * confirmarlo antes de subir (E11: ACSM 2009, dos sesiones seguidas).
+   */
+  | 'confirmar-subida'
   /** Semana de descarga. */
   | 'descarga';
 
@@ -222,10 +227,12 @@ export type Carga =
   /** Kilos sugeridos por el motor (por mancuerna o kettlebell si se usan dos). */
   | { tipo: 'kg'; kg: number; motivo: MotivoDeCarga }
   /**
-   * Carga provisional: no hay referencia (ni prueba ni registro). El usuario elige una con la
-   * que podría hacer al menos `rirMinimo` repeticiones más. Lo que registre será la referencia.
+   * Carga provisional: no hay referencia (ni prueba ni registro) o la que hay es de hace
+   * demasiado (`paron`, E8). El usuario elige una con la que podría hacer al menos `rirMinimo`
+   * repeticiones más. Lo que registre será la referencia. En el plan, el `rir` del ejercicio es
+   * siempre igual a `rirMinimo` (un solo margen por serie, E4).
    */
-  | { tipo: 'por-elegir'; rirMinimo: number }
+  | { tipo: 'por-elegir'; rirMinimo: number; paron?: true }
   /** Ejercicio con el propio cuerpo: progresa por repeticiones o segundos. */
   | { tipo: 'peso-corporal' }
   /** Bandas, fitball…: no se miden en kilos; el usuario elige la resistencia. */
@@ -293,7 +300,10 @@ export interface SesionDeEntreno {
 }
 
 export type AvisoDeEntreno =
-  | { tipo: 'modo-prudente'; motivo: 'salud-delicada' | 'edad' | 'limitacion-no-reconocida' | 'condicion-de-salud' }
+  | {
+      tipo: 'modo-prudente';
+      motivo: 'salud-delicada' | 'edad' | 'limitacion-no-reconocida' | 'condicion-de-salud' | 'limitacion' | 'molestia-en-la-prueba';
+    }
   /** Hay una limitación: se recomienda consultar a un profesional. */
   | { tipo: 'consultar-profesional'; zona: string }
   | { tipo: 'texto-no-reconocido'; campo: 'material' | 'limitaciones'; texto: string }
@@ -375,4 +385,6 @@ export interface SinPlan {
   ok: false;
   motivo: MotivoSinPlan;
   detalle?: string;
+  /** Con `requiere-profesional` por una limitación: los textos que lo han causado (E1). */
+  limitaciones?: string[];
 }

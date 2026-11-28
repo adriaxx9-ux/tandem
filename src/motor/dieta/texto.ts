@@ -65,45 +65,108 @@ interface Grupo {
 const PESCADO_AZUL = ['salmon', 'atun', 'bonito', 'caballa', 'sardina', 'boqueron', 'anchoa', 'trucha', 'pez-espada'];
 const PESCADO_BLANCO = ['bacalao', 'abadejo', 'lenguado', 'rape', 'rodaballo'];
 const CERDO = ['cerdo', 'beicon', 'salami', 'mortadela', 'salchicha', 'jamon', 'manteca-de-cerdo'];
+/** Melocotón, nectarina y paraguayo son la misma especie (Prunus persica): se excluyen juntos. */
+const MELOCOTON = ['melocoton', 'nectarina', 'paraguayo'];
+
+const GLUTEN: Grupo = { alergenos: ['gluten'] };
+const LECHE: Grupo = { alergenos: ['leche'] };
+const FRUTOS_DE_CASCARA: Grupo = { alergenos: ['frutos-secos'], categorias: ['frutos-secos'] };
 
 export const GRUPOS_DE_TEXTO: Readonly<Record<string, Grupo>> = {
-  gluten: { alergenos: ['gluten'] },
-  trigo: { alergenos: ['gluten'] },
-  celiaco: { alergenos: ['gluten'] },
-  celiaquia: { alergenos: ['gluten'] },
+  gluten: GLUTEN,
+  trigo: GLUTEN,
+  celiaco: GLUTEN,
+  celiaca: GLUTEN,
+  celiaquia: GLUTEN,
+  // Cereales con gluten del Reglamento (UE) 1169/2011, anexo II (docs/referencias.md, 17, D2).
+  cereal: GLUTEN,
+  cebada: GLUTEN,
+  centeno: GLUTEN,
+  espelta: GLUTEN,
+  kamut: GLUTEN,
+  khorasan: GLUTEN,
+  avena: GLUTEN,
   crustaceo: { alergenos: ['crustaceos'] },
   marisco: { alergenos: ['crustaceos', 'moluscos'] },
   molusco: { alergenos: ['moluscos'] },
+  cefalopodo: { alergenos: ['moluscos'] },
   huevo: { alergenos: ['huevo'] },
   pescado: { alergenos: ['pescado'] },
   'pescado azul': { ids: PESCADO_AZUL },
   'pescado blanco': { ids: PESCADO_BLANCO },
   cacahuete: { alergenos: ['cacahuete'] },
+  cacahuate: { alergenos: ['cacahuete'] },
   mani: { alergenos: ['cacahuete'] },
   soja: { alergenos: ['soja'] },
-  leche: { alergenos: ['leche'] },
-  lactosa: { alergenos: ['leche'] },
-  lacteo: { alergenos: ['leche'] },
-  'fruto seco': { alergenos: ['frutos-secos'], categorias: ['frutos-secos'] },
+  soya: { alergenos: ['soja'] },
+  leche: LECHE,
+  lactosa: LECHE,
+  lacteo: LECHE,
+  caseina: LECHE,
+  'proteina de leche': LECHE,
+  'leche de vaca': LECHE,
+  aplv: LECHE,
+  'fruto seco': FRUTOS_DE_CASCARA,
+  'fruto de cascara': FRUTOS_DE_CASCARA,
+  nuez: FRUTOS_DE_CASCARA,
   apio: { alergenos: ['apio'] },
   mostaza: { alergenos: ['mostaza'] },
   sesamo: { alergenos: ['sesamo'] },
+  ajonjoli: { alergenos: ['sesamo'] },
   sulfito: { alergenos: ['sulfitos'] },
   altramuz: { alergenos: ['altramuces'] },
+  lupino: { alergenos: ['altramuces'] },
+  melocoton: { ids: MELOCOTON },
+  nectarina: { ids: MELOCOTON },
+  paraguayo: { ids: MELOCOTON },
   carne: { categorias: ['carnes'] },
   'carne roja': { ids: ['ternera', 'cordero', ...CERDO] },
   cerdo: { ids: CERDO },
   porcino: { ids: CERDO },
   casqueria: { ids: ['pollo-higado', 'ternera-higado'] },
   viscera: { ids: ['pollo-higado', 'ternera-higado'] },
-  legumbre: { categorias: ['legumbres'], ids: ['edamame', 'guisantes', 'habas'] },
+  // El cacahuete, la soja y el altramuz son legumbres: «legumbres» los quita también.
+  legumbre: {
+    alergenos: ['cacahuete', 'soja', 'altramuces'],
+    categorias: ['legumbres'],
+    ids: ['edamame', 'guisantes', 'habas'],
+  },
   verdura: { categorias: ['verduras'] },
   hortaliza: { categorias: ['verduras'] },
   fruta: { categorias: ['frutas'] },
 };
 
-function gruposDe(texto: string): Grupo[] {
-  return variantes(texto)
+/**
+ * Parte un texto del usuario en los alimentos que nombra: por comas, punto y coma, barras
+ * y las palabras «y», «e», «o» y «u» («pescado y marisco» → «pescado», «marisco»).
+ * Devuelve los trozos sin espacios sobrantes y sin vacíos, en el orden escrito.
+ */
+export function trozos(texto: string): string[] {
+  return texto
+    .split(/[,;/]+|\s+(?:y|e|o|u)\s+/i)
+    .map((t) => t.trim())
+    .filter((t) => normalizar(t) !== '');
+}
+
+/** Todas las secuencias seguidas de palabras de una frase: «alergia a la nuez» → …, «la nuez», «nuez». */
+function subfrases(texto: string): string[] {
+  const palabras = normalizar(texto).split(' ').filter((p) => p !== '');
+  const resultado: string[] = [];
+  for (let i = 0; i < palabras.length; i++) {
+    for (let j = i + 1; j <= palabras.length; j++) resultado.push(palabras.slice(i, j).join(' '));
+  }
+  return resultado;
+}
+
+/**
+ * Palabras de grupo que contiene un trozo de texto. Con `porPalabras`, se buscan también
+ * dentro de la frase («alergia a la leche» → «leche»): es lo prudente para las alergias,
+ * aunque excluya de más; para los gustos se exige la frase entera.
+ */
+function gruposDe(trozo: string, porPalabras: boolean): Grupo[] {
+  const frases = porPalabras ? subfrases(trozo) : [trozo];
+  return frases
+    .flatMap((frase) => variantes(frase))
     .map((forma) => GRUPOS_DE_TEXTO[forma])
     .filter((grupo): grupo is Grupo => grupo !== undefined);
 }
@@ -116,24 +179,39 @@ function contiene(donde: string, forma: string): boolean {
   return ` ${donde} `.includes(` ${forma} `);
 }
 
-/**
- * Indica si un texto del usuario se refiere a este alimento. Coincide si:
- * - el texto es un alérgeno que el alimento declara (por ejemplo, "soja");
- * - el nombre o el identificador del alimento contienen el texto, ignorando mayúsculas,
- *   tildes y plurales ("kiwis" coincide con "Kiwi"; "pollo" también con "repollo",
- *   y es a propósito: sobra excluir de más);
- * - el texto es una palabra de grupo que abarca al alimento ("marisco", "legumbres").
- */
-export function coincide(alimento: AlimentoDelMotor, texto: string): boolean {
-  if (alimento.alergenos.includes(texto.trim())) return true;
+export interface OpcionesDeCoincidencia {
+  /**
+   * Buscar también las palabras de grupo dentro de la frase («intolerancia a la lactosa»).
+   * Se usa con las alergias, donde sobra excluir de más.
+   */
+  porPalabras?: boolean;
+}
+
+/** Indica si un solo trozo de texto (sin «y», «o» ni comas) se refiere a este alimento. */
+export function coincideTrozo(alimento: AlimentoDelMotor, trozo: string, opciones: OpcionesDeCoincidencia = {}): boolean {
+  if (alimento.alergenos.includes(trozo.trim())) return true;
   const nombre = normalizar(alimento.nombre);
   const id = normalizar(alimento.id);
-  const formas = variantes(texto);
+  const formas = variantes(trozo);
   if (formas.some((forma) => contiene(nombre, forma) || contiene(id, forma))) return true;
-  return gruposDe(texto).some(
+  return gruposDe(trozo, opciones.porPalabras === true).some(
     (grupo) =>
       grupo.alergenos?.some((a) => alimento.alergenos.includes(a)) === true ||
       grupo.categorias?.includes(alimento.categoria) === true ||
       grupo.ids?.some((comienzo) => alimento.id.startsWith(comienzo)) === true,
   );
+}
+
+/**
+ * Indica si un texto del usuario se refiere a este alimento. El texto se parte antes por
+ * comas, barras, «y» y «o» (ver `trozos`); basta con que coincida un trozo, o el texto
+ * entero. Un trozo coincide si:
+ * - es un alérgeno que el alimento declara (por ejemplo, "soja");
+ * - el nombre o el identificador del alimento lo contienen, ignorando mayúsculas,
+ *   tildes y plurales ("kiwis" coincide con "Kiwi"; "pollo" también con "repollo",
+ *   y es a propósito: sobra excluir de más);
+ * - es una palabra de grupo que abarca al alimento ("marisco", "legumbres", "nuez").
+ */
+export function coincide(alimento: AlimentoDelMotor, texto: string, opciones: OpcionesDeCoincidencia = {}): boolean {
+  return [texto, ...trozos(texto)].some((t) => coincideTrozo(alimento, t, opciones));
 }

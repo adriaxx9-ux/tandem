@@ -39,12 +39,13 @@ Pisa una banda elástica de modo que empiece a tensarse con los brazos estirados
 Gira las muñecas para que las palmas miren hacia delante, con los codos doblados y los brazos en línea con el tronco. Esta es la posición inicial.
 Espira y sube los asideros hasta extender del todo los brazos por encima de la cabeza.
 
-@ Two-Arm_Kettlebell_Military_Press
+@ Two-Arm_Kettlebell_Military_Press | texto propio: pesas encima de los hombros, no detrás de la cabeza (E9)
 Sube dos kettlebells a los hombros con una cargada.
 Para la cargada, extiende piernas y cadera mientras balanceas las kettlebells hacia los hombros, girando las muñecas para que las palmas miren hacia delante.
-Empuja las kettlebells hacia arriba y hacia fuera.
-Cuando pasen la cabeza, inclínate hacia las pesas para que queden por detrás de la cabeza.
-Contrae dorsales, glúteos y abdomen para tener más estabilidad.
+Contrae glúteos y abdomen para tener más estabilidad y no arquees la zona lumbar.
+Empuja las kettlebells hacia arriba hasta extender los brazos, con las muñecas rectas.
+Arriba, las pesas quedan encima de los hombros, no por detrás de la cabeza.
+Bájalas despacio hasta los hombros y repite las repeticiones indicadas.
 
 @ Handstand_Push-Ups
 De espaldas a la pared, dóblate por la cintura y apoya las dos manos en el suelo a la anchura de los hombros.
@@ -55,9 +56,9 @@ Consejo: es muy importante bajar despacio para no golpearte la cabeza.
 Espira y súbete despacio hasta que los codos queden casi extendidos.
 Repite las repeticiones indicadas.
 
-@ Side_Lateral_Raise
+@ Side_Lateral_Raise | texto propio: palmas al suelo, sin «verter agua» (E13)
 Coge dos mancuernas y ponte de pie con el tronco recto, las mancuernas a los lados con los brazos estirados y las palmas hacia ti. Esta es la posición inicial.
-Sin mover el tronco (sin balanceos), sube las mancuernas hacia los lados con los codos un poco doblados y las manos algo inclinadas hacia delante, como si vertieras agua de un vaso.
+Sin mover el tronco (sin balanceos), sube las mancuernas hacia los lados con los codos un poco doblados y las palmas mirando al suelo.
 Sigue subiendo hasta que los brazos queden paralelos al suelo. Espira al subir y haz una pausa de un segundo arriba.
 Inspira y baja las mancuernas despacio a la posición inicial.
 Repite las repeticiones indicadas.
@@ -71,12 +72,12 @@ Aguanta arriba un segundo e inspira mientras bajas despacio el asidero a la posi
 Repite las repeticiones indicadas.
 Cambia de brazo y repite.
 
-@ Lateral_Raise_-_With_Bands
+@ Lateral_Raise_-_With_Bands | texto propio: palmas al suelo, sin «verter agua» (E13)
 Pisa una banda elástica de modo que empiece a tensarse con los brazos estirados.
 Coge los asideros con las palmas hacia los muslos, con las manos un poco más juntas que los hombros y los asideros junto a los muslos.
 Los brazos van estirados con los codos un poco doblados y la espalda recta. Esta es la posición inicial.
 Espira y sube los asideros hacia los lados con la parte lateral del hombro, hasta un poco por encima de la horizontal.
-Consejo: al subir, inclina un poco la mano como si vertieras agua y mantén los brazos estirados. No muevas el tronco y haz una pausa de un segundo arriba.
+Consejo: al subir, lleva las palmas mirando al suelo y mantén los brazos estirados. No muevas el tronco y haz una pausa de un segundo arriba.
 Inspira y baja los asideros despacio a la posición inicial.
 Repite las repeticiones indicadas.
 
@@ -466,11 +467,12 @@ Inspira y baja despacio las muñecas a la posición inicial.
 Los antebrazos no se mueven: el único movimiento es el de la muñeca.
 Repite las repeticiones indicadas.
 
-@ Farmers_Walk
+@ Farmers_Walk | texto propio: a paso firme, sin ir «lo más rápido posible» (E13)
 Se pueden usar varios implementos; si no los tienes, sirven mancuernas pesadas o barras cortas. Colócate entre los dos pesos.
 Agarra los asideros y levántalos empujando con los talones, con la espalda recta y la cabeza levantada.
-Camina con pasos cortos y rápidos, sin dejar de respirar.
-Recorre una distancia fijada, normalmente de 15 a 30 metros, lo más rápido que puedas.
+Camina con pasos cortos y controlados, sin dejar de respirar.
+Recorre una distancia fijada, normalmente de 15 a 30 metros, a paso firme y sin correr.
+Al terminar, deja los pesos en el suelo doblando las rodillas, con la espalda recta.
 
 @ Kneeling_Forearm_Stretch
 Ponte de rodillas en una esterilla con las palmas apoyadas y los dedos apuntando hacia las rodillas.

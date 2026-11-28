@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from 'react';
 import { BasketIcon, CaretLeftIcon, CaretRightIcon, InfoIcon } from '@phosphor-icons/react';
 import type { CatalogoDeAlimentos } from '../../datos/alimentos/base';
-import { listaDeLaCompra, type DiaDeDieta } from '../../motor/dieta';
+import { listaDeLaCompra, problemasDelCambio, problemasDelDia, type DiaDeDieta } from '../../motor/dieta';
 import { Aviso } from '../../ui/Aviso';
 import { BarraMacro } from '../../ui/BarraMacro';
 import { Boton } from '../../ui/Boton';
@@ -9,6 +9,7 @@ import { Cifra } from '../../ui/Cifra';
 import { Tarjeta } from '../../ui/Tarjeta';
 import { formatearCifra } from '../../ui/formato';
 import { useMovimiento } from '../../ui/movimiento';
+import { AlergiasDelPlan } from './AlergiasDelPlan';
 import { AvisosDeTextos } from './AvisosDeTextos';
 import { ComidaDelDia } from './ComidaDelDia';
 import { DIAS_POR_SEMANA, SEMANAS_DEL_PLAN, diasDelPlan, otraComida, type DietaDePerfil } from './dietaDePerfil';
@@ -26,6 +27,9 @@ interface AvisoAbierto {
   /** Lo que había antes del cambio, para «Deshacer». */
   antes?: { dias: DiaDeDieta[]; cambiadas: ReadonlySet<string> };
 }
+
+/** Bebidas vegetales de la base: «bebida-de-soja», «bebida-de-avena»… (T3). */
+const PREFIJO_BEBIDA_VEGETAL = 'bebida-de-';
 
 function claveDeComida(dia: number, comida: number): string {
   return `${dia}-${comida}`;
@@ -62,6 +66,9 @@ export function PlanDeDieta({ dieta, catalogo }: PlanDeDietaProps) {
     [dias, semana, catalogo],
   );
   const productos = grupos.reduce((n, g) => n + g.articulos.length, 0);
+  const hayBebidaVegetal = diasDeLaSemana.some((d) =>
+    d.comidas.some((c) => c.componentes.some((x) => x.alimentoId.startsWith(PREFIJO_BEBIDA_VEGETAL))),
+  );
 
   if (dia === undefined) return null;
   const fecha = dia.fecha ?? dieta.inicio;
@@ -77,6 +84,11 @@ export function PlanDeDieta({ dieta, catalogo }: PlanDeDietaProps) {
   };
 
   const aplicar = (diaNuevo: DiaDeDieta, comida: number, texto: string): void => {
+    // El motor ya lo garantiza; se comprueba otra vez antes de enseñarlo (D3).
+    if (problemasDelDia(dieta.contexto, diaNuevo).length > 0 || problemasDelCambio(diaNuevo, dias).length > 0) {
+      abrirAviso({ texto: TEXTOS.avisoCambioNoValido, variante: 'error' });
+      return;
+    }
     const antes = { dias, cambiadas };
     setDias(dias.map((d, i) => (i === seleccion ? diaNuevo : d)));
     setCambiadas(new Set([...cambiadas, claveDeComida(seleccion, comida)]));
@@ -106,6 +118,7 @@ export function PlanDeDieta({ dieta, catalogo }: PlanDeDietaProps) {
       <p className="dieta__apoyo">{lineaDeApoyo(mesDe(fecha), semana + 1)}</p>
 
       <AvisosDeTextos textos={dieta.sinCoincidencia} />
+      <AlergiasDelPlan alergias={dieta.alergias} />
 
       <div className="dieta-semana">
         <Boton
@@ -215,10 +228,18 @@ export function PlanDeDieta({ dieta, catalogo }: PlanDeDietaProps) {
         />
       ))}
 
-      <p className="dieta__nota">
-        <InfoIcon className="icono icono--xs" aria-hidden="true" />
-        <span>{TEXTOS.notaEnMemoria}</span>
-      </p>
+      {[
+        TEXTOS.notaGramos,
+        ...(dieta.vegana ? [TEXTOS.notaVegana] : []),
+        ...(hayBebidaVegetal ? [TEXTOS.notaBebidaVegetal] : []),
+        TEXTOS.notaCosteYTiempo,
+        TEXTOS.notaEnMemoria,
+      ].map((nota) => (
+        <p key={nota} className="dieta__nota">
+          <InfoIcon className="icono icono--xs" aria-hidden="true" />
+          <span>{nota}</span>
+        </p>
+      ))}
 
       <Tarjeta
         etiqueta={`${TEXTOS.compraTitulo}, semana ${semana + 1}, ${productos} productos`}
@@ -242,6 +263,7 @@ export function PlanDeDieta({ dieta, catalogo }: PlanDeDietaProps) {
           alCerrar={() => setHojaCambio(false)}
           contexto={dieta.contexto}
           dia={dia}
+          entorno={dias}
           posicion={cambio}
           catalogo={catalogo}
           alElegir={(nuevo) => {

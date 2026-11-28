@@ -5,7 +5,7 @@ import { crearAzar } from '../dieta/azar';
 import { prepararEntreno, type ContextoDeEntreno } from './contexto';
 import { problemasDeLaSemana } from './garantias';
 import { elegirDiasDeFuerza, generarSemana } from './generador';
-import { afectaA, interpretarLimitaciones } from './limitaciones';
+import { PROHIBIDOS_EN_PRUDENTE, SOLO_CON_EXPERIENCIA, afectaA, interpretarLimitaciones } from './limitaciones';
 import { interpretarMaterial, sePuedeHacer } from './material';
 import { DIAS_DE_FUERZA_MAXIMOS, TOPE_DE_SUBIDA, VOLUMEN_SEMANAL } from './prescripcion';
 import { minutosDeSesion } from './tiempos';
@@ -183,6 +183,46 @@ describe('garantías en muchos perfiles y semillas', () => {
     expect(vistos).toBeGreaterThan(20);
   });
 
+  it('en modo prudente nunca sale un ejercicio de su lista prohibida ni uno «solo con experiencia» (E3)', () => {
+    let vistos = 0;
+    for (const { ctx, semanas } of planes) {
+      if (!ctx.prudente) continue;
+      vistos++;
+      for (const s of semanas) {
+        for (const ses of s.sesiones) {
+          for (const e of ses.ejercicios) {
+            expect(PROHIBIDOS_EN_PRUDENTE, e.ejercicioId).not.toContain(e.ejercicioId);
+            expect(SOLO_CON_EXPERIENCIA, e.ejercicioId).not.toContain(e.ejercicioId);
+          }
+        }
+      }
+      for (const id of [...PROHIBIDOS_EN_PRUDENTE, ...SOLO_CON_EXPERIENCIA]) expect(ctx.permitidos.some((e) => e.id === id), id).toBe(false);
+    }
+    expect(vistos).toBeGreaterThan(20);
+  });
+
+  it('nunca hay menos de 2 en reserva en un compuesto, en ninguna semana ni perfil (E5)', () => {
+    for (const { semanas } of planes) {
+      for (const s of semanas) for (const ses of s.sesiones) for (const e of ses.ejercicios) if (e.compuesto) expect(e.rir, e.ejercicioId).toBeGreaterThanOrEqual(2);
+    }
+  });
+
+  it('un solo margen por serie: con carga por elegir, el RIR es el margen de la carga (E4)', () => {
+    let provisionales = 0;
+    for (const { semanas } of planes) {
+      for (const s of semanas) {
+        for (const ses of s.sesiones) {
+          for (const e of ses.ejercicios) {
+            if (e.carga.tipo !== 'por-elegir') continue;
+            provisionales++;
+            expect(e.carga.rirMinimo).toBe(e.rir);
+          }
+        }
+      }
+    }
+    expect(provisionales).toBeGreaterThan(100);
+  });
+
   it('cada sesión de fuerza tiene al menos un ejercicio y nunca hay sesión los siete días', () => {
     for (const { semanas } of planes) {
       for (const s of semanas) {
@@ -222,10 +262,12 @@ describe('seguridad', () => {
     expect(ctx.avisos).toContainEqual({ tipo: 'modo-prudente', motivo: 'limitacion-no-reconocida' });
   });
 
-  it('cada limitación reconocida pide consultar a un profesional', () => {
+  it('cada limitación reconocida pide consultar a un profesional y activa el modo prudente (E2)', () => {
     const ctx = contexto({ limitaciones: ['rodilla'] });
     expect(ctx.avisos).toContainEqual({ tipo: 'consultar-profesional', zona: 'rodilla' });
-    expect(ctx.prudente).toBe(false);
+    expect(ctx.avisos).toContainEqual({ tipo: 'modo-prudente', motivo: 'limitacion' });
+    expect(ctx.prudente).toBe(true);
+    expect(ctx.quitadosPorZona.find((q) => q.zona === 'rodilla')?.ejercicios.length).toBeGreaterThan(0);
   });
 
   it('con una limitación de rodilla el cardio no es de impacto', () => {

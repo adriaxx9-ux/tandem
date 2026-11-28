@@ -1,6 +1,8 @@
 /**
- * Evalúa si un peso deseado y un plazo son saludables, con los mismos límites
+ * Evalúa si un peso deseado y un plazo entran en lo que la app admite: con los mismos límites
  * de ritmo que el objetivo calórico y los umbrales de peso bajo de la OMS.
+ * No juzga si un plazo es saludable para una persona: solo comprueba esos límites
+ * (docs/referencias.md, apartado 19, «Plazo saludable»).
  * Fuentes y valores en docs/referencias.md (apartados 5 y 11).
  */
 import { RITMO_SEMANAL_PCT, ritmoMaximoPct } from './objetivo';
@@ -24,12 +26,18 @@ export interface EvaluacionDePlazo {
   kgTotales: number;
   /** Ritmo que exige el plazo, en % del peso actual por semana. */
   ritmoPctSemana: number;
-  saludable: boolean;
+  /** El plazo entra en lo que la app admite: ni pasa del ritmo máximo ni lleva a un peso bajo. */
+  admitido: boolean;
+  /**
+   * El ritmo que exige el plazo es más rápido que el recomendado. Con un plazo admitido,
+   * queda entre el recomendado y el máximo: se puede seguir, pero se avisa.
+   */
+  masRapidoQueElRecomendado: boolean;
   /** Semanas mínimas para no superar el ritmo máximo. */
   semanasMinimas: number;
   /** Semanas al ritmo recomendado. */
   semanasRecomendadas: number;
-  /** Peso más bajo que la app acepta como objetivo para esta altura (IMC 18,5), en kg. */
+  /** Peso más bajo que la app admite como objetivo para esta altura (IMC 18,5), en kg. */
   pesoMinimoKg: number;
   avisos: AvisoDePlazo[];
 }
@@ -72,7 +80,8 @@ export function evaluarPlazo(peticion: {
       objetivo: 'mantener',
       kgTotales: 0,
       ritmoPctSemana: 0,
-      saludable: true,
+      admitido: true,
+      masRapidoQueElRecomendado: false,
       semanasMinimas: 0,
       semanasRecomendadas: 0,
       pesoMinimoKg,
@@ -92,10 +101,52 @@ export function evaluarPlazo(peticion: {
     objetivo,
     kgTotales,
     ritmoPctSemana,
-    saludable: avisos.length === 0,
+    admitido: avisos.length === 0,
+    masRapidoQueElRecomendado: ritmoPctSemana > recomendado + TOLERANCIA,
     semanasMinimas: Math.ceil(kg / (pesoKg * (maximo / 100)) - TOLERANCIA),
     semanasRecomendadas: Math.ceil(kg / (pesoKg * (recomendado / 100)) - TOLERANCIA),
     pesoMinimoKg,
     avisos,
   };
+}
+
+/* --------------------------------------------------------------------------
+   Vigencia del objetivo (docs/referencias.md, apartado 19, F2 y F4)
+   -------------------------------------------------------------------------- */
+
+/**
+ * Semanas desde el día en que se fijó un objetivo sin fecha deseada tras las que se pide
+ * repetir el cuestionario. Criterio del revisor científico, sin fuente (apartado 19, F2).
+ */
+export const SEMANAS_SIN_PLAZO_PARA_REVISAR = 12;
+
+export type VigenciaDelObjetivo =
+  /** Nada que avisar. */
+  | { estado: 'vigente' }
+  /** Ha pasado la fecha deseada y el plan sigue con el mismo ajuste diario (F2). */
+  | { estado: 'plazo-terminado'; fechaLimite: string }
+  /** Sin fecha deseada y con muchas semanas desde que se fijó el objetivo (F2). */
+  | { estado: 'sin-plazo-y-muchas-semanas'; fechaInicio: string; semanas: number }
+  /** Perfil anterior a `fechaInicio`: el plazo se cuenta desde hoy (F4). */
+  | { estado: 'sin-fecha-de-inicio' };
+
+/**
+ * Si el objetivo de peso del perfil sigue vigente el día `hoy` (AAAA-MM-DD). Al mantener no hay
+ * ajuste diario que se prolongue, así que no se avisa de nada. No cambia ninguna cifra del plan.
+ */
+export function vigenciaDelObjetivo(
+  objetivo: { tipo: Objetivo; fechaLimite?: string | undefined; fechaInicio?: string | undefined },
+  hoy: string,
+): VigenciaDelObjetivo {
+  if (objetivo.tipo === 'mantener') return { estado: 'vigente' };
+  const { fechaLimite, fechaInicio } = objetivo;
+  if (fechaLimite !== undefined && semanasEntre(fechaLimite, hoy) > 0) return { estado: 'plazo-terminado', fechaLimite };
+  if (fechaInicio === undefined) return { estado: 'sin-fecha-de-inicio' };
+  if (fechaLimite === undefined) {
+    const semanas = semanasEntre(fechaInicio, hoy);
+    if (semanas >= SEMANAS_SIN_PLAZO_PARA_REVISAR) {
+      return { estado: 'sin-plazo-y-muchas-semanas', fechaInicio, semanas: Math.floor(semanas) };
+    }
+  }
+  return { estado: 'vigente' };
 }

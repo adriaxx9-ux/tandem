@@ -5,6 +5,7 @@
  */
 import type { ContextoDeEntreno } from './contexto';
 import { redondearAbajo } from './material';
+import { RIR_CARGA_PROVISIONAL } from './prescripcion';
 import { minutosDeSesion } from './tiempos';
 import type { Carga, EjercicioPlanificado, SesionDeEntreno } from './tipos';
 
@@ -15,8 +16,9 @@ import type { Carga, EjercicioPlanificado, SesionDeEntreno } from './tipos';
 export const ESCALA_DE_ENERGIA = { min: 1, max: 5 } as const;
 
 /**
- * Por debajo de estas horas de sueño se reduce la sesión. El consenso de la AASM y la SRS
- * (Watson y otros, 2015) recomienda 7 horas o más; los cortes de 6 y 5 son criterio propio.
+ * Con `reducir` horas de sueño o menos se reduce la sesión (RE3: Craven y otros, 2022, definen
+ * la falta de sueño como 6 horas o menos); por debajo de `suave`, sesión suave (criterio
+ * propio). El «7 horas o más» de Watson y otros (2015) no se ha verificado en la fuente.
  */
 export const HORAS_DE_SUENO = { reducir: 6, suave: 5 } as const;
 /** Energía igual o menor que estos valores reduce la sesión. */
@@ -48,8 +50,8 @@ export function semaforoDe(estado: EstadoDelDia): { semaforo: Semaforo; motivos:
   const h = estado.horasDeSueno;
   if (h !== undefined && Number.isFinite(h) && h >= 0) {
     if (h < HORAS_DE_SUENO.suave) empeorar('suave');
-    else if (h < HORAS_DE_SUENO.reducir) empeorar('reducir');
-    if (h < HORAS_DE_SUENO.reducir) motivos.push('sueno');
+    else if (h <= HORAS_DE_SUENO.reducir) empeorar('reducir');
+    if (h <= HORAS_DE_SUENO.reducir) motivos.push('sueno');
   }
   const en = estado.energia;
   if (en !== undefined && Number.isFinite(en) && en >= ESCALA_DE_ENERGIA.min && en <= ESCALA_DE_ENERGIA.max) {
@@ -64,9 +66,9 @@ function bajarCarga(carga: Carga, material: Parameters<typeof redondearAbajo>[0]
   if (carga.tipo === 'kg') {
     const kg = material === undefined ? undefined : redondearAbajo(material, carga.kg * factor);
     // Si ni el peso más ligero cabe, se deja elegir con más reserva.
-    return kg === undefined ? { tipo: 'por-elegir', rirMinimo: 3 + rirMas } : { tipo: 'kg', kg: Math.min(kg, carga.kg), motivo: carga.motivo };
+    return kg === undefined ? { tipo: 'por-elegir', rirMinimo: RIR_CARGA_PROVISIONAL + rirMas } : { tipo: 'kg', kg: Math.min(kg, carga.kg), motivo: carga.motivo };
   }
-  if (carga.tipo === 'por-elegir') return { tipo: 'por-elegir', rirMinimo: carga.rirMinimo + rirMas };
+  if (carga.tipo === 'por-elegir') return { ...carga, rirMinimo: carga.rirMinimo + rirMas };
   return carga;
 }
 
@@ -86,12 +88,15 @@ export function ajustarPorRecuperacion(
     const series = Math.max(1, Math.min(e.series, Math.round(e.series * a.factorSeries) - a.seriesMenos));
     const material = ctx.porId.get(e.ejercicioId)?.material[0];
     const objetivo = semaforo === 'suave' ? e.minimo : Math.max(e.minimo, Math.min(e.objetivo, e.objetivo - 1));
+    const carga = bajarCarga(e.carga, material, a.factorCarga, a.rirMas);
+    // Un solo margen por serie (E4): con carga por elegir, RIR y margen de la carga coinciden.
+    const rir = carga.tipo === 'por-elegir' ? Math.max(e.rir + a.rirMas, carga.rirMinimo) : e.rir + a.rirMas;
     return {
       ...e,
       series,
-      rir: e.rir + a.rirMas,
+      rir,
       objetivo: Math.min(objetivo, e.objetivo),
-      carga: bajarCarga(e.carga, material, a.factorCarga, a.rirMas),
+      carga: carga.tipo === 'por-elegir' ? { ...carga, rirMinimo: rir } : carga,
     };
   });
   const cardio = sesion.cardio === undefined ? undefined : { ...sesion.cardio, minutos: Math.floor(sesion.cardio.minutos * a.factorCardio) };

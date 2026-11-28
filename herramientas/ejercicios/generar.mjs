@@ -8,8 +8,11 @@
  *   - `herramientas/ejercicios/revision.tsv`: tabla de revisión, con el texto original de cada
  *     instrucción junto a su traducción y los datos copiados de la fuente.
  *
- * De la fuente se copian (traducidos con una tabla fija) los grupos musculares y el nivel.
+ * De la fuente se copian (traducidos con una tabla fija) los grupos musculares y el nivel,
+ * salvo las correcciones de `correcciones.txt` (pedidas por el revisor científico, con motivo).
  * Nombre, patrón, familia, material, tipo y alternativas son clasificación de este proyecto.
+ * Las instrucciones son traducción fiel salvo las marcadas en `instrucciones/*.txt` con
+ * "@ <id> | texto propio: <motivo>", que se han reescrito; la marca pasa a la nota de revision.tsv.
  * Las imágenes NO se copian: su licencia no es clara (ver docs/datos-ejercicios.md). Solo se
  * anota su ruta en la fuente y se mide cuánto ocuparían.
  *
@@ -34,6 +37,7 @@ const RUTA_FICHAS = join(RUTA_FUENTE, 'dist', 'exercises.json');
 const RUTA_IMAGENES = join(RUTA_FUENTE, 'exercises');
 const RUTA_SELECCION = join(AQUI, 'seleccion.txt');
 const RUTA_INSTRUCCIONES = join(AQUI, 'instrucciones');
+const RUTA_CORRECCIONES = join(AQUI, 'correcciones.txt');
 const RUTA_REVISION = join(AQUI, 'revision.tsv');
 const RUTA_SALIDA = join(RAIZ, 'src', 'datos', 'ejercicios', 'ejercicios.json');
 
@@ -214,9 +218,42 @@ function leerSeleccion() {
 // Lectura de las traducciones
 // ---------------------------------------------------------------------------
 
+/** Correcciones de nivel y músculos: Map de id a lista de { campo, valor, motivo }. */
+function leerCorrecciones() {
+  const correcciones = new Map();
+  if (!existsSync(RUTA_CORRECCIONES)) return correcciones;
+  readFileSync(RUTA_CORRECCIONES, 'utf8')
+    .split(/\r?\n/)
+    .forEach((linea, indice) => {
+      const donde = `correcciones.txt, línea ${indice + 1}`;
+      const texto = linea.trim();
+      if (texto === '' || texto.startsWith('#')) return;
+      const campos = texto.split('|').map((t) => t.trim());
+      if (campos.length !== 4) fallo(`${donde}: se esperan 4 columnas y hay ${campos.length}.`);
+      const [id, campo, valorTexto, motivo] = campos;
+      if (motivo === '') fallo(`${donde}: falta el motivo.`);
+      let valor;
+      if (campo === 'nivel') {
+        if (!ORDEN_NIVELES.includes(valorTexto)) fallo(`${donde}: nivel desconocido "${valorTexto}".`);
+        valor = valorTexto;
+      } else if (campo === 'principales' || campo === 'secundarios') {
+        valor = valorTexto === '-' ? [] : valorTexto.split(',').map((t) => t.trim());
+        for (const m of valor) if (!ORDEN_MUSCULOS.includes(m)) fallo(`${donde}: músculo desconocido "${m}".`);
+        if (campo === 'principales' && valor.length === 0) fallo(`${donde}: hace falta al menos un músculo principal.`);
+      } else {
+        fallo(`${donde}: campo desconocido "${campo}".`);
+      }
+      const lista = correcciones.get(id) ?? [];
+      lista.push({ campo, valor, motivo });
+      correcciones.set(id, lista);
+    });
+  return correcciones;
+}
+
 function leerInstrucciones() {
   if (!existsSync(RUTA_INSTRUCCIONES)) fallo(`No encuentro la carpeta ${RUTA_INSTRUCCIONES}.`);
   const traducciones = new Map();
+  const propios = new Map();
   const archivos = readdirSync(RUTA_INSTRUCCIONES)
     .filter((nombre) => nombre.endsWith('.txt'))
     .sort();
@@ -229,8 +266,16 @@ function leerInstrucciones() {
         const texto = linea.trim();
         if (texto === '' || texto.startsWith('#')) return;
         if (texto.startsWith('@')) {
-          const origen = texto.slice(1).trim();
+          const [cabeza, ...marca] = texto.slice(1).split('|');
+          const origen = cabeza.trim();
           if (traducciones.has(origen)) fallo(`${donde}: "${origen}" ya está traducido en otro sitio.`);
+          if (marca.length > 0) {
+            const nota = marca.join('|').trim();
+            if (!nota.startsWith('texto propio:') || nota.length <= 'texto propio:'.length) {
+              fallo(`${donde}: tras "|" solo se admite "texto propio: <motivo>".`);
+            }
+            propios.set(origen, nota);
+          }
           actual = [];
           traducciones.set(origen, actual);
           return;
@@ -241,7 +286,7 @@ function leerInstrucciones() {
         actual.push(texto);
       });
   }
-  return traducciones;
+  return { traducciones, propios };
 }
 
 // ---------------------------------------------------------------------------
@@ -306,8 +351,11 @@ function calcularAlternativas(ejercicio, todos) {
 // Composición del resultado
 // ---------------------------------------------------------------------------
 
-function componer(filas, fichas, traducciones) {
+function componer(filas, fichas, { traducciones, propios }, correcciones) {
   const problemas = [];
+  for (const id of correcciones.keys()) {
+    if (!filas.some((f) => f.id === id)) problemas.push(`correcciones.txt: "${id}" no está en la selección.`);
+  }
   const porOrigen = new Map(fichas.map((ficha) => [ficha.id, ficha]));
   const ejercicios = [];
   const revision = [];
@@ -330,13 +378,15 @@ function componer(filas, fichas, traducciones) {
         if (traducido === undefined) problemas.push(`${fila.id}: músculo desconocido en ${campo}: "${musculo}".`);
         return traducido;
       });
-    const principales = traducir(ficha.primaryMuscles ?? [], 'primaryMuscles');
+    const propias = correcciones.get(fila.id) ?? [];
+    const corregido = (campo) => propias.find((c) => c.campo === campo)?.valor;
+    const principales = corregido('principales') ?? traducir(ficha.primaryMuscles ?? [], 'primaryMuscles');
     // Un músculo que la fuente da como principal no se repite como secundario.
-    const secundarios = traducir(ficha.secondaryMuscles ?? [], 'secondaryMuscles').filter(
+    const secundarios = (corregido('secundarios') ?? traducir(ficha.secondaryMuscles ?? [], 'secondaryMuscles')).filter(
       (m) => !principales.includes(m),
     );
     if (principales.length === 0) problemas.push(`${fila.id}: la fuente no da músculo principal.`);
-    const nivel = NIVELES[ficha.level];
+    const nivel = corregido('nivel') ?? NIVELES[ficha.level];
     if (nivel === undefined) problemas.push(`${fila.id}: nivel desconocido "${ficha.level}".`);
     const tipo = fila.tipo === '-' ? TIPO_POR_CATEGORIA[ficha.category] : fila.tipo;
     if (tipo === undefined) problemas.push(`${fila.id}: categoría desconocida "${ficha.category}".`);
@@ -363,7 +413,12 @@ function componer(filas, fichas, traducciones) {
         imagenes: rutasImagenes,
       },
     });
-    revision.push({ fila, ficha, instruccionesFuente, pasos: pasos ?? [] });
+    const notas = [
+      fila.nota,
+      ...propias.map((c) => `CORREGIDO ${c.campo}: ${c.motivo}`),
+      ...(propios.has(fila.origen) ? [propios.get(fila.origen).replace('texto propio:', 'TEXTO PROPIO:')] : []),
+    ].filter((n) => n !== '');
+    revision.push({ fila, ficha, instruccionesFuente, pasos: pasos ?? [], nota: notas.join(' · ') });
   }
 
   const sobrantes = [...traducciones.keys()].filter((origen) => !filas.some((f) => f.origen === origen));
@@ -401,7 +456,7 @@ function componer(filas, fichas, traducciones) {
     'instrucciones traducidas',
     'nota',
   ].join('\t');
-  const filasTsv = revision.map(({ fila, ficha, instruccionesFuente, pasos }) => {
+  const filasTsv = revision.map(({ fila, ficha, instruccionesFuente, pasos, nota }) => {
     const ejercicio = ejercicios.find((e) => e.id === fila.id);
     return [
       fila.id,
@@ -420,7 +475,7 @@ function componer(filas, fichas, traducciones) {
       ejercicio.alternativas.join(', '),
       instruccionesFuente.map((t, i) => `${i + 1}) ${t}`).join(' '),
       pasos.map((t, i) => `${i + 1}) ${t}`).join(' '),
-      fila.nota,
+      nota,
     ]
       .map(limpio)
       .join('\t');
@@ -443,8 +498,9 @@ function principal() {
   }
   const fichas = JSON.parse(readFileSync(RUTA_FICHAS, 'utf8'));
   const filas = leerSeleccion();
-  const traducciones = leerInstrucciones();
-  const { ejercicios, json, tsv, imagenes } = componer(filas, fichas, traducciones);
+  const instrucciones = leerInstrucciones();
+  const correcciones = leerCorrecciones();
+  const { ejercicios, json, tsv, imagenes } = componer(filas, fichas, instrucciones, correcciones);
 
   console.log(`Ejercicios: ${ejercicios.length} (de ${fichas.length} en la fuente)`);
   const contar = (clave) => {

@@ -10,7 +10,7 @@
  */
 import { TODAS_LAS_FICHAS, type Coste, type Cocina, type Ficha } from './fichas';
 import type { Hueco, PlantillaDeComida } from './plantillas';
-import { coincide } from './texto';
+import { coincide, coincideTrozo, trozos, type OpcionesDeCoincidencia } from './texto';
 import type { AlimentoDelMotor, CatalogoDelMotor, Contexto, Papel, PreferenciasDeComida, SinDieta } from './tipos';
 
 /** Lo que pesa al elegir un alimento que figura en "me gusta", frente a 1 de los demás. */
@@ -58,9 +58,31 @@ export interface Despensa {
   candidatos(papel: Papel, hueco: Pick<Hueco, 'contexto' | 'categorias' | 'ids'>): readonly Candidato[];
   /** Ficha con la que se ajustan los gramos de un alimento en un papel y contexto. */
   ficha(alimentoId: string, papel: Papel, contexto: Contexto): Candidato | undefined;
-  /** Textos del usuario que no coinciden con ningún alimento: conviene avisarle. */
+  /**
+   * Textos del usuario que no coinciden con ningún alimento de la base. Cada texto se parte
+   * antes por comas, «y» y «o» (`trozos` en texto.ts) y se devuelve cada trozo que no se
+   * reconoce: en «pescado y anisakis», solo «anisakis». En las alergias esto bloquea el plan
+   * hasta que el usuario lo corrija o lo confirme (docs/referencias.md, 17, D1).
+   */
   readonly sinCoincidencia: { alergias: string[]; noGustan: string[]; gustan: string[] };
+  /**
+   * Por cada alergia del perfil, en su orden: los alimentos de los menús que quita (sin
+   * repetir, por nombre) y cuántos alimentos de la base coinciden con ella en total. Sirve
+   * para enseñárselo al usuario y que vea si falta alguno (D3).
+   */
+  readonly quitadosPorAlergia: readonly AlimentosQuitados[];
 }
+
+export interface AlimentosQuitados {
+  alergia: string;
+  /** Alimentos con los que el generador compone menús y que esta alergia deja fuera. */
+  enLosMenus: { id: string; nombre: string }[];
+  /** Alimentos de toda la base (menús y registro) que coinciden con esta alergia. */
+  enLaBase: number;
+}
+
+/** Las alergias se comparan buscando también palabras de grupo dentro de la frase. */
+const COMO_ALERGIA = { porPalabras: true } as const;
 
 /**
  * Motivos para dejar fuera un alimento, o `null` si está permitido.
@@ -71,7 +93,7 @@ export function motivoDeExclusion(
   alimento: AlimentoDelMotor,
   preferencias: Pick<PreferenciasDeComida, 'alergias' | 'dieta' | 'noGustan'>,
 ): 'alergia' | 'dieta' | 'no-gusta' | null {
-  if (preferencias.alergias.some((alergia) => coincide(alimento, alergia))) return 'alergia';
+  if (preferencias.alergias.some((alergia) => coincide(alimento, alergia, COMO_ALERGIA))) return 'alergia';
   if (!alimento.dietas.includes(preferencias.dieta)) return 'dieta';
   if (preferencias.noGustan.some((texto) => coincide(alimento, texto))) return 'no-gusta';
   return null;
@@ -120,8 +142,20 @@ export function crearDespensa(catalogo: CatalogoDelMotor, preferencias: Preferen
     }
   }
 
-  const sinCoincidencia = (textos: readonly string[]): string[] =>
-    textos.filter((t) => !catalogo.alimentos.some((a) => coincide(a, t)));
+  const sinCoincidencia = (textos: readonly string[], opciones: OpcionesDeCoincidencia = {}): string[] =>
+    // Cada trozo debe reconocerse por sí solo: en «pescado y anisakis», reconocer «pescado»
+    // no basta para dar por buena la frase entera.
+    textos.flatMap((texto) => trozos(texto).filter((t) => !catalogo.alimentos.some((a) => coincideTrozo(a, t, opciones))));
+
+  const idsDeLosMenus = [...new Set(TODAS_LAS_FICHAS.map((f) => f.id))];
+  const quitadosPorAlergia = preferencias.alergias.map((alergia): AlimentosQuitados => ({
+    alergia,
+    enLosMenus: idsDeLosMenus
+      .map((id) => porId.get(id))
+      .filter((a): a is AlimentoDelMotor => a !== undefined && coincide(a, alergia, COMO_ALERGIA))
+      .map((a) => ({ id: a.id, nombre: a.nombre })),
+    enLaBase: catalogo.alimentos.filter((a) => coincide(a, alergia, COMO_ALERGIA)).length,
+  }));
 
   return {
     preferencias,
@@ -139,10 +173,11 @@ export function crearDespensa(catalogo: CatalogoDelMotor, preferencias: Preferen
     },
     ficha: (alimentoId, papel, contexto) => porFicha.get(`${alimentoId}|${clave(papel, contexto)}`),
     sinCoincidencia: {
-      alergias: sinCoincidencia(preferencias.alergias),
+      alergias: sinCoincidencia(preferencias.alergias, COMO_ALERGIA),
       noGustan: sinCoincidencia(preferencias.noGustan),
       gustan: sinCoincidencia(preferencias.gustan),
     },
+    quitadosPorAlergia,
   };
 }
 

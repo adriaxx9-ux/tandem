@@ -5,9 +5,11 @@
  */
 import type { ContextoDeEntreno } from './contexto';
 import { prescribir, rangosDelContexto } from './generador';
+import { EXCLUIDOS_POR_DATOS, EXCLUIDOS_POR_RIESGO, PROHIBIDOS_EN_PRUDENTE, SOLO_CON_EXPERIENCIA } from './limitaciones';
 import {
   DIAS_DE_FUERZA_MAXIMOS,
   RIR_CARGA_PROVISIONAL,
+  RIR_MINIMO_COMPUESTO,
   SEMANA_DE_DESCARGA,
   SERIES_MAXIMAS_POR_EJERCICIO,
   SERIES_MAXIMAS_POR_GRUPO_Y_SESION,
@@ -60,8 +62,14 @@ export function problemasDeLaSemana(ctx: ContextoDeEntreno, semana: SemanaDeEntr
       if (e.minimo !== p.minimo || e.maximo !== p.maximo || e.medida !== p.medida) problemas.push(`${donde}: rango distinto del declarado`);
       if (e.objetivo < e.minimo || e.objetivo > e.maximo) problemas.push(`${donde}: objetivo fuera del rango`);
       if (e.rir < RIR_MINIMO || e.rir < p.rir) problemas.push(`${donde}: RIR ${e.rir} por debajo de lo previsto`);
+      if (p.compuesto && e.rir < RIR_MINIMO_COMPUESTO) problemas.push(`${donde}: compuesto con menos de ${RIR_MINIMO_COMPUESTO} en reserva`);
       if (e.carga.tipo === 'kg' && !(e.carga.kg > 0)) problemas.push(`${donde}: carga no positiva`);
       if (e.carga.tipo === 'por-elegir' && e.carga.rirMinimo < RIR_CARGA_PROVISIONAL) problemas.push(`${donde}: carga provisional poco prudente`);
+      if (e.carga.tipo === 'por-elegir' && e.carga.rirMinimo !== e.rir) problemas.push(`${donde}: dos márgenes distintos en la misma serie`);
+      if (ctx.prudente && (PROHIBIDOS_EN_PRUDENTE.includes(e.ejercicioId) || SOLO_CON_EXPERIENCIA.includes(e.ejercicioId))) {
+        problemas.push(`${donde}: prohibido en modo prudente`);
+      }
+      if (EXCLUIDOS_POR_RIESGO.includes(e.ejercicioId) || EXCLUIDOS_POR_DATOS.includes(e.ejercicioId)) problemas.push(`${donde}: excluido por riesgo o por datos`);
     }
     for (const m of [...s.calentamiento, ...s.vueltaALaCalma]) {
       const ejercicio = ctx.porId.get(m.ejercicioId);

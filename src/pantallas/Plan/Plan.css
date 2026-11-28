@@ -81,6 +81,46 @@
   align-self: center;
 }
 
+/* --- Objetivo caducado (F2): arriba del todo, antes de las cifras --- */
+
+.plan-vigencia {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-12);
+  padding: var(--esp-16) var(--esp-20);
+  border-radius: var(--radio-l);
+  border: var(--grosor-filete) solid var(--color-borde-fuerte);
+  background: var(--color-superficie-1);
+}
+
+.plan-vigencia__texto {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--esp-12);
+  font: var(--tipo-cuerpo);
+  color: var(--color-texto);
+}
+
+.plan-vigencia__icono {
+  flex-shrink: 0;
+  color: var(--color-texto-2);
+}
+
+/* --- Perfil anterior a la fecha de inicio (F4): invitación discreta, al pie --- */
+
+.plan-invitacion {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--esp-4);
+  text-align: center;
+}
+
+.plan-invitacion__texto {
+  font: var(--tipo-nota);
+  color: var(--color-texto-2);
+}
+
 /* --- Sin cifras: el motor no da plan y se deriva a un profesional --- */
 
 .plan-sin-cifras {

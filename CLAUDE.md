@@ -49,7 +49,8 @@ PWA instalable en iPhone, de uso personal y exclusivo del propietario. Reúne do
 
 - `src/motor/` — motor de planificación: código puro, sin React ni red, con pruebas junto a cada archivo (`*.test.ts`).
 - `src/motor/dieta/` — generador de menús (día, semana, mes), cambios y lista de la compra. No importa nada de `src/datos/`: el catálogo de alimentos entra como parámetro. Determinista: la variedad sale de una semilla. Diseño y lista para el revisor en `docs/motor-dieta.md`.
-- `src/motor/entreno/` — prueba de nivel, plan semanal, progresión con descargas, ajuste por recuperación y vida real. No importa nada de `src/datos/`: la base de ejercicios entra como parámetro. Reutiliza `dieta/azar.ts` y `dieta/texto.ts`. Diseño, fuentes (citadas de memoria, sin comprobar) y 25 puntos para el revisor en `docs/motor-entreno.md`.
+- `src/motor/entreno/` — prueba de nivel, plan semanal, progresión con descargas, ajuste por recuperación y vida real. No importa nada de `src/datos/`: la base de ejercicios entra como parámetro. Reutiliza `dieta/azar.ts` y tiene su propia normalización de texto (`entreno/texto.ts`). Limitaciones graves (embarazo, corazón, cáncer, epilepsia, operación reciente…) dan sin plan; cualquier zona reconocida activa el modo prudente. Diseño y cambios del revisor en `docs/motor-entreno.md`; veredicto en `docs/referencias.md`, apartado 18.
+- Pantallas de Dieta y Entreno: solo se montan en desarrollo (`import.meta.env.DEV` en `Armazon.tsx`) hasta que el revisor científico apruebe su motor. Antes de cada publicación se comprueba que ningún texto exclusivo suyo aparece en `dist/`.
 - `src/datos/` — almacenamiento local, bases de datos incluidas, copia de seguridad.
 - `src/ia/` — conectores, instrucciones de los expertos, memoria, validación, control de gasto.
 - `src/ui/` — componentes del sistema de diseño.

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
+import type { MotivoDeRitmoPrudente } from '../../motor/plan';
 import { LIMITES } from '../../motor/validacion';
 import { AvatarExperto } from '../../ui/AvatarExperto';
 import type { Experto } from '../../ui/AvatarExperto';
@@ -13,12 +14,12 @@ import { DOMINIO_DE_TRAMO, Recuadro, Titulo } from './Piezas';
 import {
   ANIOS_MAXIMOS_DEL_PLAZO,
   NOMBRE_DE_TRAMO,
-  conRitmoPrudente,
   dentroDelPlazoMaximo,
   edadAdmitida,
   fechaMaximaDelPlazo,
   estaCompleta,
   evaluarPlazoElegido,
+  motivoDeRitmoPrudente,
   referenciaDelPesoDeseado,
 } from './preguntas';
 import type { Pregunta, PreguntaDeNumero, Tramo } from './preguntas';
@@ -320,7 +321,9 @@ function RespuestaAlPesoDeseado({ pregunta, respuestas, hoy, alCambiar, alIrA }:
           )
         }
       >
-        Ese peso es bajo para tu altura. El más bajo que la app acepta como objetivo son {minimoEnTexto}&nbsp;kg.
+        {/* Una sola forma del aviso en todas las pantallas (05-revision-de-textos.md, S4). */}
+        El peso deseado es bajo para tu altura. El más bajo que la app admite como objetivo es de{' '}
+        {minimoEnTexto}&nbsp;kg.
       </Recuadro>
     );
   }
@@ -340,7 +343,10 @@ interface RespuestaAlPlazoProps {
   alIrA: (campo: Campo) => void;
 }
 
-/** Lo que dice el motor del plazo elegido, al momento. Con un plazo no saludable ofrece el seguro. */
+/**
+ * Lo que dice el motor del plazo elegido, al momento. Con un plazo que la app no admite ofrece
+ * la fecha al ritmo recomendado.
+ */
 function RespuestaAlPlazo({ respuestas, hoy, alCambiar, alIrA }: RespuestaAlPlazoProps) {
   const referencia = referenciaDelPesoDeseado(respuestas, hoy);
   if (!referencia) return null;
@@ -410,7 +416,7 @@ function RespuestaAlPlazo({ respuestas, hoy, alCambiar, alIrA }: RespuestaAlPlaz
   if (evaluacion.avisos.includes('peso-deseado-bajo')) {
     return (
       <Recuadro estado="mal" accion={cambiarPeso}>
-        El peso deseado es bajo para tu altura. El más bajo que la app acepta como objetivo son{' '}
+        El peso deseado es bajo para tu altura. El más bajo que la app admite como objetivo es de{' '}
         {formatearCifra(porArriba(evaluacion.pesoMinimoKg, DECIMALES_DE_PESO), DECIMALES_DE_PESO)}&nbsp;kg.
       </Recuadro>
     );
@@ -421,27 +427,41 @@ function RespuestaAlPlazo({ respuestas, hoy, alCambiar, alIrA }: RespuestaAlPlaz
     // Se propone el plazo al ritmo recomendado, no el más corto permitido: ir más despacio
     // conserva mejor la masa magra y el gasto estimado puede quedarse corto (revisor científico, apartado 16).
     const recomendada = fechaTras(evaluacion.semanasRecomendadas);
+    const motivo = motivoDeRitmoPrudente(respuestas, hoy);
     return (
-      // «Usar el plazo recomendado» lo fijó el revisor científico (apartado 16): el cambio 10 del redactor
-      // («Usar esa fecha») queda pendiente de que lo vea.
-      <Recuadro estado="mal" accion={usarFecha(recomendada, 'Usar el plazo recomendado')}>
-        Ese plazo es demasiado corto: exige cambiar un {ritmo}&nbsp;% de tu peso cada semana, más de lo que la app
-        permite{conRitmoPrudente(respuestas, hoy) ? ' con tu edad o con lo que has indicado sobre tu salud' : ''}. Al
-        ritmo recomendado, el plazo sería de {enSemanas(evaluacion.semanasRecomendadas)}: hasta el{' '}
-        {formatearFecha(recomendada)}.{masDelTope(recomendada)}
-        {/* Con ritmo prudente el plazo recomendado y el más corto coinciden: no se repite la misma cifra. */}
+      // «Usar esa fecha» (cambio 10 del redactor), aprobado por el revisor (docs/referencias.md, apartado 19, «Plazos»):
+      // lo exigido es que aplique el plazo recomendado, no su nombre.
+      <Recuadro estado="mal" accion={usarFecha(recomendada, 'Usar esa fecha')}>
+        Ese plazo es demasiado corto. Supone cambiar un {ritmo}&nbsp;% de tu peso cada semana, más de lo que la app
+        admite{motivo ? ` ${MOTIVO_DEL_RITMO_PRUDENTE[motivo]}` : ''}. Al ritmo recomendado, el plazo sería de{' '}
+        {enSemanas(evaluacion.semanasRecomendadas)}: hasta el {formatearFecha(recomendada)}.{masDelTope(recomendada)}
+        {/* Con ritmo prudente el plazo recomendado y el más corto coinciden: no se repite la misma cifra (S2, S3). */}
         {evaluacion.semanasMinimas < evaluacion.semanasRecomendadas &&
-          ` El plazo más corto que la app permite es de ${enSemanas(evaluacion.semanasMinimas)}.`}
+          ` El plazo más corto que la app admite es de ${enSemanas(evaluacion.semanasMinimas)}.`}
       </Recuadro>
     );
   }
 
+  // Textos del revisor científico (docs/referencias.md, apartado 19, «Plazo saludable»): el motor solo
+  // comprueba que el ritmo entra en lo que la app admite; no puede llamar «saludable» a un plazo.
   const verbo = evaluacion.objetivo === 'perder-grasa' ? 'Perder' : 'Ganar';
   const kilos = formatearCifra(Math.abs(evaluacion.kgTotales), 1);
-  return (
-    <Recuadro estado="bien">
-      Plazo saludable. {verbo} {kilos}&nbsp;kg en {enSemanas(plazo.semanas)} supone un {ritmo}&nbsp;% de tu peso cada
-      semana.
-    </Recuadro>
-  );
+  const admitido = `Ese plazo entra en el ritmo que la app admite. ${verbo} ${kilos} kg en ${enSemanas(plazo.semanas)} supone un ${ritmo} % de tu peso cada semana.`;
+  if (evaluacion.masRapidoQueElRecomendado) {
+    // Entre el recomendado y el máximo: se puede continuar, pero no se presenta como «bien».
+    return (
+      <Recuadro estado="nota">
+        {admitido} Es más rápido que el ritmo recomendado: a ese ritmo, el plazo sería de{' '}
+        {enSemanas(evaluacion.semanasRecomendadas)}.
+      </Recuadro>
+    );
+  }
+  return <Recuadro estado="bien">{admitido}</Recuadro>;
 }
+
+/** Cómo se dice cada motivo del ritmo prudente (docs/referencias.md, apartado 19, S3). */
+const MOTIVO_DEL_RITMO_PRUDENTE: Record<MotivoDeRitmoPrudente, string> = {
+  edad: 'por tu edad',
+  salud: 'por lo que has indicado sobre tu salud',
+  'edad-y-salud': 'por tu edad y por lo que has indicado sobre tu salud',
+};

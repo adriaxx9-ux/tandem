@@ -4,6 +4,7 @@ import { CaretLeftIcon, XIcon } from '@phosphor-icons/react';
 import { guardarPerfil, pedirAlmacenamientoPersistente } from '../../datos/bd';
 import { esquemaPerfil } from '../../datos/perfil';
 import type { Perfil } from '../../datos/perfil';
+import { vigenciaDelObjetivo } from '../../motor/plazo';
 import { Aviso } from '../../ui/Aviso';
 import { Boton } from '../../ui/Boton';
 import { FondoDeHoja } from '../../ui/HojaInferior';
@@ -285,7 +286,8 @@ export function PrimerArranque({ perfilPrevio, alCancelar, alTerminar, alRestaur
       <div className="arranque__lienzo">
         <div className="arranque__cuerpo">
           <Titulo>{final.resultado.ok ? 'Tu plan de partida' : 'Sin cifras de dieta'}</Titulo>
-          <ResumenDePlan resultado={final.resultado} />
+          {/* Recién calculado, el objetivo empieza hoy: el aviso de plazo terminado (F2) solo saldría con una fecha ya pasada. */}
+          <ResumenDePlan resultado={final.resultado} vigencia={vigenciaDelObjetivo(final.perfil.objetivo, hoy)} />
         </div>
         <div className="arranque__pie arranque__pie--filete">
           {!final.resultado.ok && (

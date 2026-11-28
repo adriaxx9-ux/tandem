@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { centros, dentroDelDia, fuera, intervalosDeComida, intervalosDelDia } from './tolerancia';
+import { centros, dentroDelDia, fuera, intervalosDeComida, intervalosDelDia, puntoDeMira } from './tolerancia';
 
 // Los valores esperados están calculados a mano.
 
@@ -28,24 +28,24 @@ describe('márgenes del día', () => {
 
   it('los hidratos no bajan de 130 g aunque el −10 % lo permitiera', () => {
     // 140 · 0,9 = 126 < 130.
-    const i = intervalosDelDia({ kcal: 1400, proteinaG: 110, grasaG: 39, carbohidratosG: 140 });
+    const i = intervalosDelDia({ kcal: 1400, proteinaG: 110, grasaG: 39, carbohidratosG: 140, kcalMinimo: 1200 });
     expect(i.carbohidratosG.min).toBe(130);
     expect(i.carbohidratosG.max).toBeCloseTo(154, 9);
   });
 
   it('si el objetivo ya trae menos de 130 g de hidratos, no se exige más que el objetivo', () => {
-    const i = intervalosDelDia({ kcal: 1400, proteinaG: 110, grasaG: 39, carbohidratosG: 120 });
+    const i = intervalosDelDia({ kcal: 1400, proteinaG: 110, grasaG: 39, carbohidratosG: 120, kcalMinimo: 1200 });
     expect(i.carbohidratosG.min).toBe(120);
   });
 
   it('la grasa no pasa del 35 % de las calorías', () => {
     // 2000 · 0,35 / 9 = 77,78 g. Objetivo 75 g: +10 % serían 82,5 g, pero el techo es 77,78.
-    const i = intervalosDelDia({ kcal: 2000, proteinaG: 120, grasaG: 75, carbohidratosG: 200 });
+    const i = intervalosDelDia({ kcal: 2000, proteinaG: 120, grasaG: 75, carbohidratosG: 200, kcalMinimo: 1500 });
     expect(i.grasaG.max).toBeCloseTo(700 / 9, 9);
   });
 
   it('dentro y fuera', () => {
-    const objetivo = { kcal: 2000, proteinaG: 150, grasaG: 60, carbohidratosG: 200 };
+    const objetivo = { kcal: 2000, proteinaG: 150, grasaG: 60, carbohidratosG: 200, kcalMinimo: 1500 };
     expect(dentroDelDia({ kcal: 2000, proteinaG: 150, grasaG: 60, carbohidratosG: 200 }, objetivo)).toBe(true);
     expect(dentroDelDia({ kcal: 2060, proteinaG: 142.5, grasaG: 54, carbohidratosG: 220 }, objetivo)).toBe(true);
     expect(fuera({ kcal: 2061, proteinaG: 142, grasaG: 60, carbohidratosG: 200 }, intervalosDelDia(objetivo))).toEqual([
@@ -54,8 +54,27 @@ describe('márgenes del día', () => {
     ]);
   });
 
+  it('la grasa no baja del 20 % de las calorías aunque el −10 % lo permitiera (D7)', () => {
+    // 2000 kcal, objetivo de 46 g: −10 % serían 41,4 g, pero el 20 % son 2000 · 0,2 / 9 = 44,44 g.
+    const i = intervalosDelDia({ kcal: 2000, proteinaG: 150, grasaG: 46, carbohidratosG: 260, kcalMinimo: 1500 });
+    expect(i.grasaG.min).toBeCloseTo(400 / 9, 9);
+    // Con el objetivo ya por debajo del 20 % (40 g < 44,44 g), no se exige más que el objetivo.
+    const j = intervalosDelDia({ kcal: 2000, proteinaG: 150, grasaG: 40, carbohidratosG: 270, kcalMinimo: 1500 });
+    expect(j.grasaG.min).toBe(40);
+    // Con el objetivo holgado (60 g), manda el −10 %: 54 g.
+    expect(intervalosDelDia({ kcal: 2000, proteinaG: 150, grasaG: 60, carbohidratosG: 200, kcalMinimo: 1500 }).grasaG.min).toBeCloseTo(54, 9);
+  });
+
+  it('el ajuste apunta al objetivo, metido dentro de su margen (R2)', () => {
+    const objetivo = { kcal: 2000, proteinaG: 150, grasaG: 60, carbohidratosG: 200, kcalMinimo: 1500 };
+    expect(puntoDeMira(objetivo, intervalosDelDia(objetivo))).toEqual({ kcal: 2000, proteinaG: 150, grasaG: 60, carbohidratosG: 200 });
+    // Si el mínimo calórico queda por encima del objetivo, se apunta al mínimo.
+    const bajo = { kcal: 1480, proteinaG: 100, grasaG: 41, carbohidratosG: 160, kcalMinimo: 1500 };
+    expect(puntoDeMira(bajo, intervalosDelDia(bajo)).kcal).toBe(1500);
+  });
+
   it('el centro de cada margen', () => {
-    const c = centros(intervalosDelDia({ kcal: 2000, proteinaG: 150, grasaG: 60, carbohidratosG: 200 }));
+    const c = centros(intervalosDelDia({ kcal: 2000, proteinaG: 150, grasaG: 60, carbohidratosG: 200, kcalMinimo: 1500 }));
     expect(c.kcal).toBeCloseTo(1980, 9);
     expect(c.proteinaG).toBeCloseTo(153.75, 9);
     expect(c.grasaG).toBeCloseTo(60, 9);
