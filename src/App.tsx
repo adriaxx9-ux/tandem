@@ -112,7 +112,7 @@ export function App() {
       pantalla = (
         <AvisoDeFallo
           titulo="Algo ha fallado"
-          texto="No se han podido leer tus datos. No se ha perdido nada. Inténtalo de nuevo."
+          texto="No se han podido leer tus datos. La app no ha borrado nada. Inténtalo de nuevo. Si sigue igual, cierra la app del todo y ábrela otra vez."
           accion={<Boton onClick={recargar}>Reintentar</Boton>}
         />
       );
@@ -121,8 +121,8 @@ export function App() {
       pantalla = (
         <AvisoDeFallo
           titulo="No se pueden leer tus datos"
-          texto="Lo que hay guardado no tiene la forma que esta versión espera. No se ha borrado nada. Puedes restaurar una copia de seguridad o volver a hacer el cuestionario."
-          accion={<Boton onClick={() => setEstado({ fase: 'arranque' })}>Continuar</Boton>}
+          texto="Lo guardado en este iPhone no se puede abrir con esta versión de la app. No se ha borrado nada. Restaura una copia de seguridad o haz el cuestionario de nuevo: si lo terminas, sustituirá lo que hay guardado."
+          accion={<Boton onClick={() => setEstado({ fase: 'arranque' })}>Ir al inicio</Boton>}
         />
       );
       break;

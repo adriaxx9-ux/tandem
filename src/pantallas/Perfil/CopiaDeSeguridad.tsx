@@ -14,7 +14,14 @@ import { Boton } from '../../ui/Boton';
 import { fechaLocalDeHoy, formatearFecha } from '../../ui/fecha';
 import { HojaInferior } from '../../ui/HojaInferior';
 import { Tarjeta } from '../../ui/Tarjeta';
-import { ARCHIVO_NO_VALIDO, COPIA_SIN_PERFIL, NO_SE_PUDO_GUARDAR, problemaDe, type Problema } from './textosDeCopia';
+import {
+  ARCHIVO_NO_VALIDO,
+  COPIA_SIN_PERFIL,
+  NO_SE_PUDO_GUARDAR,
+  NO_SE_PUDO_RESTAURAR,
+  problemaDe,
+  type Problema,
+} from './textosDeCopia';
 import './CopiaDeSeguridad.css';
 
 interface CopiaDeSeguridadProps {
@@ -116,8 +123,9 @@ export function CopiaDeSeguridad({ alRestaurar }: CopiaDeSeguridadProps) {
       alRestaurar();
     } catch {
       // La restauración va en una sola transacción: si falla, no se ha cambiado nada.
+      // El archivo ya estaba validado: el fallo no es suyo.
       setPendiente(null);
-      setProblema(ARCHIVO_NO_VALIDO);
+      setProblema(NO_SE_PUDO_RESTAURAR);
     } finally {
       setTarea('ninguna');
     }

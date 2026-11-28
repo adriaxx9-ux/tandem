@@ -2,11 +2,15 @@
 
 Documento vivo. Lo actualiza el director de proyecto al final de cada tramo de trabajo, sobre todo cuando trabaja sin el propietario delante. Lo que aquí figure como hecho debe haberse comprobado; lo no comprobado va en su apartado.
 
-Última actualización: 28 de noviembre de 2026, 02:39 (hora leída del reloj del PC). Las demás horas de esta noche son aproximadas salvo que se diga lo contrario.
+Última actualización: 28 de noviembre de 2026, 03:19 (hora leída del reloj del PC). Las demás horas de esta noche son aproximadas salvo que se diga lo contrario.
 
 ## Resumen para el propietario
 
-La Fase 1 está publicada en https://adriaxx9-ux.github.io/tandem/ desde la madrugada del 28 de noviembre, entre las 02:28 y las 02:39 (commit `9df2939`). Tu app instalada se actualizará sola y, al abrirla, empezará por el cuestionario. Aún no está cerrada: faltan QA, la revisión de los textos de salud y tu prueba en el iPhone.
+La Fase 1 está publicada en https://adriaxx9-ux.github.io/tandem/, con las correcciones de QA y del revisor científico (commit `e234211`, publicado a las 03:17 del 28 de noviembre).
+
+**Lo primero al abrir la app en el iPhone:** es probable que la primera vez sigas viendo la versión antigua (la pantalla «Sistema de diseño»). Si pasa, cierra la app del todo y vuelve a abrirla: a la segunda debería arrancar por la bienvenida de Tándem, con los botones «Empezar» y «Tengo una copia de seguridad». Lo he medido en el navegador de este PC, que tenía guardada la versión de la Fase 0: la versión nueva se descargó en segundo plano, la página abierta no se recargó sola y la siguiente apertura ya mostró la nueva. No lo he podido comprobar en un iPhone, donde puede tardar más o pedir cerrar la app desde el selector de apps.
+
+La fase aún no está cerrada: falta tu prueba en el iPhone y la validación de los textos nuevos por el redactor.
 
 ## Fase en curso: 1 (Motor y perfil)
 
@@ -19,20 +23,20 @@ La Fase 1 está publicada en https://adriaxx9-ux.github.io/tandem/ desde la madr
 - Revisión visual: hojas de contacto del frontend a 375 de ancho (todo el flujo) y la bienvenida a 440 en la vista previa.
 
 ### Sin verificar
-- La app publicada no se ha abierto en un navegador después de publicar; solo se ha comparado el nombre del script.
-- Una prueba de extremo a extremo falló una vez de cuatro (tiempo agotado al recargar; la barra de navegación sí estaba en la captura). Coincidió con otro proceso pesado en el PC. No reproducido después. Encargado a QA.
+- Una prueba de extremo a extremo falló una vez (tiempo agotado al recargar; la barra de navegación sí estaba en la captura). QA la repitió 19 veces sin reproducirlo y no pudo determinar la causa; desde entonces ha pasado en todas las pasadas.
 - No vistos en pantalla por nadie: avisos por edad (65 años o más, más de 78), `deficit-no-viable`, `minimo-aplicado`, objetivo de ganar músculo, movimiento reducido, error de lectura de la base de datos.
 - Solo comprobable en el iPhone: zonas seguras, teclado numérico y si tapa el botón inferior, selector de fecha, arrastre de la regla con el dedo, detección de app instalada, hoja de compartir al exportar la copia y selector de archivos al restaurarla.
 - Textos nuevos escritos por el frontend y por el director de proyecto, sin validar por el redactor (lista en el informe del frontend; los del director están en `src/pantallas/Perfil/textosDeCopia.ts`).
 
 ### En curso
-- Agente `qa`: revisión de la Fase 1 (pérdida de datos, caminos no cubiertos, la prueba intermitente, coherencia de cifras, interfaz). Lanzado tras publicar. Sin entregar a las 02:39.
+- Agente `redactor-ux`: revisión de los textos de la Fase 1. Lanzado hacia las 03:19. Solo entrega un documento (`docs/diseno/05-revision-de-textos.md`); no toca el código. Sin entregar al escribir esto.
 
 ### Terminado
-- Agente `revisor-cientifico`, tercera pasada: entregada antes de las 02:39. Licencia de USDA confirmada y anotada en `docs/licencias.md`.
+- Agente `revisor-cientifico`, tercera pasada: entregada antes de las 02:39. Licencia de USDA confirmada y anotada en `docs/licencias.md`. Sus ocho cambios están aplicados y publicados.
+- Agente `qa`: revisión de la Fase 1, entregada hacia las 02:50. Veredicto «apta con reservas». Sus seis fallos importantes están arreglados y publicados (detalle más abajo).
 
-### Cambios pedidos por el revisor científico en su tercera pasada (entregada antes de las 02:39), SIN APLICAR todavía
-No se aplican hasta que QA termine, porque está probando sobre estos mismos archivos y el primero cambia un botón que usa la prueba de extremo a extremo. Veredicto general: nada de lo publicado es incorrecto ni peligroso; N1 y N4 aprobados; C7 y N3 cumplidos. Detalle en el apartado 16 de `docs/referencias.md`.
+### Cambios pedidos por el revisor científico en su tercera pasada (entregada antes de las 02:39): APLICADOS y publicados a las 03:17
+Veredicto general: nada de lo publicado es incorrecto ni peligroso; N1 y N4 aprobados; C7 y N3 cumplidos. Detalle en el apartado 16 de `docs/referencias.md`.
 1. **Comportamiento** (`preguntas.ts` / pantalla del plazo): el botón «Usar el plazo seguro» debe llamarse «Usar el plazo recomendado» y aplicar `semanasRecomendadas`, no `semanasMinimas`. Texto: «Al ritmo recomendado serían unas N semanas: hasta el F. El plazo más corto que la app permite son M semanas.» Hay que actualizar la prueba de extremo a extremo.
 2. `AvisoDeSalud.tsx`: «salen de fórmulas contrastadas y de tus propios registros» → «salen de fórmulas publicadas y de uso habitual».
 3. `AvisoDeSalud.tsx`: añadir «estás embarazada o dando el pecho» a la lista de «Habla antes con un profesional si».
@@ -45,8 +49,9 @@ No se aplican hasta que QA termine, porque está probando sobre estos mismos arc
 Para la Fase 3: quien responde sí a `requiereProfesional` no debe recibir tampoco un plan de entrenamiento sin criterio profesional (embarazo, insuficiencia cardiaca). Los niveles de experiencia (6 meses, 2 años) están sin verificar y hay que revisarlos entonces.
 
 ### Siguiente
-1. Aplicar lo que exijan el revisor y QA; volver a pasar tipos, pruebas, compilación y extremo a extremo; publicar.
-2. Validación de los textos nuevos por el redactor.
+1. Recibir el documento del redactor y aplicar sus cambios de texto (los que afecten a textos de salud, solo con el visto bueno del revisor científico); actualizar las pruebas de extremo a extremo que busquen esos textos; publicar.
+2. Hacer explícita la recarga cuando cambie el service worker y comprobar con esa misma publicación si la app se actualiza a la primera.
+3. Los siete fallos menores de QA sin arreglar y lo que está escrito pero sin probar (reintentar, espera de 10 s, barrera de errores).
 3. Fase 2: revisión científica de raciones, dietas y alérgenos de la base de alimentos (72 casos dudosos); generador de menús en el motor.
 4. Agente de ejercicios (Fase 3) sobre `datos-crudos/free-exercise-db/`, cuando haya cupo.
 
@@ -62,14 +67,23 @@ Para la Fase 3: quien responde sí a `requiereProfesional` no debe recibir tampo
 - Sin respuesta todavía: azul hielo para el agua y modo sesión siempre en oscuro (se mantienen).
 
 ## Decisiones tomadas sin el propietario
+- 28 de noviembre, hacia las 03:19. Espaciar la reanudación automática de 20 minutos a una hora. El propietario eligió que no tuviera hora de fin y eso se mantiene; solo cambia la frecuencia. Motivo: queda un 15 % del cupo semanal de Fable hasta las 18:00, no cabe otra tanda grande de trabajo y las reanudaciones sin tarea también gastan. Se deshace creando otra vez la de cada 20 minutos.
+- 28 de noviembre, hacia las 03:19. No lanzar esta noche el agente de ejercicios (Fase 3) ni empezar el generador de menús (Fase 2): se deja para cuando se renueve el cupo, y así queda margen para lo que salga de la prueba en el iPhone.
+- 28 de noviembre, hacia las 03:00. Para arreglar el fallo de las calorías que cambiaban cada día, el ritmo del plan se fija el día en que se calcula y no se mueve hasta que se repita el cuestionario. QA pidió que lo decidieran el director de proyecto y el revisor científico; el revisor no lo ha visto todavía. Es la opción más prudente (nunca aumenta el déficit sola), pero el plan tampoco se adapta al progreso hasta que exista el recálculo semanal de la Fase 4.
+- 28 de noviembre, hacia las 03:00. En altura, peso y peso deseado hay que mover la regla o escribir la cifra antes de continuar.
 - 28 de noviembre, de madrugada. Publicar la Fase 1 antes de QA y de la revisión de textos, para que puedas probarla por la mañana. Motivo: pasan todas las comprobaciones automáticas y el motor ya estaba aprobado. Riesgo asumido: textos de salud sin revisar a la vista durante unas horas, en una app que solo usas tú.
 - 28 de noviembre. En la bienvenida, una copia de seguridad sin perfil no se restaura: se avisa y se sigue con el cuestionario.
 - 27 de noviembre. No lanzar el agente de ejercicios hasta tener cupo, para priorizar la Fase 1.
 - 27 de noviembre. Reanudación automática cada 20 minutos en vez de los 45 aprobados, porque el PC se suspende a los 45 minutos de inactividad.
 
-## Cupo (leído a las 02:28)
-- Ventana de 5 horas: 8 %, se restablece a las 07:20.
-- Semanal de Fable: 73 %, se restablece a las 18:00. Si se agota, todo se para hasta esa hora.
+## Cupo (leído hacia las 03:18)
+- Ventana de 5 horas: 56 %, se restablece a las 07:20.
+- Semanal de Fable: 85 % (a las 02:28 estaba al 73 %), se restablece a las 18:00. Si se agota, todo se para hasta esa hora.
+- Semanal general: 44 %.
+- La sesión principal va por el 80 % de su memoria de trabajo; cada reanudación la relee entera, así que incluso las que no hacen nada gastan cupo.
+
+## Reanudación automática vigente
+- Una por hora (trabajo `9002e87b`); la próxima, a las 04:30 según el programador. La de cada 20 minutos se canceló hacia las 03:19. Con menos de un 8 % de cupo semanal de Fable, la reanudación no empieza tareas nuevas.
 
 ## Datos descargados (fuera del repositorio, en `datos-crudos/`)
 - `usda-sr-legacy/`: FoodData Central SR Legacy, JSON de 210,8 MB.
@@ -97,7 +111,18 @@ Los ocho cambios del revisor científico están aplicados. El de comportamiento 
 
 Decisión de diseño tomada al arreglar I2: para altura, peso y peso deseado hay que mover la regla o escribir la cifra antes de continuar. Añade un toque, a cambio de que ningún cálculo parta de una cifra que el usuario no ha puesto.
 
+### Publicación de las correcciones (03:17, hora leída)
+- Antes de subir: tipos sin errores, 223 pruebas unitarias, compilación sin avisos (archivo principal de 396 kB) y 10 de 10 pruebas de extremo a extremo con el código definitivo.
+- Un primer intento de commit falló por unas comillas en el mensaje y no guardó ni subió nada; el segundo, con el mensaje desde un archivo, sí (`e234211`, 23 archivos).
+- GitHub compiló y publicó sin errores. La página pública sirve el mismo script que la compilación local, y abierta en el navegador de este PC muestra la bienvenida nueva sin errores de consola.
+
+### Actualización automática: funciona a la segunda apertura, no a la primera (medido a las 03:19)
+- Qué se midió: el navegador de este PC tenía instalada la versión de la Fase 0. Al abrir la dirección pública, el service worker nuevo se instaló y activó en segundo plano y su caché quedó solo con la versión nueva, pero la página abierta siguió siendo la antigua y no se recargó sola. En la apertura siguiente cargó la nueva.
+- Qué no se sabe: por qué la página antigua no se recargó (la configuración pide recarga automática); si pasa igual entre versiones a partir de esta; y cómo se comporta la app instalada en iOS.
+- Pendiente: hacer la recarga explícita cuando cambie el service worker y comprobarlo con la próxima publicación, mirando el paso de esta versión a la siguiente.
+
 ## Registro de reanudaciones automáticas
+- 28 de noviembre, 03:15 (hora leída). La pasada de extremo a extremo seguía en marcha (había arrancado a las 03:14); se esperó a su resultado, 10 de 10, y se publicaron las correcciones.
 - 27 de noviembre, 22:28. Los dos agentes seguían trabajando; nada que integrar.
 - 27 de noviembre, hacia las 22:40. Cupo de 5 horas agotado. El frontend entregó antes del corte; el agente de alimentos se paró a medias. Las reanudaciones hasta las 02:20 no pudieron ejecutarse.
 - 28 de noviembre, 02:48 (hora leída). QA sigue trabajando: 40 archivos escritos en su carpeta auxiliar en los últimos cinco minutos, sin informe todavía. No se ha tocado código para no invalidar sus pruebas. Sin commit: solo documentación (`estado.md`, `licencias.md` y el apartado 16 de `referencias.md`, escrito por el revisor).

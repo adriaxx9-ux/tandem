@@ -95,7 +95,7 @@ test('recorre el primer arranque hasta el resultado y, al recargar, entra con el
   await estoyEn(page, '¿Qué peso te gustaría alcanzar?');
   await page.getByRole('textbox', { name: /Peso deseado/ }).fill('64');
   await expect(page.getByRole('slider', { name: 'Peso deseado' })).toHaveValue('64');
-  await expect(page.getByText(/Al ritmo recomendado serían unas \d+\s+semanas/)).toBeVisible();
+  await expect(page.getByText(/Al ritmo recomendado, el plazo sería de unas \d+\s+semanas/)).toBeVisible();
   await continuar(page);
 
   await estoyEn(page, '¿Para cuándo?');
@@ -103,7 +103,7 @@ test('recorre el primer arranque hasta el resultado y, al recargar, entra con el
   await expect(page.getByText(/Ese plazo es demasiado corto/)).toBeVisible();
   await expect(page.getByRole('button', { name: 'Continuar', exact: true })).toBeDisabled();
   // La salida de un toque es el plazo al ritmo recomendado, no el más corto que la app permite.
-  await expect(page.getByText(/El plazo más corto que la app permite son unas \d+\s+semanas/)).toBeVisible();
+  await expect(page.getByText(/El plazo más corto que la app permite es de unas \d+\s+semanas/)).toBeVisible();
   await expect(page.getByRole('button', { name: 'Usar el plazo seguro' })).toHaveCount(0);
   await page.getByRole('button', { name: 'Usar el plazo recomendado' }).click();
   await expect(page.getByText(/Plazo saludable/)).toBeVisible();

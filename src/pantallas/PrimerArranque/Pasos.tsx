@@ -8,7 +8,13 @@ import type { Experto } from '../../ui/AvatarExperto';
 import { Boton } from '../../ui/Boton';
 import { Casilla } from '../../ui/Casilla';
 import { SimboloTandem } from '../../ui/SimboloTandem';
-import { ARCHIVO_NO_VALIDO, COPIA_SIN_PERFIL, problemaDe, type Problema } from '../Perfil/textosDeCopia';
+import {
+  ARCHIVO_NO_VALIDO,
+  COPIA_SIN_PERFIL,
+  NO_SE_PUDO_RESTAURAR,
+  problemaDe,
+  type Problema,
+} from '../Perfil/textosDeCopia';
 import { TITULO_DEL_AVISO, TextoDelAvisoDeSalud } from '../Plan/AvisoDeSalud';
 import { ControlSiNo } from './Controles';
 import { Recuadro, Titulo } from './Piezas';
@@ -100,7 +106,8 @@ export function Bienvenida({ alEmpezar, alRestaurarCopia }: BienvenidaProps) {
       alRestaurarCopia();
     } catch {
       // La restauración va en una sola transacción: si falla, no se ha cambiado nada.
-      setProblema(ARCHIVO_NO_VALIDO);
+      // A este punto solo llega un fallo inesperado: el archivo no válido ya se trata arriba.
+      setProblema(NO_SE_PUDO_RESTAURAR);
     } finally {
       setRestaurando(false);
     }
@@ -237,7 +244,9 @@ export const VOZ: Record<Experto, { saludo: string; presentacion: string; tramo:
   nutricionista: {
     saludo: 'Soy Nuria, tu nutricionista',
     presentacion: 'Me importa que el plan quepa en tu semana real: tu compra, tu tiempo y tus ganas.',
-    tramo: 'Ahora me toca a mí. Cuéntame cómo comes y preparo un plan que quepa en tu semana.',
+    // Texto del redactor (05-revision-de-textos.md, cambio 4): no promete un plan, porque quien ha indicado
+    // una situación que requiere un profesional acaba de leer que la app no le dará cifras de dieta.
+    tramo: 'Ahora me toca a mí. Cuéntame cómo comes: qué te gusta, qué no y cuánto tiempo tienes para cocinar.',
   },
   entrenador: {
     saludo: 'Soy Tomás. Me ocupo de tus entrenos',

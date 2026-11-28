@@ -255,9 +255,14 @@ function porArriba(valor: number, decimales: number): number {
 /** Decimales con los que se escribe un peso corporal. */
 const DECIMALES_DE_PESO = 1;
 
-/** «1 semana», «unas 13 semanas»: las semanas enteras que da el motor, con su singular. */
+/**
+ * «menos de 1 semana», «1 semana», «unas 13 semanas»: un número de semanas con su singular.
+ * Las frases que lo usan dicen «el plazo sería de…» o «es de…», que valen para uno y para varios.
+ */
 function enSemanas(semanas: number): string {
-  return semanas === 1 ? '1 semana' : `unas ${formatearCifra(semanas)} semanas`;
+  if (semanas < 1) return 'menos de 1 semana';
+  const enteras = Math.round(semanas);
+  return enteras === 1 ? '1 semana' : `unas ${formatearCifra(enteras)} semanas`;
 }
 
 interface RespuestaAlPesoDeseadoProps {
@@ -311,7 +316,9 @@ function RespuestaAlPesoDeseado({ pregunta, respuestas, hoy, alCambiar, alIrA }:
 
   if (referencia.objetivo === 'mantener') return null;
   return (
-    <Recuadro estado="nota">Al ritmo recomendado serían {enSemanas(referencia.semanasRecomendadas)}.</Recuadro>
+    <Recuadro estado="nota">
+      Al ritmo recomendado, el plazo sería de {enSemanas(referencia.semanasRecomendadas)}.
+    </Recuadro>
   );
 }
 
@@ -339,7 +346,8 @@ function RespuestaAlPlazo({ respuestas, hoy, alCambiar, alIrA }: RespuestaAlPlaz
           </Boton>
         }
       >
-        Al ritmo recomendado serían {enSemanas(referencia.semanasRecomendadas)}: hasta el {formatearFecha(recomendada)}.
+        Al ritmo recomendado, el plazo sería de {enSemanas(referencia.semanasRecomendadas)}: hasta el{' '}
+        {formatearFecha(recomendada)}.
       </Recuadro>
     );
   }
@@ -400,18 +408,20 @@ function RespuestaAlPlazo({ respuestas, hoy, alCambiar, alIrA }: RespuestaAlPlaz
       >
         Ese plazo es demasiado corto: exige cambiar un {ritmo}&nbsp;% de tu peso cada semana, más de lo que la app
         permite{conRitmoPrudente(respuestas, hoy) ? ' con tu edad o con lo que has indicado sobre tu salud' : ''}. Al
-        ritmo recomendado serían {enSemanas(evaluacion.semanasRecomendadas)}: hasta el {formatearFecha(recomendada)}. El
-        plazo más corto que la app permite son {enSemanas(evaluacion.semanasMinimas)}.
+        ritmo recomendado, el plazo sería de {enSemanas(evaluacion.semanasRecomendadas)}: hasta el{' '}
+        {formatearFecha(recomendada)}.
+        {/* Con ritmo prudente el plazo recomendado y el más corto coinciden: no se repite la misma cifra. */}
+        {evaluacion.semanasMinimas < evaluacion.semanasRecomendadas &&
+          ` El plazo más corto que la app permite es de ${enSemanas(evaluacion.semanasMinimas)}.`}
       </Recuadro>
     );
   }
 
   const verbo = evaluacion.objetivo === 'perder-grasa' ? 'Perder' : 'Ganar';
   const kilos = formatearCifra(Math.abs(evaluacion.kgTotales), 1);
-  const semanas = formatearCifra(plazo.semanas, plazo.semanas < 1 ? 1 : 0);
   return (
     <Recuadro estado="bien">
-      Plazo saludable. {verbo} {kilos}&nbsp;kg en unas {semanas}&nbsp;semanas supone un {ritmo}&nbsp;% de tu peso cada
+      Plazo saludable. {verbo} {kilos}&nbsp;kg en {enSemanas(plazo.semanas)} supone un {ritmo}&nbsp;% de tu peso cada
       semana.
     </Recuadro>
   );

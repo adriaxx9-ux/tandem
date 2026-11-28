@@ -14,6 +14,20 @@ import { iniciarTema } from './ui/tema';
 // La app se actualiza sola cuando hay una versión nueva publicada.
 registerSW({ immediate: true });
 
+// Se ha medido que, al publicarse una versión nueva, el service worker se actualiza en segundo plano
+// pero la página abierta puede quedarse en la antigua hasta la siguiente apertura. Por eso se recarga
+// de forma explícita cuando cambia el service worker que la controla. Solo si ya había uno (no en la
+// primera instalación) y una sola vez, para no entrar en un bucle de recargas.
+if ('serviceWorker' in navigator) {
+  const yaHabiaVersion = navigator.serviceWorker.controller !== null;
+  let recargando = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!yaHabiaVersion || recargando) return;
+    recargando = true;
+    window.location.reload();
+  });
+}
+
 // Preferencias de interfaz guardadas en el dispositivo, aplicadas antes de pintar:
 // tema (oscuro por defecto), movimiento (y lectura de sus tokens) y sonido.
 iniciarTema();

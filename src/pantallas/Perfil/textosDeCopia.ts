@@ -29,6 +29,13 @@ export const COPIA_SIN_PERFIL: Problema = {
   cuerpo: 'Es una copia válida, pero se hizo antes de terminar el cuestionario. No se ha cambiado nada.',
 };
 
+// Texto del redactor (05-revision-de-textos.md, cambio 1): el archivo ya se había validado,
+// así que el fallo no es del archivo y no hay que invitar a desecharlo.
+export const NO_SE_PUDO_RESTAURAR: Problema = {
+  titulo: 'No se ha podido restaurar la copia',
+  cuerpo: 'No se ha cambiado nada: tus datos siguen como estaban. Inténtalo de nuevo.',
+};
+
 export function problemaDe(motivo: MotivoDeRechazo): Problema {
   return motivo === 'version-no-compatible' ? VERSION_MAS_NUEVA : ARCHIVO_NO_VALIDO;
 }
