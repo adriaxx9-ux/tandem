@@ -17,6 +17,9 @@ import {
   VERSION_COPIA,
 } from './copia';
 import { PERFIL_DE_PRUEBA } from './perfilDePrueba';
+import { registrarAgua } from './registro/agua';
+import { registrarCambio } from './registro/cambios';
+import { registrarComida } from './registro/comidas';
 
 let contador = 0;
 /** Cada prueba usa su propia base para que no compartan datos. */
@@ -251,6 +254,186 @@ describe('importar', () => {
 
     expect(lectura).toEqual({ ok: false, motivo: 'datos-no-validos' });
     expect((await crearCopia(base, AHORA)).datos).toEqual(antes);
+  });
+});
+
+describe('copia de la versión 2: registro diario', () => {
+  const DIA = '2026-11-27';
+
+  async function baseConTodo(): Promise<BaseTandem> {
+    const base = await baseConDatos();
+    const comida = await registrarComida(
+      {
+        fecha: DIA,
+        comida: 0,
+        momento: 'desayuno',
+        estado: 'con-cambios',
+        alimentos: [
+          {
+            origen: 'base',
+            alimentoId: 'apio',
+            nombre: 'Apio',
+            gramos: 120,
+            por100g: { kcal: 14, proteinaG: 0.69, grasaG: 0.17, carbohidratosG: 2.97 },
+          },
+        ],
+        estimacion: null,
+        aproximada: false,
+        fuente: 'usuario',
+      },
+      base,
+    );
+    const fuera = await registrarComida(
+      {
+        fecha: DIA,
+        comida: 1,
+        momento: 'comida',
+        estado: 'fuera',
+        alimentos: [],
+        estimacion: { kcal: 850, proteinaG: 30 },
+        aproximada: true,
+        fuente: 'usuario',
+        nota: 'Menú del día',
+      },
+      base,
+    );
+    const agua = await registrarAgua({ fecha: DIA, hora: '09:15', ml: 330 }, base);
+    const cambio = await registrarCambio(
+      {
+        fecha: DIA,
+        planInicio: '2026-11-23',
+        planSemilla: 20261123,
+        comida: 0,
+        momento: 'desayuno',
+        cambio: { tipo: 'comida', semilla: 20261124 },
+        resultado: {
+          comidas: [{ momento: 'desayuno', componentes: [{ alimentoId: 'apio', papel: 'verdura', contexto: 'ligero', gramos: 100 }] }],
+        },
+      },
+      base,
+    );
+    if (!comida.ok || !fuera.ok || !agua.ok || !cambio.ok) throw new Error('no se pudo preparar la base');
+    return base;
+  }
+
+  /** Una copia de la versión 1 tal como la escribía la app de la Fase 1. */
+  function textoDeCopiaV1(): string {
+    return JSON.stringify({
+      formato: 'tandem-copia',
+      version: 1,
+      creada: '2026-11-20T08:00:00.000Z',
+      datos: {
+        perfil: { perfil: PERFIL_DE_PRUEBA, actualizado: '2026-11-20T07:59:00.000Z' },
+        ajustes: [{ clave: 'tema', valor: 'claro' }],
+        borradores: [],
+      },
+    });
+  }
+
+  it('ida y vuelta con datos en todas las tablas', async () => {
+    const origen = await baseConTodo();
+    const copia = await crearCopia(origen, AHORA);
+    expect(copia.version).toBe(2);
+    expect(copia.datos.comidasRegistradas).toHaveLength(2);
+    expect(copia.datos.agua).toHaveLength(1);
+    expect(copia.datos.cambiosDeDieta).toHaveLength(1);
+
+    const lectura = leerCopia(serializarCopia(copia));
+    expect(lectura.ok).toBe(true);
+    if (!lectura.ok) return;
+    expect(lectura.versionDelArchivo).toBe(2);
+
+    const destino = baseNueva();
+    await restaurarCopia(destino, lectura.copia);
+    expect((await crearCopia(destino, AHORA)).datos).toEqual(copia.datos);
+    // Se conservan los identificadores (el orden de los cambios del menú depende de ellos)…
+    expect(await destino.cambiosDeDieta.toArray()).toEqual(await origen.cambiosDeDieta.toArray());
+    // …y lo que se registre después no pisa nada de lo restaurado.
+    const nuevo = await registrarAgua({ fecha: DIA, hora: '20:00', ml: 250 }, destino);
+    expect(nuevo.ok && nuevo.valor.id).toBeGreaterThan(copia.datos.agua[0]!.id);
+    expect(await destino.agua.count()).toBe(2);
+  });
+
+  it('restaurar una copia de la versión 1 sobre una base con registro: entra lo de la copia y las tablas nuevas quedan vacías', async () => {
+    const destino = await baseConTodo();
+    const lectura = leerCopia(textoDeCopiaV1());
+    expect(lectura.ok).toBe(true);
+    if (!lectura.ok) return;
+    expect(lectura.versionDelArchivo).toBe(1);
+    expect(lectura.copia.version).toBe(2);
+    expect(lectura.copia.creada).toBe('2026-11-20T08:00:00.000Z');
+
+    await restaurarCopia(destino, lectura.copia);
+
+    expect(await leerPerfil(destino)).toEqual(PERFIL_DE_PRUEBA);
+    expect(await destino.ajustes.toArray()).toEqual([{ clave: 'tema', valor: 'claro' }]);
+    expect(await destino.borradores.count()).toBe(0);
+    expect(await destino.comidasRegistradas.count()).toBe(0);
+    expect(await destino.agua.count()).toBe(0);
+    expect(await destino.cambiosDeDieta.count()).toBe(0);
+  });
+
+  it('importar una copia de la versión 1 desde un archivo anota su fecha como última copia', async () => {
+    const destino = baseNueva();
+    const lectura = await importarCopia(destino, textoDeCopiaV1());
+    expect(lectura.ok).toBe(true);
+    expect(await leerAjuste(AJUSTE_ULTIMA_COPIA, destino)).toBe('2026-11-20');
+  });
+
+  it('una copia de la versión 1 con un dato imposible se rechaza y no toca nada', async () => {
+    const base = await baseConTodo();
+    const antes = (await crearCopia(base, AHORA)).datos;
+    const mala = JSON.parse(textoDeCopiaV1()) as { datos: { perfil: { perfil: { pesoKg: number } } } };
+    mala.datos.perfil.perfil.pesoKg = -3;
+    expect(await importarCopia(base, JSON.stringify(mala))).toEqual({ ok: false, motivo: 'datos-no-validos' });
+    expect((await crearCopia(base, AHORA)).datos).toEqual(antes);
+  });
+
+  it('una copia de la versión 3 o posterior se rechaza como «más nueva»', async () => {
+    const copia = await crearCopia(await baseConTodo(), AHORA);
+    expect(leerCopia(JSON.stringify({ ...copia, version: 3 }))).toEqual({ ok: false, motivo: 'version-no-compatible' });
+  });
+
+  it('una copia de la versión 2 sin las tablas nuevas no es válida (no se confunde con una de la 1)', async () => {
+    const copia = await crearCopia(await baseConDatos(), AHORA);
+    const { comidasRegistradas: _c, agua: _a, cambiosDeDieta: _d, ...soloV1 } = copia.datos;
+    expect(leerCopia(JSON.stringify({ ...copia, datos: soloV1 }))).toEqual({ ok: false, motivo: 'datos-no-validos' });
+  });
+
+  it('rechaza filas con el mismo identificador (al restaurar se pisarían) y una comida registrada dos veces', async () => {
+    const copia = await crearCopia(await baseConTodo(), AHORA);
+    const aguaRepetida = { ...copia, datos: { ...copia.datos, agua: [copia.datos.agua[0]!, copia.datos.agua[0]!] } };
+    expect(leerCopia(JSON.stringify(aguaRepetida))).toEqual({ ok: false, motivo: 'datos-no-validos' });
+
+    const [primera] = copia.datos.comidasRegistradas;
+    const dosVeces = { ...copia, datos: { ...copia.datos, comidasRegistradas: [primera!, { ...primera!, id: 999 }] } };
+    expect(leerCopia(JSON.stringify(dosVeces))).toEqual({ ok: false, motivo: 'datos-no-validos' });
+  });
+
+  it('rechaza un registro imposible dentro de la copia', async () => {
+    const copia = JSON.parse(serializarCopia(await crearCopia(await baseConTodo(), AHORA))) as {
+      datos: { agua: Array<{ ml: number }>; comidasRegistradas: Array<{ aproximada: boolean }> };
+    };
+    const mucha = structuredClone(copia);
+    mucha.datos.agua[0]!.ml = 50_000;
+    expect(leerCopia(JSON.stringify(mucha))).toEqual({ ok: false, motivo: 'datos-no-validos' });
+    // Una estimación que dice no ser aproximada.
+    const exacta = structuredClone(copia);
+    exacta.datos.comidasRegistradas[1]!.aproximada = false;
+    expect(leerCopia(JSON.stringify(exacta))).toEqual({ ok: false, motivo: 'datos-no-validos' });
+  });
+
+  it('si la restauración falla a medias, ninguna tabla cambia, tampoco las nuevas', async () => {
+    const destino = await baseConTodo();
+    const antes = (await crearCopia(destino, AHORA)).datos;
+    const copia = await crearCopia(baseNueva(), AHORA);
+    // Un cambio con un identificador que IndexedDB no admite como clave no se puede guardar: falla en
+    // la última tabla, después de vaciarlas todas y de escribir las demás.
+    const rota = { ...copia, datos: { ...copia.datos, cambiosDeDieta: [{ id: { no: 'es una clave' } }] } } as unknown as typeof copia;
+
+    await expect(restaurarCopia(destino, rota)).rejects.toThrow();
+
+    expect((await crearCopia(destino, AHORA)).datos).toEqual(antes);
   });
 });
 

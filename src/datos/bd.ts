@@ -4,6 +4,10 @@
  */
 import Dexie, { type EntityTable } from 'dexie';
 import type { Perfil } from './perfil';
+// Solo tipos: `import type` se borra al compilar, así que Zod no entra en el arranque de la app.
+import type { FilaAgua, FilaCambioDeDieta, FilaComidaRegistrada } from './registro/esquemas';
+
+export type { FilaAgua, FilaCambioDeDieta, FilaComidaRegistrada };
 
 export interface FilaPerfil {
   /** Solo hay un perfil: el del propietario. */
@@ -29,16 +33,43 @@ export class BaseTandem extends Dexie {
   perfil!: EntityTable<FilaPerfil, 'id'>;
   ajustes!: EntityTable<FilaAjuste, 'clave'>;
   borradores!: EntityTable<FilaBorrador, 'id'>;
+  /** Versión 2. Lo comido en cada comida del día (una fila por comida del plan, más los extras). */
+  comidasRegistradas!: EntityTable<FilaComidaRegistrada, 'id'>;
+  /** Versión 2. Cada vaso o botella de agua, con su hora. */
+  agua!: EntityTable<FilaAgua, 'id'>;
+  /** Versión 2. Cambios hechos al menú del plan (alimento o comida sustituidos), en el orden en que se hicieron. */
+  cambiosDeDieta!: EntityTable<FilaCambioDeDieta, 'id'>;
 
   constructor(nombre = 'tandem') {
     super(nombre);
+    // Versión 1: NO SE TOCA NUNCA. Es la que tiene el propietario en su iPhone; Dexie la necesita
+    // tal cual para saber de dónde parte la migración.
     this.version(1).stores({
       perfil: 'id',
       ajustes: 'clave',
       borradores: 'id',
     });
+    // Versión 2 (Fase 2): solo añade tablas. Las de la versión 1 se repiten igual, sin cambiar
+    // claves ni índices, y no hay función de migración: Dexie crea las tablas nuevas vacías y no
+    // lee ni reescribe las antiguas. Diseño en docs/datos-registro.md.
+    this.version(2).stores({
+      perfil: 'id',
+      ajustes: 'clave',
+      borradores: 'id',
+      // Consultas: un día (`fecha`), una semana o un mes (`fecha` entre dos días) y la fila de una
+      // comida concreta del plan (`[fecha+comida]`). Los extras llevan `comida: null`, que IndexedDB
+      // no indexa: se encuentran por `fecha`.
+      comidasRegistradas: '++id, fecha, [fecha+comida]',
+      agua: '++id, fecha',
+      // `planInicio` identifica el bloque de cuatro semanas: sirve para descartar de una vez los
+      // cambios de un plan que ya no se usa.
+      cambiosDeDieta: '++id, fecha, planInicio',
+    });
   }
 }
+
+/** Versión actual del esquema de la base. */
+export const VERSION_DE_LA_BASE = 2;
 
 export const bd = new BaseTandem();
 

@@ -42,6 +42,10 @@ El propietario se fue después, pidiendo no parar de trabajar hasta la renovaci�
   - Decisiones del agente: el mes se cuenta en bloques de 28 días desde el lunes de la semana en que se fijó el objetivo, y la semilla sale de ese día, para que el menú no cambie al abrir la pantalla.
   - Lo que echa en falta en el motor: un motivo estructurado cuando faltan alimentos (hoy lee un texto libre), qué alergia o gusto deja una comida sin alimentos, y que `equivalentes` devuelva los gramos. Se resuelve cuando el revisor diga qué cambia del motor.
   - Textos nuevos para el redactor en `src/pantallas/Dieta/textosDeDieta.ts`. Capturas en la carpeta auxiliar `scratchpad\dieta`.
+- 14:19 (hora leída). Publicado el commit `c01ba29` con las pantallas de Dieta ocultas; GitHub sin errores y la página pública sirve el mismo script de siempre. Lanzado el agente `datos` con Opus para el registro diario: versión 2 de la base (comidas registradas, agua, cambios del plan), migración desde la versión 1 sin perder datos, copia de seguridad versión 2 que sigue restaurando las de la versión 1, y totales del día. Sin conectar a pantallas. **La migración afecta a los datos reales del propietario: no se publica sin verificarla a fondo.**
+- 14:27 (hora leída). El agente de registro lleva ocho minutos y todavía no ha escrito en `src/datos/`. Nada que integrar.
+- 14:47 (hora leída). El agente de registro sigue activo (última escritura a las 14:44). Ya ha añadido la versión 2 a `bd.ts` sin tocar la definición de la versión 1. Nada que integrar.
+- 14:55 (hora leída). El agente de registro se paró por un corte de red justo antes de escribir la prueba de migración. Reanudado con SendMessage.
 
 ### Siguiente (actualizado a las 13:26)
 1. A partir de las 18:00, con Fable: revisión científica del motor de dietas (`docs/motor-dieta.md`, apartado 14), de los 45 casos dudosos de la base de ejercicios y de los textos de salud pendientes del redactor (S1 a S13).
