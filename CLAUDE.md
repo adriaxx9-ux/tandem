@@ -48,6 +48,7 @@ PWA instalable en iPhone, de uso personal y exclusivo del propietario. Reúne do
 ## Estructura
 
 - `src/motor/` — motor de planificación: código puro, sin React ni red, con pruebas junto a cada archivo (`*.test.ts`).
+- `src/motor/dieta/` — generador de menús (día, semana, mes), cambios y lista de la compra. No importa nada de `src/datos/`: el catálogo de alimentos entra como parámetro. Determinista: la variedad sale de una semilla. Diseño y lista para el revisor en `docs/motor-dieta.md`.
 - `src/datos/` — almacenamiento local, bases de datos incluidas, copia de seguridad.
 - `src/ia/` — conectores, instrucciones de los expertos, memoria, validación, control de gasto.
 - `src/ui/` — componentes del sistema de diseño.

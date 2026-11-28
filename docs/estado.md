@@ -20,6 +20,22 @@ Tres agentes lanzados hacia las 12:40, los tres con Opus. **Nada de lo que produ
 
 El propietario se fue después, pidiendo no parar de trabajar hasta la renovación del cupo, y pasó la sesión principal a Opus 5.5 (ya no gasta cupo de Fable). Reanudación periódica a los minutos 17, 37 y 57 de cada hora, que se cancela sola a partir de las 18:30; la de las 18:07 sigue programada.
 
+**13:06 (hora leída). Publicado el commit `20940b0`** con el cierre de la Fase 1 y la base de ejercicios. Comprobado antes de subir: tipos sin errores, 223 pruebas unitarias más 51 de ejercicios, compilación sin avisos y 18 de 18 de extremo a extremo; GitHub publicó y sirve el mismo script que la compilación local.
+- Frontend: 23 cambios de texto más (sin tocar los de salud; el 10 choca con el revisor y el 28 es del director de arte), los seis fallos menores de QA y 8 pruebas de extremo a extremo nuevas, que confirman que «Reintentar», la espera de 10 s y la barrera de errores funcionan. Desviación: no guarda el borrador al ocultarse la página porque en WebKit esa escritura no termina; queda una carrera de milisegundos que solo cerraría `localStorage`, contra la regla de datos en IndexedDB (decisión pendiente). Textos nuevos suyos sin validar: aviso de fecha lejana y botón de Hoy sin plan. No visto en tema claro.
+- Ejercicios: 198, sin imágenes (licencia no clara; ver `docs/licencias.md`). 45 casos dudosos para el revisor científico en `herramientas/ejercicios/seleccion.txt`. La app todavía no la usa.
+- Sin subir: `src/motor/dieta/`, el agente sigue trabajando y tiene pruebas fallando.
+- 13:07 (hora leída). El agente del motor de dietas sigue activo; nada que integrar.
+- 13:26 (hora leída). **Motor de dietas entregado y comprobado**: tipos sin errores, 351 pruebas en 23 archivos (77 del motor), compilación sin avisos. La app no lo importa: el archivo compilado es idéntico al que pasó las 18 pruebas de extremo a extremo, así que no se repitieron. Se sube al repositorio pero el usuario no ve nada nuevo.
+  - Qué hace: plantillas de 2 a 6 comidas, generador de día, semana y mes con 126 alimentos de la base, restricciones duras (alérgenos, dieta, «no me gusta»), variedad, sustituir alimento o comida, reajustar el día y lista de la compra. Un mes tarda unos 50 ms en el PC.
+  - Cobertura: los 65 perfiles habituales probados tienen plan; de 80 combinaciones al azar, incluidas muy restrictivas, 59 (74 %). Los veganos y vegetarianos estrictos con mucha proteína suelen quedarse sin plan porque la base no tiene seitán, soja texturizada, yogur de soja ni proteína en polvo.
+  - Todo es criterio propio sin revisar: márgenes del día y de la comida, reparto de calorías entre comidas, tamaños de ración, clasificación de coste y tiempo de cocina. Lista de 13 puntos para el revisor científico en `docs/motor-dieta.md`, apartado 14. **No se enseña al usuario hasta que la apruebe.**
+  - Sin verificar: que los menús parezcan aceptables a una persona (pueden salir combinaciones raras, como mejillones con edamame), el rendimiento en un iPhone.
+
+### Siguiente (actualizado a las 13:26)
+1. A partir de las 18:00, con Fable: revisión científica del motor de dietas (`docs/motor-dieta.md`, apartado 14), de los 45 casos dudosos de la base de ejercicios y de los textos de salud pendientes del redactor (S1 a S13).
+2. Con el visto bueno: pantallas de la Fase 2 (Dieta).
+3. Decidir con el propietario si se añaden alimentos que faltan (merluza, jamón serrano, queso de Burgos, seitán, soja texturizada…) desde BEDCA u Open Food Facts.
+
 Al recibir cada informe: ejecutar tipos, pruebas unitarias, compilación y pruebas de extremo a extremo antes de dar nada por bueno; el motor de dietas y la base de ejercicios no se enseñan al usuario hasta que los vea el revisor científico (con Fable, a partir de las 18:00). La reanudación de las 18:07 sigue programada.
 
 ## Resumen para el propietario

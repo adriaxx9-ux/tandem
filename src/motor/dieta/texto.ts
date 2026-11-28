@@ -1,0 +1,139 @@
+/**
+ * Comparar lo que el usuario escribe (alergias, lo que le gusta y lo que no) con los
+ * alimentos de la base. Criterio conservador: ante la duda, el alimento coincide.
+ * Para alergias y para lo que no gusta, coincidir significa quedar fuera del plan.
+ */
+import type { AlimentoDelMotor } from './tipos';
+
+/** Minúsculas, sin tildes ni diéresis (la ñ queda como n), solo letras y números separados por un espacio. */
+export function normalizar(texto: string): string {
+  return texto
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+}
+
+/** Singular quitando la -s: "kiwis" → "kiwi", "legumbres" → "legumbre". */
+function sinS(palabra: string): string {
+  return palabra.length > 3 && palabra.endsWith('s') ? palabra.slice(0, -1) : palabra;
+}
+
+/** Singular quitando -es, o -ces por -z: "azules" → "azul", "nueces" → "nuez". */
+function sinEs(palabra: string): string {
+  if (palabra.length > 4 && palabra.endsWith('ces')) return `${palabra.slice(0, -3)}z`;
+  if (palabra.length > 4 && palabra.endsWith('es')) return palabra.slice(0, -2);
+  return sinS(palabra);
+}
+
+/** Hasta este número de palabras se prueban todas las combinaciones de singulares (3^4 = 81 formas). */
+const PALABRAS_PARA_COMBINAR = 4;
+
+/**
+ * Formas de una frase que se buscan: tal cual y con cada palabra en singular de las dos
+ * maneras posibles (no se sabe cuál es la buena, así que se prueban las dos).
+ */
+export function variantes(texto: string): string[] {
+  const palabras = normalizar(texto).split(' ').filter((p) => p !== '');
+  if (palabras.length === 0) return [];
+  // Todas las combinaciones si son pocas palabras; con muchas, solo las tres formas uniformes.
+  if (palabras.length > PALABRAS_PARA_COMBINAR) {
+    return [...new Set([palabras, palabras.map(sinS), palabras.map(sinEs)].map((p) => p.join(' ')))];
+  }
+  let formas: string[][] = [[]];
+  for (const p of palabras) {
+    const opciones = [...new Set([p, sinS(p), sinEs(p)])];
+    formas = formas.flatMap((f) => opciones.map((o) => [...f, o]));
+  }
+  return [...new Set(formas.map((f) => f.join(' ')))];
+}
+
+/**
+ * Palabras de grupo: lo que el usuario puede escribir y no aparece en el nombre de los
+ * alimentos ("marisco", "pescado azul", "legumbres"…). Cada una se traduce a alérgenos,
+ * categorías o comienzos de identificador. Las claves van normalizadas y en singular.
+ * Clasificación propia, sin revisar: ver docs/motor-dieta.md.
+ */
+interface Grupo {
+  alergenos?: readonly string[];
+  categorias?: readonly string[];
+  /** Comienzos de identificador ("salmon" cubre "salmon-crudo" y "salmon-ahumado"). */
+  ids?: readonly string[];
+}
+
+const PESCADO_AZUL = ['salmon', 'atun', 'bonito', 'caballa', 'sardina', 'boqueron', 'anchoa', 'trucha', 'pez-espada'];
+const PESCADO_BLANCO = ['bacalao', 'abadejo', 'lenguado', 'rape', 'rodaballo'];
+const CERDO = ['cerdo', 'beicon', 'salami', 'mortadela', 'salchicha', 'jamon', 'manteca-de-cerdo'];
+
+export const GRUPOS_DE_TEXTO: Readonly<Record<string, Grupo>> = {
+  gluten: { alergenos: ['gluten'] },
+  trigo: { alergenos: ['gluten'] },
+  celiaco: { alergenos: ['gluten'] },
+  celiaquia: { alergenos: ['gluten'] },
+  crustaceo: { alergenos: ['crustaceos'] },
+  marisco: { alergenos: ['crustaceos', 'moluscos'] },
+  molusco: { alergenos: ['moluscos'] },
+  huevo: { alergenos: ['huevo'] },
+  pescado: { alergenos: ['pescado'] },
+  'pescado azul': { ids: PESCADO_AZUL },
+  'pescado blanco': { ids: PESCADO_BLANCO },
+  cacahuete: { alergenos: ['cacahuete'] },
+  mani: { alergenos: ['cacahuete'] },
+  soja: { alergenos: ['soja'] },
+  leche: { alergenos: ['leche'] },
+  lactosa: { alergenos: ['leche'] },
+  lacteo: { alergenos: ['leche'] },
+  'fruto seco': { alergenos: ['frutos-secos'], categorias: ['frutos-secos'] },
+  apio: { alergenos: ['apio'] },
+  mostaza: { alergenos: ['mostaza'] },
+  sesamo: { alergenos: ['sesamo'] },
+  sulfito: { alergenos: ['sulfitos'] },
+  altramuz: { alergenos: ['altramuces'] },
+  carne: { categorias: ['carnes'] },
+  'carne roja': { ids: ['ternera', 'cordero', ...CERDO] },
+  cerdo: { ids: CERDO },
+  porcino: { ids: CERDO },
+  casqueria: { ids: ['pollo-higado', 'ternera-higado'] },
+  viscera: { ids: ['pollo-higado', 'ternera-higado'] },
+  legumbre: { categorias: ['legumbres'], ids: ['edamame', 'guisantes', 'habas'] },
+  verdura: { categorias: ['verduras'] },
+  hortaliza: { categorias: ['verduras'] },
+  fruta: { categorias: ['frutas'] },
+};
+
+function gruposDe(texto: string): Grupo[] {
+  return variantes(texto)
+    .map((forma) => GRUPOS_DE_TEXTO[forma])
+    .filter((grupo): grupo is Grupo => grupo !== undefined);
+}
+
+/** Una frase muy corta solo coincide con palabras enteras; si no, "te" encontraría "aguacate". */
+const LONGITUD_MINIMA_PARA_SUBCADENA = 3;
+
+function contiene(donde: string, forma: string): boolean {
+  if (forma.length >= LONGITUD_MINIMA_PARA_SUBCADENA) return donde.includes(forma);
+  return ` ${donde} `.includes(` ${forma} `);
+}
+
+/**
+ * Indica si un texto del usuario se refiere a este alimento. Coincide si:
+ * - el texto es un alérgeno que el alimento declara (por ejemplo, "soja");
+ * - el nombre o el identificador del alimento contienen el texto, ignorando mayúsculas,
+ *   tildes y plurales ("kiwis" coincide con "Kiwi"; "pollo" también con "repollo",
+ *   y es a propósito: sobra excluir de más);
+ * - el texto es una palabra de grupo que abarca al alimento ("marisco", "legumbres").
+ */
+export function coincide(alimento: AlimentoDelMotor, texto: string): boolean {
+  if (alimento.alergenos.includes(texto.trim())) return true;
+  const nombre = normalizar(alimento.nombre);
+  const id = normalizar(alimento.id);
+  const formas = variantes(texto);
+  if (formas.some((forma) => contiene(nombre, forma) || contiene(id, forma))) return true;
+  return gruposDe(texto).some(
+    (grupo) =>
+      grupo.alergenos?.some((a) => alimento.alergenos.includes(a)) === true ||
+      grupo.categorias?.includes(alimento.categoria) === true ||
+      grupo.ids?.some((comienzo) => alimento.id.startsWith(comienzo)) === true,
+  );
+}
