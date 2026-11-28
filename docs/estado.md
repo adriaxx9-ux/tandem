@@ -2,15 +2,17 @@
 
 Documento vivo. Lo actualiza el director de proyecto al final de cada tramo de trabajo, sobre todo cuando trabaja sin el propietario delante. Lo que aquí figure como hecho debe haberse comprobado; lo no comprobado va en su apartado.
 
-Última actualización: 28 de noviembre de 2026, 03:19 (hora leída del reloj del PC). Las demás horas de esta noche son aproximadas salvo que se diga lo contrario.
+Última actualización: 28 de noviembre de 2026, 03:32 (hora leída del reloj del PC). Las demás horas de esta noche son aproximadas salvo que se diga lo contrario.
 
 ## Resumen para el propietario
 
-La Fase 1 está publicada en https://adriaxx9-ux.github.io/tandem/, con las correcciones de QA y del revisor científico (commit `e234211`, publicado a las 03:17 del 28 de noviembre).
+La Fase 1 está publicada en https://adriaxx9-ux.github.io/tandem/, con las correcciones de QA y del revisor científico y los primeros cambios del redactor (commit `08d08bd`, publicado a las 03:31 del 28 de noviembre).
 
 **Lo primero al abrir la app en el iPhone:** es probable que la primera vez sigas viendo la versión antigua (la pantalla «Sistema de diseño»). Si pasa, cierra la app del todo y vuelve a abrirla: a la segunda debería arrancar por la bienvenida de Tándem, con los botones «Empezar» y «Tengo una copia de seguridad». Lo he medido en el navegador de este PC, que tenía guardada la versión de la Fase 0: la versión nueva se descargó en segundo plano, la página abierta no se recargó sola y la siguiente apertura ya mostró la nueva. No lo he podido comprobar en un iPhone, donde puede tardar más o pedir cerrar la app desde el selector de apps.
 
-La fase aún no está cerrada: falta tu prueba en el iPhone y la validación de los textos nuevos por el redactor.
+Esto debería pasar solo esta vez. La versión publicada a las 03:31 ya lleva una recarga explícita al actualizarse, y en una prueba local (de una compilación a otra, en el navegador de este PC) bastó una sola apertura: la página abrió con la versión anterior y unos segundos después se recargó sola en la nueva. Tu iPhone tiene todavía la versión de la Fase 0, que no lleva ese código; por eso esta actualización concreta sigue necesitando la segunda apertura. Efecto que notarás en las siguientes: al abrir tras una publicación, la app puede recargarse sola a los pocos segundos.
+
+La fase aún no está cerrada: falta tu prueba en el iPhone y aplicar el resto de la revisión de textos del redactor.
 
 ## Fase en curso: 1 (Motor y perfil)
 
@@ -29,9 +31,16 @@ La fase aún no está cerrada: falta tu prueba en el iPhone y la validación de 
 - Textos nuevos escritos por el frontend y por el director de proyecto, sin validar por el redactor (lista en el informe del frontend; los del director están en `src/pantallas/Perfil/textosDeCopia.ts`).
 
 ### En curso
-- Agente `redactor-ux`: revisión de los textos de la Fase 1. Lanzado hacia las 03:19. Solo entrega un documento (`docs/diseno/05-revision-de-textos.md`); no toca el código. Sin entregar al escribir esto.
+Nada. No hay agentes trabajando.
+
+### Revisión de textos del redactor (entregada antes de las 03:25)
+Documento: `docs/diseno/05-revision-de-textos.md`. Veredicto: los textos suenan a una sola app; el problema es de coherencia, el mismo concepto con dos o tres nombres. Propone 42 cambios: 29 de textos normales (5 de prioridad alta, 17 media, 7 baja) y 13 que tocan textos de salud.
+- Aplicados y publicados a las 03:31: los cambios 1, 2, 4 y 5 de prioridad alta (fallo al restaurar una copia, aviso de fallo de lectura, frase con que la nutricionista abre su tramo, aviso de datos ilegibles) y la gramática de los plazos (S2: singular, «menos de 1 semana» y no repetir la cifra cuando el plazo recomendado y el más corto coinciden).
+- SIN APLICAR: el cambio 3 de prioridad alta (estados vacíos de las pestañas: «Todavía no disponible»), los 24 de prioridad media y baja, y 12 de los 13 de salud, que necesitan el visto bueno del revisor científico. La reformulación de los plazos (S2) se aplicó sin ese visto bueno porque no cambia lo que se afirma; el revisor debe confirmarlo.
+- Observaciones suyas sin resolver: «Plazo saludable» es un veredicto de salud y el motor solo comprueba que no se supera su máximo; la pantalla sin plan dice «puedes revisar tus respuestas» sin decir dónde; cifras escritas a mano en textos (el 10 % de error, el rango 10-35 %, «dos semanas seguidas», los tramos de actividad y experiencia, que además se solapan); y cinco erratas en su propia guía `04`.
 
 ### Terminado
+- Agente `redactor-ux`: entregado.
 - Agente `revisor-cientifico`, tercera pasada: entregada antes de las 02:39. Licencia de USDA confirmada y anotada en `docs/licencias.md`. Sus ocho cambios están aplicados y publicados.
 - Agente `qa`: revisión de la Fase 1, entregada hacia las 02:50. Veredicto «apta con reservas». Sus seis fallos importantes están arreglados y publicados (detalle más abajo).
 
@@ -49,9 +58,9 @@ Veredicto general: nada de lo publicado es incorrecto ni peligroso; N1 y N4 apro
 Para la Fase 3: quien responde sí a `requiereProfesional` no debe recibir tampoco un plan de entrenamiento sin criterio profesional (embarazo, insuficiencia cardiaca). Los niveles de experiencia (6 meses, 2 años) están sin verificar y hay que revisarlos entonces.
 
 ### Siguiente
-1. Recibir el documento del redactor y aplicar sus cambios de texto (los que afecten a textos de salud, solo con el visto bueno del revisor científico); actualizar las pruebas de extremo a extremo que busquen esos textos; publicar.
-2. Hacer explícita la recarga cuando cambie el service worker y comprobar con esa misma publicación si la app se actualiza a la primera.
-3. Los siete fallos menores de QA sin arreglar y lo que está escrito pero sin probar (reintentar, espera de 10 s, barrera de errores).
+1. Aplicar el resto de la revisión del redactor: primero el cambio 3 y los de prioridad media; los de salud, tras pasarlos por el revisor científico. Actualizar las pruebas de extremo a extremo que busquen esos textos.
+2. Los siete fallos menores de QA sin arreglar y lo que está escrito pero sin probar (reintentar, espera de 10 s, barrera de errores).
+3. Pedir al revisor científico que vea la decisión de fijar el ritmo del plan el día del cuestionario y la reformulación de los plazos.
 3. Fase 2: revisión científica de raciones, dietas y alérgenos de la base de alimentos (72 casos dudosos); generador de menús en el motor.
 4. Agente de ejercicios (Fase 3) sobre `datos-crudos/free-exercise-db/`, cuando haya cupo.
 
@@ -67,6 +76,7 @@ Para la Fase 3: quien responde sí a `requiereProfesional` no debe recibir tampo
 - Sin respuesta todavía: azul hielo para el agua y modo sesión siempre en oscuro (se mantienen).
 
 ## Decisiones tomadas sin el propietario
+- 28 de noviembre, 03:32. Parar el trabajo de esta noche y dejar una sola reanudación para las 18:07. El propietario pidió trabajar toda la noche y sin hora de fin; esto se aparta de lo que pidió. Motivo: quedan 11 puntos del cupo semanal de Fable hasta las 18:00, el último ciclo completo (revisión, arreglos, pruebas y publicación) gastó 4, y un ciclo interrumpido por falta de cupo dejaría cambios sin probar ni subir. Las reanudaciones sin tarea también gastan. Así quedan unos 11 puntos para lo que salga de la prueba en el iPhone. Se deshace pidiéndolo en la sesión: basta volver a programar la reanudación periódica.
 - 28 de noviembre, hacia las 03:19. Espaciar la reanudación automática de 20 minutos a una hora. El propietario eligió que no tuviera hora de fin y eso se mantiene; solo cambia la frecuencia. Motivo: queda un 15 % del cupo semanal de Fable hasta las 18:00, no cabe otra tanda grande de trabajo y las reanudaciones sin tarea también gastan. Se deshace creando otra vez la de cada 20 minutos.
 - 28 de noviembre, hacia las 03:19. No lanzar esta noche el agente de ejercicios (Fase 3) ni empezar el generador de menús (Fase 2): se deja para cuando se renueve el cupo, y así queda margen para lo que salga de la prueba en el iPhone.
 - 28 de noviembre, hacia las 03:00. Para arreglar el fallo de las calorías que cambiaban cada día, el ritmo del plan se fija el día en que se calcula y no se mueve hasta que se repita el cuestionario. QA pidió que lo decidieran el director de proyecto y el revisor científico; el revisor no lo ha visto todavía. Es la opción más prudente (nunca aumenta el déficit sola), pero el plan tampoco se adapta al progreso hasta que exista el recálculo semanal de la Fase 4.
@@ -76,14 +86,16 @@ Para la Fase 3: quien responde sí a `requiereProfesional` no debe recibir tampo
 - 27 de noviembre. No lanzar el agente de ejercicios hasta tener cupo, para priorizar la Fase 1.
 - 27 de noviembre. Reanudación automática cada 20 minutos en vez de los 45 aprobados, porque el PC se suspende a los 45 minutos de inactividad.
 
-## Cupo (leído hacia las 03:18)
-- Ventana de 5 horas: 56 %, se restablece a las 07:20.
-- Semanal de Fable: 85 % (a las 02:28 estaba al 73 %), se restablece a las 18:00. Si se agota, todo se para hasta esa hora.
-- Semanal general: 44 %.
-- La sesión principal va por el 80 % de su memoria de trabajo; cada reanudación la relee entera, así que incluso las que no hacen nada gastan cupo.
+## Cupo (leído a las 03:32)
+- Ventana de 5 horas: 69 %, se restablece a las 07:20.
+- Semanal de Fable: 89 % (73 % a las 02:28, 85 % hacia las 03:18), se restablece a las 18:00. Si se agota, todo se para hasta esa hora.
+- Semanal general: 46 %.
+- La sesión principal va por el 85 % de su memoria de trabajo; cada reanudación la relee entera, así que incluso las que no hacen nada gastan cupo.
 
 ## Reanudación automática vigente
-- Una por hora (trabajo `9002e87b`); la próxima, a las 04:30 según el programador. La de cada 20 minutos se canceló hacia las 03:19. Con menos de un 8 % de cupo semanal de Fable, la reanudación no empieza tareas nuevas.
+- Una sola, a las 18:07 del 28 de noviembre (trabajo `a8d8d98a`), justo después de que se renueve el cupo semanal. Si para entonces el propietario ha escrito, sus instrucciones mandan.
+- Canceladas: la de cada 20 minutos (hacia las 03:19) y la de cada hora (a las 03:32, sin que llegara a ejecutarse).
+- **El trabajo de esta noche terminó a las 03:32.** No hay agentes en marcha ni nada a medias: todo lo hecho está probado y publicado.
 
 ## Datos descargados (fuera del repositorio, en `datos-crudos/`)
 - `usda-sr-legacy/`: FoodData Central SR Legacy, JSON de 210,8 MB.
@@ -119,7 +131,10 @@ Decisión de diseño tomada al arreglar I2: para altura, peso y peso deseado hay
 ### Actualización automática: funciona a la segunda apertura, no a la primera (medido a las 03:19)
 - Qué se midió: el navegador de este PC tenía instalada la versión de la Fase 0. Al abrir la dirección pública, el service worker nuevo se instaló y activó en segundo plano y su caché quedó solo con la versión nueva, pero la página abierta siguió siendo la antigua y no se recargó sola. En la apertura siguiente cargó la nueva.
 - Qué no se sabe: por qué la página antigua no se recargó (la configuración pide recarga automática); si pasa igual entre versiones a partir de esta; y cómo se comporta la app instalada en iOS.
-- Pendiente: hacer la recarga explícita cuando cambie el service worker y comprobarlo con la próxima publicación, mirando el paso de esta versión a la siguiente.
+- Arreglo aplicado y publicado a las 03:31 (`src/main.tsx`): recarga explícita cuando cambia el service worker que controla la página, solo si ya había uno y una sola vez.
+- Cómo se probó: en la vista previa local, con la compilación A cargada y controlada por su service worker, se generó una compilación B con un cambio temporal. Con una sola apertura, la página cargó A y, ocho segundos después y sin navegar, estaba en B; una marca dejada en la página había desaparecido, señal de que se recargó sola. El cambio temporal se deshizo y la compilación publicada es la misma que pasó las pruebas.
+- Límites de esa prueba: navegador de escritorio, no un iPhone; sin control inverso (no se aisló que la recarga la provoque este código y no la propia librería); y las pruebas de extremo a extremo no lo cubren, porque corren sin service worker.
+- Riesgo a vigilar: la recarga puede llegar unos segundos después de abrir, mientras se escribe. El borrador del cuestionario se guarda cada 250 ms, pero en el modo sesión de la Fase 3 no debe recargarse nunca a mitad de un entrenamiento.
 
 ## Registro de reanudaciones automáticas
 - 28 de noviembre, 03:15 (hora leída). La pasada de extremo a extremo seguía en marcha (había arrancado a las 03:14); se esperó a su resultado, 10 de 10, y se publicaron las correcciones.
