@@ -43,6 +43,12 @@ El propietario se fue después, pidiendo no parar de trabajar hasta la renovaci�
   - Lo que echa en falta en el motor: un motivo estructurado cuando faltan alimentos (hoy lee un texto libre), qué alergia o gusto deja una comida sin alimentos, y que `equivalentes` devuelva los gramos. Se resuelve cuando el revisor diga qué cambia del motor.
   - Textos nuevos para el redactor en `src/pantallas/Dieta/textosDeDieta.ts`. Capturas en la carpeta auxiliar `scratchpad\dieta`.
 
+- 14:19 (hora leída). Publicado el commit `c01ba29` con las pantallas de Dieta ocultas. Lanzado el agente `datos` con Opus para el registro diario.
+- 15:05 aprox. **Registro diario terminado y comprobado, guardado en la rama `registro-v2` (commit `8578242`), SIN PUBLICAR.** Versión 2 de la base (tablas `comidasRegistradas`, `agua` y `cambiosDeDieta`; la versión 1 queda idéntica), funciones validadas, totales del día y copia de seguridad v2 que sigue restaurando las v1. Comprobado: tipos sin errores, 417 pruebas (9 de migración), compilación sin avisos, 18 de 18 de extremo a extremo y una migración real en WebKit hecha por el director de proyecto (base v1 con perfil y un ajuste → la app abre con el perfil, todo intacto, tres tablas nuevas, sin errores de consola). Diseño en `docs/datos-registro.md` de esa rama.
+  - **Decisión tomada sin el propietario:** no se publica todavía. Publicarlo migra la base de su iPhone en la siguiente apertura y hoy no aporta nada visible. Se publica (fusionando `registro-v2` en `main`) cuando el propietario haya exportado una copia de seguridad desde Perfil.
+  - Lo que el agente echa en falta en el motor: que `index.ts` exporte `aporte`, `sumar`, `restar` y las listas de momentos y papeles (hoy se copian, vigiladas por una prueba), y que `reajustarDia` admita comidas fuera estimadas a ojo.
+  - Sin verificar: la migración en Safari de un iPhone y la vuelta atrás. La pantalla de restaurar debería avisar de que una copia v1 vacía el registro.
+
 ### Siguiente (actualizado a las 13:26)
 1. A partir de las 18:00, con Fable: revisión científica del motor de dietas (`docs/motor-dieta.md`, apartado 14), de los 45 casos dudosos de la base de ejercicios y de los textos de salud pendientes del redactor (S1 a S13).
 2. Con el visto bueno: pantallas de la Fase 2 (Dieta).
@@ -116,6 +122,7 @@ Para la Fase 3: quien responde sí a `requiereProfesional` no debe recibir tampo
 - Pendiente antes de usarla: confirmar la licencia (encargado al revisor), revisar raciones, dietas y alérgenos, y decidir qué hacer con los alimentos habituales en España que USDA no tiene (merluza, jamón serrano, queso manchego, tomate frito, entre otros: lista en el documento).
 
 ## Pendiente del propietario
+- **Exportar una copia de seguridad desde Perfil** (botón «Guardar copia») y guardarla en Archivos, a ser posible en iCloud Drive. Con eso se puede publicar el registro diario, que actualiza la base de datos del iPhone.
 - Probar la Fase 1 en el iPhone: hacer el cuestionario con tus datos, mirar tus cifras, exportar una copia a Archivos y restaurarla.
 - Decidir si los alimentos que faltan se añaden desde BEDCA u Open Food Facts (hay que descargar y revisar licencias) o se dejan fuera de la primera versión.
 - Conseguir la clave de la IA antes de la foto del plato (Fase 2).
