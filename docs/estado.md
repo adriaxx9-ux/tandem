@@ -4,6 +4,21 @@ Documento vivo. Lo actualiza el director de proyecto al final de cada tramo de t
 
 Última actualización: 28 de noviembre de 2026, 03:32 (hora leída del reloj del PC). Las demás horas de esta noche son aproximadas salvo que se diga lo contrario.
 
+## PAUSA (28 de noviembre, 19:07) — retomar el viernes en una sesión larga
+
+Pausa pedida por el propietario. Agentes parados, sin reanudaciones programadas, sin trabajo a medias en el código: `main` está publicado (`58a511c`) y la rama `registro-v2` guarda el registro diario.
+
+**Para retomar, en este orden:**
+1. Preguntar al propietario si ha exportado la copia de seguridad y si ha hecho el cuestionario con sus datos (y si las cifras le cuadran).
+2. Motor de dietas: aplicar la condición del visto bueno (que `dietaDePerfil` dé `plan-no-valido` con cualquier problema de frecuencia, también los blandos), D10 (techo de 7 platos de huevo en 7 días) y R8 (palabra entera al reconocer alergias; «polen» como «LTP»). Apartado 20 de `docs/referencias.md`. El encargo se paró sin cambiar nada.
+3. Segunda pasada del revisor científico sobre el motor de entrenamiento corregido (E1 a E13, TE1 a TE4). Se paró antes de escribir; habrá que lanzarla de nuevo (sería el apartado 21).
+4. Con la copia hecha: fusionar `registro-v2` en `main`, comprobar la migración y conectar el registro a las pantallas de Dieta (guardar cambios del menú, marcar comidas, agua).
+5. Con los vistos buenos: hacer visibles Dieta y Entreno (quitar `import.meta.env.DEV` en `Armazon.tsx`) e impedir antes que la recarga automática de `src/main.tsx` corte una sesión de entrenamiento.
+6. Pendientes menores: unificar S4 en `Dieta/textosDeDieta.ts`, entrada «Aviso de salud» en Perfil, textos nuevos para el redactor (F2 sin fecha, F4, Dieta, Entreno), revisión del redactor de las 26 fichas reescritas.
+7. Después, Fase 4 (prueba de nivel en pantalla, Hoy completa, progreso y gráficos, revisión semanal, recálculo con el peso registrado: N2 y F3 del revisor).
+
+Cupo al pausar: la semana se renovó el 28 a las 18:00; al pausar se habían gastado unas pocas horas de Fable en revisiones.
+
 ## Tanda del 28 de noviembre a mediodía (anotado tras leer el reloj a las 12:38)
 
 El propietario volvió a las 12:38: dice que la página principal funciona en su iPhone y pide seguir. No ha dicho si ha hecho el cuestionario, si ha mirado sus cifras ni si ha probado la copia de seguridad: eso sigue sin confirmar.
@@ -84,6 +99,9 @@ El propietario se fue después, pidiendo no parar de trabajar hasta la renovaci�
   - Lanzado el `revisor-cientifico` con Fable para la segunda pasada del motor de dietas (apartado 20).
 - Hacia las 18:55 (hora leída a las 18:58; las horas «hacia las 19:00», «19:30» y «19:45» anotadas antes en esta tanda estaban adelantadas a ojo y no son fiables). **Motor de entrenamiento corregido** por el agente `arquitecto`: E1 a E13, TE1 a TE4 y RE1 a RE10 salvo RE6. Los 54 textos de limitación del revisor dan lo pedido (22 sin plan, 29 prudentes, 3 normales). Ninguno de 2646 perfiles habituales se queda sin plan, pero 646 tienen alguna sesión de 2 ejercicios o menos (casi todos sin material y con limitación de pierna). 26 fichas de ejercicios reescritas.
 - 19:05 aprox. **Verificado todo junto por el director de proyecto** (textos de salud, motor de dietas corregido y motor de entrenamiento corregido): tipos sin errores, 629 pruebas, compilación sin avisos (archivo principal `index-BHgfQQH-.js`, cambia por los textos de salud) y 21 de 21 de extremo a extremo. Ningún texto exclusivo de Dieta o Entreno en `dist/` (el único acierto, «insuficiencia», es de la pregunta de salud del cuestionario, ya publicada). Se publica sin `docs/referencias.md`, que el revisor está escribiendo.
+- 19:03 (hora leída). **Publicado el commit `58a511c`**; GitHub sin errores y la página pública sirve `index-BHgfQQH-.js`. Lo visible para el propietario: textos de salud revisados, plazo sin «saludable», aviso de plazo terminado y de perfil sin fecha de inicio.
+- **Segunda pasada del revisor sobre el motor de dietas (apartado 20): visto bueno con una condición**: ningún plan con más de 2 platos de huevo en 7 días (hoy un vegetariano sin legumbres ni soja recibe 14). D1 a D9 y T1 a T5 aprobados, la mayoría comprobados ejecutando el motor. Exige D10 (techo duro de 7 platos de huevo) antes de cerrar la Fase 2 y D11 (los límites de 7 días cruzan de un bloque al siguiente) cuando el plan se guarde; recomienda R8 (palabra entera al reconocer alergias; «polen» como «LTP»).
+- Lanzados en paralelo: el agente `arquitecto` con Opus para la condición, D10 y R8; y el `revisor-cientifico` con Fable para la segunda pasada del entrenamiento (apartado 21).
 
 ### Siguiente (actualizado a las 13:26)
 1. A partir de las 18:00, con Fable: revisión científica del motor de dietas (`docs/motor-dieta.md`, apartado 14), de los 45 casos dudosos de la base de ejercicios y de los textos de salud pendientes del redactor (S1 a S13).
