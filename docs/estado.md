@@ -70,6 +70,8 @@ Lanzados hacia las 20:15, cada uno en sus carpetas:
 
 - 15:00 (hora leída). Arregladas las dos reservas menores de QA: con una hoja inferior abierta, los avisos breves salen arriba y no tapan sus controles (`src/ui/Aviso.css`); sin chat libre, la bienvenida de Nuria y Tomás ya no invita a «preguntar lo que quieras» (texto nuevo `VACIO_SIN_IA`, pendiente del redactor). Tipos, 1891 unitarias, compilación y 41 de 41 de extremo a extremo: todo pasa. Publicado.
 
+- 15:02 (hora leída). **Fin del trabajo autónomo.** Borrada la reactivación periódica y parada la espera que mantenía la sesión activa. Todo lo hecho está probado y publicado; no queda ningún agente en marcha ni nada a medias.
+
 Decisión de diseño: las claves de IA se guardan en la tabla `ajustes` con el prefijo `secreto.` y la copia de seguridad no las exporta.
 
 ## PAUSA (28 de noviembre, 19:07) — retomar el viernes en una sesión larga
@@ -258,6 +260,7 @@ Para la Fase 3: quien responde sí a `requiereProfesional` no debe recibir tampo
 - Sin respuesta todavía: azul hielo para el agua y modo sesión siempre en oscuro (se mantienen).
 
 ## Decisiones tomadas sin el propietario
+- 12 de diciembre, 15:02. Terminar el trabajo autónomo a esta hora y no a las 18:00, como pediste. Motivo: está publicado todo lo que se puede hacer sin ti, y lo que falta depende de ti (probar en el iPhone, la clave de IA, el redactor, los alimentos) o del revisor científico, cuyo cupo de Fable va por el 94 % (suplementos). Cada reactivación sin trabajo también gasta cupo, y así queda margen para lo que salga de tu prueba. Se deshace pidiéndolo en la sesión.
 - 28 de noviembre, 03:32. Parar el trabajo de esta noche y dejar una sola reanudación para las 18:07. El propietario pidió trabajar toda la noche y sin hora de fin; esto se aparta de lo que pidió. Motivo: quedan 11 puntos del cupo semanal de Fable hasta las 18:00, el último ciclo completo (revisión, arreglos, pruebas y publicación) gastó 4, y un ciclo interrumpido por falta de cupo dejaría cambios sin probar ni subir. Las reanudaciones sin tarea también gastan. Así quedan unos 11 puntos para lo que salga de la prueba en el iPhone. Se deshace pidiéndolo en la sesión: basta volver a programar la reanudación periódica.
 - 28 de noviembre, hacia las 03:19. Espaciar la reanudación automática de 20 minutos a una hora. El propietario eligió que no tuviera hora de fin y eso se mantiene; solo cambia la frecuencia. Motivo: queda un 15 % del cupo semanal de Fable hasta las 18:00, no cabe otra tanda grande de trabajo y las reanudaciones sin tarea también gastan. Se deshace creando otra vez la de cada 20 minutos.
 - 28 de noviembre, hacia las 03:19. No lanzar esta noche el agente de ejercicios (Fase 3) ni empezar el generador de menús (Fase 2): se deja para cuando se renueve el cupo, y así queda margen para lo que salga de la prueba en el iPhone.
@@ -272,7 +275,7 @@ Para la Fase 3: quien responde sí a `requiereProfesional` no debe recibir tampo
 - Ventana de 5 horas: 40 %, se renueva a las 18:00. Semanal general: 83 %. Semanal de Fable: 94 %. Los dos semanales se renuevan a las 18:00 del 12 de diciembre.
 
 ## Reanudación automática vigente
-- Reactivación de esta sesión cada 30 minutos (minutos 13 y 43) hasta las 18:15 del 12 de diciembre; entonces se borra.
+- Ninguna. La de cada 30 minutos se borró a las 15:02 del 12 de diciembre.
 
 ## Datos descargados (fuera del repositorio, en `datos-crudos/`)
 - `usda-sr-legacy/`: FoodData Central SR Legacy, JSON de 210,8 MB.
