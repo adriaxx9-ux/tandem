@@ -2,7 +2,9 @@
 
 Documento vivo. Lo actualiza el director de proyecto al final de cada tramo de trabajo, sobre todo cuando trabaja sin el propietario delante. Lo que aquí figure como hecho debe haberse comprobado; lo no comprobado va en su apartado.
 
-Última actualización: 28 de noviembre de 2026, 03:32 (hora leída del reloj del PC). Las demás horas de esta noche son aproximadas salvo que se diga lo contrario.
+Última actualización: 12 de diciembre de 2026, 14:40 (hora leída del reloj del PC).
+
+**Resumen al día (12 de diciembre):** publicadas las cinco pestañas con guardado en el dispositivo (Hoy, Dieta, Entreno, Progreso y Expertos), la foto del plato y los ajustes de IA, Apple Health, copia con fotos y borrado en Perfil. Motores y textos de salud con el visto bueno del revisor científico (apartados 20 a 24 de `docs/referencias.md`). QA: apta con reservas tras arreglar su bloqueante. Falta: la prueba del propietario en el iPhone (incluidas las 9 de `docs/ios.md`), una clave de IA para usar los expertos y la foto, el redactor para los textos marcados `NUEVO`, y las dos reservas menores de QA (avisos breves que tapan un momento la hoja abierta; Expertos sin clave dice «Pregúntame lo que quieras» sin caja de texto).
 
 ## Sesión del 11 de diciembre (retomada a las 20:10, hora leída)
 
@@ -62,6 +64,9 @@ Lanzados hacia las 20:15, cada uno en sus carpetas:
 
 - 14:28 (hora leída). **QA: «no apta» por un bloqueante**, «apta con reservas» sin él. Arreglado por mí: (1) **bloqueante**, el recuadro rojo «Pendiente de revisión científica… vista de desarrollo» seguía en Dieta y Entreno y llegaba a `dist/`: quitado; (2) Hoy el primer día enseñaba «Tu día, aquí» sin forma de seguir: ahora lleva «Ver mi dieta» y «Ver mi entreno», que preparan los planes; (3) perfil antiguo sin fecha de inicio y sin pesajes (como el del propietario): el revisor aprueba mantener la regla P7 y un **texto nuevo literal** para quien nunca se ha pesado (en `src/motor/progreso/textos.ts`, origen revisor); «Aún no hay pesajes.» no se repite debajo; (4) en el modo sesión a 375×812 «Serie hecha» quedaba cortado: los controles quedan fijos abajo y hay prueba que lo comprueba; (5) «unas 1 en reserva» en la prueba de nivel; (8) agua con dos decimales («0,25 L»); (9) iconos del escáner ocultos al lector; (6) la foto sin IA ya no habla de peticiones rápidas. Quedan sin arreglar dos menores: los avisos breves tapan unos segundos la hoja abierta, y Expertos sin clave dice «Pregúntame lo que quieras» sin caja de texto.
 - 14:32 (hora leída). Tras los arreglos: tipos sin errores, 1891 pruebas unitarias, compilación sin avisos y ningún texto de desarrollo en `dist/`. Pruebas de extremo a extremo completas en marcha.
+
+- 14:39 (hora leída). **PUBLICADO** (commits `85948fd` y `9e6663d`, GitHub Actions en verde: construir 1 min, publicar 10 s). Comprobado en https://adriaxx9-ux.github.io/tandem/: el service worker precarga Hoy, Dieta, Entreno, Progreso, Expertos y la foto del plato, y en Dieta no queda el texto de desarrollo. Antes de publicar: 41 de 41 pruebas de extremo a extremo, 1891 unitarias, tipos y compilación limpios.
+  - **Para el propietario al abrir la versión nueva:** la base pasa de la versión 1 o 2 a la 3 sin perder el perfil (probado por QA con una base versión 1). Como tu perfil no tiene fecha de inicio ni pesajes, Hoy te enseñará el plan de mantener y te pedirá un primer pesaje: al apuntar tu peso (o repetir el cuestionario) vuelve el plan para perder grasa. Dieta y Entreno preparan sus planes la primera vez que los abres.
 
 Decisión de diseño: las claves de IA se guardan en la tabla `ajustes` con el prefijo `secreto.` y la copia de seguridad no las exporta.
 
@@ -242,13 +247,12 @@ Para la Fase 3: quien responde sí a `requiereProfesional` no debe recibir tampo
 
 ## Pendiente del propietario
 
-- **Textos nuevos sin pulir por el redactor** (12 de diciembre): el propietario rechazó lanzar al redactor. Las pantallas se publican con los textos marcados `NUEVO` tal como los dejaron los agentes (los de salud, revisados por el revisor científico). Cuando quieras, se le pasa al redactor.
-- **Proveedor de IA por defecto (Fase 5).** El agente de IA no da por bueno el nivel gratuito de Gemini: sus condiciones limitan el uso gratuito en el Espacio Económico Europeo y permiten usar el contenido para mejorar sus productos. Mientras no decidas, la app propone Claude Haiku 5.5 (de pago, con tope mensual) y cuenta Gemini a precio de pago. Para activarla necesitarás crear una clave en la web del proveedor y pegarla en Perfil.
-
-- **Exportar una copia de seguridad desde Perfil** (botón «Guardar copia») y guardarla en Archivos, a ser posible en iCloud Drive. Con eso se puede publicar el registro diario, que actualiza la base de datos del iPhone.
-- Probar la Fase 1 en el iPhone: hacer el cuestionario con tus datos, mirar tus cifras, exportar una copia a Archivos y restaurarla.
-- Decidir si los alimentos que faltan se añaden desde BEDCA u Open Food Facts (hay que descargar y revisar licencias) o se dejan fuera de la primera versión.
-- Conseguir la clave de la IA antes de la foto del plato (Fase 2).
+- **Probar la versión publicada el 12 de diciembre en el iPhone.** Al abrirla, la base de datos se actualiza sola (tu perfil se conserva; ya tienes copia de seguridad). Como tu perfil viene de una versión anterior y no tiene pesajes, Hoy te enseñará el plan de mantener y te pedirá un primer pesaje (regla del revisor): apunta tu peso o repite el cuestionario y vuelve el plan para perder grasa. Dieta y Entreno preparan sus planes la primera vez que las abres.
+- **Las 9 pruebas de `docs/ios.md`** (cámara del escáner, atajos de Salud, calendario, pantalla encendida en la sesión, etc.): solo se pueden comprobar en el iPhone.
+- **Clave de IA y tope de gasto** (Perfil → Expertos con IA) si quieres usar el chat libre con Nuria y Tomás y la foto del plato. Sin clave funcionan las respuestas preparadas. Pasos en `docs/ia.md`, apartado 14.
+- **Proveedor de IA por defecto.** El agente de IA no da por bueno el nivel gratuito de Gemini: sus condiciones limitan el uso gratuito en el Espacio Económico Europeo y permiten usar el contenido para mejorar sus productos. Mientras no decidas, la app propone Claude Haiku 5.5 (de pago, con tope mensual).
+- **Textos nuevos sin pulir por el redactor** (12 de diciembre): rechazaste lanzar al redactor. Se publican con los textos marcados `NUEVO` tal como los dejaron los agentes (los de salud, revisados por el revisor científico). Cuando quieras, se le pasa.
+- Decidir si los alimentos españoles que faltan se añaden desde BEDCA u Open Food Facts (hay que descargar y revisar licencias) o se dejan fuera de la primera versión. También faltan las demostraciones de los ejercicios.
 - Sin respuesta todavía: azul hielo para el agua y modo sesión siempre en oscuro (se mantienen).
 
 ## Decisiones tomadas sin el propietario
@@ -262,16 +266,11 @@ Para la Fase 3: quien responde sí a `requiereProfesional` no debe recibir tampo
 - 27 de noviembre. No lanzar el agente de ejercicios hasta tener cupo, para priorizar la Fase 1.
 - 27 de noviembre. Reanudación automática cada 20 minutos en vez de los 45 aprobados, porque el PC se suspende a los 45 minutos de inactividad.
 
-## Cupo (leído a las 03:32)
-- Ventana de 5 horas: 69 %, se restablece a las 07:20.
-- Semanal de Fable: 89 % (73 % a las 02:28, 85 % hacia las 03:18), se restablece a las 18:00. Si se agota, todo se para hasta esa hora.
-- Semanal general: 46 %.
-- La sesión principal va por el 85 % de su memoria de trabajo; cada reanudación la relee entera, así que incluso las que no hacen nada gastan cupo.
+## Cupo (leído a las 14:40 del 12 de diciembre)
+- Ventana de 5 horas: 40 %, se renueva a las 18:00. Semanal general: 83 %. Semanal de Fable: 94 %. Los dos semanales se renuevan a las 18:00 del 12 de diciembre.
 
 ## Reanudación automática vigente
-- Una sola, a las 18:07 del 28 de noviembre (trabajo `a8d8d98a`), justo después de que se renueve el cupo semanal. Si para entonces el propietario ha escrito, sus instrucciones mandan.
-- Canceladas: la de cada 20 minutos (hacia las 03:19) y la de cada hora (a las 03:32, sin que llegara a ejecutarse).
-- **El trabajo de esta noche terminó a las 03:32.** No hay agentes en marcha ni nada a medias: todo lo hecho está probado y publicado.
+- Reactivación de esta sesión cada 30 minutos (minutos 13 y 43) hasta las 18:15 del 12 de diciembre; entonces se borra.
 
 ## Datos descargados (fuera del repositorio, en `datos-crudos/`)
 - `usda-sr-legacy/`: FoodData Central SR Legacy, JSON de 210,8 MB.
