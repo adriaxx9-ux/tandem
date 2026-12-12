@@ -13,15 +13,19 @@ import { Aviso } from '../../ui/Aviso';
 import { Boton } from '../../ui/Boton';
 import { fechaLocalDeHoy, formatearFecha } from '../../ui/fecha';
 import { HojaInferior } from '../../ui/HojaInferior';
+import { Interruptor } from '../../ui/Interruptor';
 import { Tarjeta } from '../../ui/Tarjeta';
 import {
   ARCHIVO_NO_VALIDO,
+  COPIA_DEMASIADO_GRANDE,
+  COPIA_NO_VALIDA,
   COPIA_SIN_PERFIL,
   NO_SE_PUDO_GUARDAR,
   NO_SE_PUDO_RESTAURAR,
   problemaDe,
   type Problema,
 } from './textosDeCopia';
+import { COPIA } from './textosDePerfil';
 import './CopiaDeSeguridad.css';
 
 interface CopiaDeSeguridadProps {
@@ -49,6 +53,7 @@ export function CopiaDeSeguridad({ alRestaurar }: CopiaDeSeguridadProps) {
   const [problema, setProblema] = useState<Problema | null>(null);
   const [recienGuardada, setRecienGuardada] = useState(false);
   const [avisoRestaurada, setAvisoRestaurada] = useState(false);
+  const [conFotos, setConFotos] = useState(false);
 
   const leerUltima = useCallback(async () => {
     const valor = await leerAjuste(AJUSTE_ULTIMA_COPIA);
@@ -70,10 +75,14 @@ export function CopiaDeSeguridad({ alRestaurar }: CopiaDeSeguridadProps) {
     setRecienGuardada(false);
     setTarea('exportando');
     try {
-      const resultado = await exportarCopia(bd, new Date(), hoy, guardarEnArchivos);
+      const resultado = await exportarCopia(bd, new Date(), hoy, guardarEnArchivos, { fotos: conFotos });
       if (resultado === 'guardada') {
         setRecienGuardada(true);
         await leerUltima();
+      } else if (resultado === 'demasiado-grande') {
+        setProblema(COPIA_DEMASIADO_GRANDE);
+      } else if (resultado === 'copia-no-valida') {
+        setProblema(COPIA_NO_VALIDA);
       }
     } catch {
       setProblema(NO_SE_PUDO_GUARDAR);
@@ -143,6 +152,7 @@ export function CopiaDeSeguridad({ alRestaurar }: CopiaDeSeguridadProps) {
 
   return (
     <>
+      <div id="copia-de-seguridad">
       <Tarjeta titulo={titulo} apoyo={apoyo}>
         <div className="copia">
           {ultima !== undefined && dias !== undefined && (
@@ -161,6 +171,8 @@ export function CopiaDeSeguridad({ alRestaurar }: CopiaDeSeguridadProps) {
               <p className="copia__problema-cuerpo">{problema.cuerpo}</p>
             </div>
           )}
+
+          <Interruptor etiqueta={COPIA.conFotos} descripcion={COPIA.conFotosAyuda} activado={conFotos} alCambiar={setConFotos} desactivado={ocupado} />
 
           <div className="copia__acciones">
             <Boton
@@ -184,6 +196,7 @@ export function CopiaDeSeguridad({ alRestaurar }: CopiaDeSeguridadProps) {
           </div>
         </div>
       </Tarjeta>
+      </div>
 
       <HojaInferior
         abierta={pendiente !== null}
@@ -211,6 +224,7 @@ export function CopiaDeSeguridad({ alRestaurar }: CopiaDeSeguridadProps) {
           {pendiente ? `Es del ${formatearFecha(pendiente.fecha)}. ` : ''}
           Sustituirá todos los datos que hay ahora en este iPhone.
         </p>
+        <p className="copia__confirmacion">{COPIA.restaurarDetalle}</p>
       </HojaInferior>
 
       <Aviso

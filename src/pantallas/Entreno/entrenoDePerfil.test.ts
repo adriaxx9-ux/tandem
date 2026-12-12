@@ -15,9 +15,10 @@ import {
   proximaSesion,
   semillaDelBloque,
   sesionDelDia,
+  type MotivoPrudente,
 } from './entrenoDePerfil';
 import { seriesDeLaSesion, seriesQueQuedan, siguientePosicion } from './sesionEnCurso';
-import { textoSinPlan, textosDeAvisos } from './textosDeEntreno';
+import { textoDePlanIncompleto, textoSinPlan, textosDeAvisos } from './textosDeEntreno';
 
 let catalogo: CatalogoDeEjercicios;
 
@@ -143,6 +144,73 @@ describe('textos de seguridad (TE1, TE2, TE4)', () => {
     for (const v of ordenarAvisos(plan.semana.avisos).volumenBajo) {
       if (v.causa === 'tiempo-o-topes') expect(['abdomen', 'gemelos']).not.toContain(v.grupo);
     }
+  });
+
+  it('los motivos del modo prudente se unen en una frase bien construida, con la edad del motor', () => {
+    const base = { ...ordenarAvisos([]) };
+    const texto = (prudente: MotivoPrudente[]): string => textosDeAvisos({ ...base, prudente }).find((a) => a.clave === 'prudente')?.texto ?? '';
+    expect(texto(['salud-delicada', 'edad'])).toMatch(/^Has indicado una enfermedad, una medicación o una lesión seria y tienes 65 años o más\. Por eso el plan va/);
+    expect(texto(['edad'])).toMatch(/^Tienes 65 años o más\. Por eso/);
+    expect(texto(['salud-delicada', 'edad', 'limitacion'])).toMatch(/lesión seria; tienes 65 años o más; y has indicado una zona del cuerpo con limitación\. Por eso/);
+    for (const t of [texto(['salud-delicada', 'edad']), texto(['edad', 'limitacion']), texto(['limitacion', 'edad'])]) expect(t).not.toContain('por tu edad');
+  });
+});
+
+describe('plan incompleto (E15)', () => {
+  const SIN_MATERIAL = { lugar: 'casa' as const, material: [], limitaciones: ['rodilla'] };
+
+  it('en casa sin material y con la rodilla limitada, el aviso va arriba con el texto del revisor y las cifras del motor', () => {
+    const plan = planDe(conEntreno(SIN_MATERIAL));
+    expect(problemasDeLaSemana(plan.contexto, plan.semana)).toEqual([]);
+    const deFuerza = plan.semana.sesiones.filter(esDeFuerza);
+    const menor = Math.min(...deFuerza.map((s) => s.ejercicios.length));
+    expect(menor).toBeLessThanOrEqual(2);
+    const ordenados = ordenarAvisos(plan.semana.avisos);
+    expect(ordenados.planIncompleto).toMatchObject({ ejercicios: menor, sinBandasNiMancuernas: true });
+    expect(ordenados.planIncompleto?.grupos.length).toBeGreaterThan(0);
+    const aviso = textosDeAvisos(ordenados).find((a) => a.clave === 'incompleto');
+    expect(aviso).toMatchObject({ titulo: 'Plan incompleto', seguridad: false, arriba: true });
+    expect(aviso?.texto).toMatch(/^Con tu material y tus limitaciones, el plan no tiene ejercicios para /);
+    expect(aviso?.texto).toContain(`Por eso hay sesiones de solo ${menor} ejercicios.`);
+    expect(aviso?.texto).toContain('No es un entrenamiento completo: es lo que la app puede proponer con seguridad. Las limitaciones no se quitan para cuadrar el plan.');
+    expect(aviso?.texto).toMatch(/Con unas bandas elásticas o unas mancuernas habría más ejercicios posibles\.$/);
+  });
+
+  it('el texto es el literal del revisor; la frase de las bandas solo sale si faltan bandas y mancuernas', () => {
+    expect(textoDePlanIncompleto({ grupos: ['espalda', 'isquios'], ejercicios: 2, sinBandasNiMancuernas: true })).toBe(
+      'Con tu material y tus limitaciones, el plan no tiene ejercicios para espalda e isquiotibiales. Por eso hay sesiones de solo 2 ejercicios. No es un entrenamiento completo: es lo que la app puede proponer con seguridad. Las limitaciones no se quitan para cuadrar el plan. Con unas bandas elásticas o unas mancuernas habría más ejercicios posibles.',
+    );
+    const conMancuernas = textoDePlanIncompleto({ grupos: ['cuadriceps'], ejercicios: 1, sinBandasNiMancuernas: false });
+    expect(conMancuernas).toContain('Por eso hay sesiones de solo 1 ejercicio.');
+    expect(conMancuernas).not.toContain('bandas');
+    // Variante sin grupos (sesiones cortas solo por los minutos): texto propio, pendiente de revisión.
+    const porMinutos = textoDePlanIncompleto({ grupos: [], ejercicios: 2, sinBandasNiMancuernas: false });
+    expect(porMinutos).toContain('sesiones de solo 2 ejercicios');
+    expect(porMinutos).toContain('No es un entrenamiento completo');
+    expect(porMinutos).not.toContain('limitaciones');
+  });
+
+  it('un plan con sesiones completas no lleva el aviso', () => {
+    const plan = planDe(PERFIL_DE_PRUEBA);
+    expect(Math.min(...plan.semana.sesiones.filter(esDeFuerza).map((s) => s.ejercicios.length))).toBeGreaterThan(2);
+    expect(ordenarAvisos(plan.semana.avisos).planIncompleto).toBeUndefined();
+    expect(textosDeAvisos(ordenarAvisos(plan.semana.avisos)).some((a) => a.clave === 'incompleto')).toBe(false);
+  });
+
+  it('cambiar un ejercicio en un plan incompleto sigue cumpliendo las garantías', () => {
+    const plan = planDe(conEntreno(SIN_MATERIAL));
+    let cambios = 0;
+    for (const sesion of plan.semana.sesiones.filter(esDeFuerza)) {
+      for (let i = 0; i < sesion.ejercicios.length; i++) {
+        for (const nuevo of opcionesDeCambio(plan.contexto, sesion, i)) {
+          const r = cambiarEnLaSemana(plan.contexto, plan.semana, sesion.dia, i, nuevo.id);
+          if (!r.ok) continue;
+          cambios++;
+          expect(problemasDeLaSemana(plan.contexto, r.semana), `${sesion.dia} ${i} ${nuevo.id}`).toEqual([]);
+        }
+      }
+    }
+    expect(cambios).toBeGreaterThan(0);
   });
 });
 

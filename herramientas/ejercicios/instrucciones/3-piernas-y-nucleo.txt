@@ -524,9 +524,9 @@ Levanta la pierna derecha unos 5 cm del suelo y haz círculos con el dedo gordo,
 Consejo: cada círculo es una repetición. Respira con normalidad.
 Cuando acabes con el pie derecho, repite con el izquierdo.
 
-@ Plank
+@ Plank | texto propio: aguantar los segundos indicados, no todo lo que se pueda (RE14: nunca al fallo)
 Ponte boca abajo en el suelo, apoyado sobre las puntas de los pies y los antebrazos. Los brazos van doblados y justo debajo de los hombros.
-Mantén el cuerpo recto en todo momento y aguanta así todo lo que puedas.
+Mantén el cuerpo recto en todo momento y aguanta así los segundos indicados.
 Para hacerlo más difícil, puedes levantar un brazo o una pierna.
 
 @ Dead_Bug

@@ -803,3 +803,402 @@
   font: var(--tipo-secundario);
   color: var(--color-texto-2);
 }
+
+/* ==========================================================================
+   NUEVO (frontend, 12 de diciembre de 2026): plan guardado, chequeo, sesión a
+   medias, prueba de nivel, calendario y registro en el modo sesión. Solo tokens.
+   ========================================================================== */
+
+/* --- Tira: días con la sesión ya registrada (visto en lugar del icono) --- */
+
+.entreno-tira__dia[data-hecho]:not([aria-pressed="true"]) .entreno-tira__glifo {
+  color: var(--color-entreno-trazo);
+}
+
+/* --- Sesión a medias --- */
+
+.entreno-a-medias {
+  box-shadow: inset 0 0 0 var(--grosor-contorno) var(--color-entreno-trazo);
+}
+
+.entreno-a-medias .tarjeta__contenido {
+  gap: var(--esp-12);
+}
+
+.entreno-a-medias__acciones {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-8);
+}
+
+/* --- Chequeo del día (01, 7.5) --- */
+
+.entreno-chequeo .tarjeta__contenido {
+  gap: var(--esp-16);
+}
+
+.entreno-chequeo__fila,
+.molestia__grupo,
+.sesion__margen {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-8);
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.entreno-chequeo__titulo,
+.molestia__pregunta {
+  padding: 0;
+  margin-block-end: var(--esp-8);
+  font: var(--tipo-secundario-fuerte);
+  color: var(--color-texto);
+}
+
+.entreno-chequeo__pasos {
+  display: flex;
+  gap: var(--esp-8);
+}
+
+.entreno-chequeo__extremos {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--esp-8);
+  font: var(--tipo-nota);
+  color: var(--color-texto-2);
+}
+
+.entreno-chequeo__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-8);
+}
+
+.entreno-chequeo-linea {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-12);
+  inline-size: 100%;
+  min-block-size: var(--fila-alto-min);
+  padding: var(--esp-12) var(--esp-16);
+  border-radius: var(--radio-l);
+  background: var(--color-superficie-1);
+  color: var(--color-cuerpo-trazo);
+  text-align: start;
+}
+
+.entreno-chequeo-linea__texto {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  font: var(--tipo-secundario);
+  color: var(--color-texto);
+}
+
+.entreno-chequeo-ficha {
+  display: flex;
+}
+
+/* --- Ajuste de la sesión por el chequeo --- */
+
+.entreno-sesion__ajuste {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--esp-8);
+  font: var(--tipo-secundario);
+  color: var(--color-texto-2);
+}
+
+/* --- Prueba de nivel en el plan --- */
+
+.entreno-prueba .tarjeta__contenido {
+  gap: var(--esp-12);
+}
+
+/* --- Hora del calendario --- */
+
+.entreno-hora {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-8);
+}
+
+.entreno-hora__rotulo {
+  font: var(--tipo-secundario-fuerte);
+  color: var(--color-texto);
+}
+
+.entreno-hora__campo {
+  min-block-size: var(--alto-control-m);
+  padding-inline: var(--esp-16);
+  border: 0;
+  border-radius: var(--radio-m);
+  background: var(--color-superficie-2);
+  box-shadow: inset 0 0 0 var(--grosor-filete) var(--color-borde);
+  color: var(--color-texto);
+  /* Cuerpo (17 pt): por debajo de 16 px Safari amplía la página al enfocar el campo. */
+  font: var(--tipo-cifra-fila);
+  font-variant-numeric: var(--cifra-numeros);
+}
+
+/* --- Contador − valor + (modo sesión, prueba y cardio) --- */
+
+.contador {
+  display: grid;
+  grid-template-columns: var(--toque-sesion) minmax(0, 1fr) var(--toque-sesion);
+  align-items: center;
+  gap: var(--esp-12);
+  flex: none;
+}
+
+.contador__centro {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--esp-4);
+  min-inline-size: 0;
+  text-align: center;
+}
+
+.contador__etiqueta {
+  font: var(--tipo-etiqueta);
+  text-transform: uppercase;
+  letter-spacing: var(--texto-etiqueta-espaciado);
+  color: var(--color-texto-2);
+}
+
+.contador__valor {
+  max-inline-size: 100%;
+  font: var(--tipo-cifra-bloque);
+  font-variant-numeric: var(--cifra-numeros);
+  color: var(--color-texto);
+  overflow-wrap: anywhere;
+}
+
+.contador__valor--vacio {
+  font: var(--tipo-cuerpo-fuerte);
+  color: var(--color-texto-2);
+}
+
+/* --- Mantener pulsado (terminar la sesión) --- */
+
+.mantener {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--esp-4);
+  inline-size: 100%;
+  min-block-size: var(--alto-control-l);
+  padding: var(--esp-8) var(--esp-24);
+  overflow: hidden;
+  border-radius: var(--radio-pildora);
+  box-shadow: inset 0 0 0 var(--grosor-contorno) var(--color-entreno-trazo);
+  color: var(--color-texto);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* El relleno crece con transform (scaleX) y es lima tenue: el texto se sigue leyendo encima. */
+.mantener__relleno {
+  position: absolute;
+  inset: 0;
+  background: var(--color-entreno-tenue);
+  transform: scaleX(0);
+  transform-origin: left center;
+  pointer-events: none;
+}
+
+.mantener__texto {
+  position: relative;
+  font: var(--tipo-titulo-2);
+}
+
+.mantener__ayuda {
+  position: relative;
+  font: var(--tipo-nota);
+  color: var(--color-texto-2);
+}
+
+.mantener:disabled {
+  opacity: var(--opacidad-atenuado);
+}
+
+/* --- Formulario de molestia --- */
+
+.molestia {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-16);
+}
+
+.molestia__opciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-8);
+}
+
+/* Textos largos («Dolor fuerte o que no se va»): pueden partirse en dos líneas. */
+.molestia__chip {
+  block-size: auto;
+  min-block-size: var(--alto-control-s);
+  padding-block: var(--esp-4);
+  white-space: normal;
+  text-align: center;
+}
+
+/* En el modo sesión, 64 px de alto: se toca con una mano y con prisa. */
+.molestia__chip--sesion {
+  block-size: auto;
+  min-block-size: var(--toque-sesion);
+  padding-inline: var(--esp-16);
+  font: var(--tipo-cuerpo-fuerte);
+}
+
+.molestia__acciones {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-8);
+}
+
+/* --- Modo sesión y prueba de nivel: piezas nuevas --- */
+
+/* Cuándo parar: siempre a la vista (TE5). */
+.sesion__parar {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--esp-8);
+  flex: none;
+  padding: var(--esp-12) var(--esp-16);
+  border-radius: var(--radio-l);
+  background: var(--color-superficie-1);
+  font: var(--tipo-secundario);
+  color: var(--color-texto);
+}
+
+.sesion__parar .icono {
+  flex: none;
+  margin-block-start: var(--esp-4);
+}
+
+.sesion__posicion--barra {
+  align-self: center;
+}
+
+.sesion__subtitulo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--esp-8);
+  margin-block-start: var(--esp-8);
+  font: var(--tipo-cuerpo-fuerte);
+  color: var(--color-texto);
+}
+
+.sesion__datos {
+  display: flex;
+  flex-direction: column;
+}
+
+.sesion__datos > div {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-4);
+  padding-block: var(--esp-8);
+  border-block-end: var(--grosor-filete) solid var(--color-borde);
+}
+
+.sesion__datos dt {
+  font: var(--tipo-etiqueta);
+  text-transform: uppercase;
+  letter-spacing: var(--texto-etiqueta-espaciado);
+  color: var(--color-texto-2);
+}
+
+.sesion__datos dd {
+  margin: 0;
+  font: var(--tipo-cuerpo);
+  color: var(--color-texto);
+}
+
+.sesion__pasos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-8);
+  padding-inline-start: var(--esp-24);
+  list-style: decimal outside;
+  font: var(--tipo-cuerpo);
+  color: var(--color-texto);
+}
+
+.sesion__dos {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--esp-8);
+}
+
+.sesion__opciones-fila {
+  display: flex;
+  gap: var(--esp-8);
+}
+
+.sesion__opciones-fila > .chip {
+  flex: 1 1 0;
+  min-inline-size: 0;
+}
+
+/* Descanso con la pregunta del margen arriba: el temporizador ocupa el resto. */
+.sesion__columna--descanso {
+  gap: 0;
+}
+
+.sesion__descanso-arriba {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-12);
+  flex: none;
+  padding:
+    calc(var(--zona-arriba) + var(--esp-16))
+    calc(var(--esp-margen) + var(--zona-derecha))
+    0
+    calc(var(--esp-margen) + var(--zona-izquierda));
+}
+
+.sesion__columna--descanso .descanso {
+  flex: 1 0 auto;
+  block-size: auto;
+  padding-block-start: var(--esp-16);
+}
+
+/* Cronómetro de la prueba: cuenta contra la hora real. */
+.cronometro {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--esp-12);
+  flex: none;
+}
+
+.cronometro__cifra {
+  font: var(--tipo-cifra-bloque);
+  font-variant-numeric: var(--cifra-numeros);
+  color: var(--color-texto);
+}
+
+/* Etiqueta suelta en la columna del modo sesión: sin esto, la columna desplazable la encoge a 0. */
+.sesion__columna > .etiqueta-estado {
+  flex: none;
+  align-self: flex-start;
+}
+
+.sesion__margen > legend,
+.entreno-chequeo__fila > legend,
+.molestia__grupo > legend {
+  padding: 0;
+}

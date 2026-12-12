@@ -1,0 +1,110 @@
+/* Hoy: avisos, lo que toca, peso, plan B y el plan que rige. Solo tokens de tokens.css. */
+
+.hoy {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-16);
+  min-inline-size: 0;
+}
+
+.hoy__fecha {
+  font: var(--tipo-secundario);
+  color: var(--color-texto-2);
+}
+
+.hoy__titulo {
+  margin-block-start: var(--esp-8);
+  font: var(--tipo-titulo-2);
+  color: var(--color-texto);
+}
+
+.hoy-seccion {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-12);
+}
+
+.hoy-texto {
+  font: var(--tipo-cuerpo);
+  color: var(--color-texto);
+  overflow-wrap: anywhere;
+}
+
+.hoy-texto--apoyo {
+  font: var(--tipo-secundario);
+  color: var(--color-texto-2);
+}
+
+.hoy-texto--fuerte {
+  font: var(--tipo-cuerpo-fuerte);
+  color: var(--color-texto);
+}
+
+.hoy-hoja {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-16);
+}
+
+.hoy-acciones {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-8);
+}
+
+.hoy-resultado {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-12);
+}
+
+.hoy-opciones {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-8);
+  margin: 0;
+  padding: 0;
+  border: none;
+  min-inline-size: 0;
+}
+
+.hoy-opciones > legend {
+  margin-block-end: var(--esp-8);
+  padding: 0;
+}
+
+.hoy-opcion {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-12);
+  min-block-size: var(--toque-min);
+  padding-inline: var(--esp-16);
+  border-radius: var(--radio-m);
+  background: var(--superficie-hijo, var(--color-superficie-2));
+  font: var(--tipo-cuerpo);
+  color: var(--color-texto);
+  cursor: pointer;
+}
+
+.hoy-opcion:has(:checked) {
+  box-shadow: inset 0 0 0 var(--grosor-contorno) var(--color-nutricion-trazo);
+}
+
+.hoy-opcion__marca {
+  flex: none;
+  inline-size: var(--icono-s);
+  block-size: var(--icono-s);
+  margin: 0;
+  accent-color: var(--color-nutricion);
+}
+
+.hoy-opcion__marca:focus-visible {
+  outline: var(--grosor-contorno) solid var(--color-foco);
+  outline-offset: var(--grosor-contorno);
+}
+
+.hoy-botones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-8);
+}

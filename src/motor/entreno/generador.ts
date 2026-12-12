@@ -19,6 +19,7 @@ import { DIVISIONES, HUECOS, chocan, type Hueco, type PlantillaDeSesion } from '
 import {
   DESCANSO_S,
   DIAS_DE_FUERZA_MAXIMOS,
+  EJERCICIOS_DE_SESION_INCOMPLETA,
   EJERCICIOS_MAXIMOS_POR_SESION,
   FACTOR_SERIES_DESCARGA,
   ISOMETRICOS,
@@ -175,6 +176,34 @@ export function candidatosPara(ctx: ContextoDeEntreno, hueco: Hueco): EjercicioD
   return conFamilia.length > 0 ? conFamilia : candidatosDeHueco(ctx, hueco, false);
 }
 
+/**
+ * RE11 del revisor: en modo prudente se prefieren las máquinas y las poleas a estos ejercicios
+ * de peso libre sin apoyo, cuando hay alternativa. Criterio de prudencia, sin fuente (ACSM 2009
+ * admite el peso libre en mayores). Siguen permitidos: el usuario puede elegirlos al cambiar.
+ */
+export const CON_ALTERNATIVA_GUIADA_EN_PRUDENTE: readonly string[] = ['zancadas-mancuernas', 'peso-muerto-piernas-rigidas-mancuernas'];
+
+const esGuiado = (e: EjercicioDelMotor): boolean => e.material[0] === 'maquina' || e.material[0] === 'polea';
+
+/**
+ * Candidatos entre los que se elige el ejercicio de un hueco. En modo prudente (RE11), si entre
+ * ellos hay alguno de `CON_ALTERNATIVA_GUIADA_EN_PRUDENTE` y queda libre algún ejercicio en
+ * máquina o polea para el mismo grupo (primero con el patrón del hueco; si no, con cualquier
+ * patrón), se elige entre esos. Solo cuentan los que no están ya en otro hueco (`usados`): un
+ * repetido dejaría la sesión con un ejercicio menos. Sin alternativa guiada libre no cambia nada.
+ */
+function candidatosAlElegir(ctx: ContextoDeEntreno, hueco: Hueco, usados: ReadonlySet<string>): EjercicioDelMotor[] {
+  const candidatos = candidatosPara(ctx, hueco);
+  if (!ctx.prudente || !candidatos.some((e) => CON_ALTERNATIVA_GUIADA_EN_PRUDENTE.includes(e.id))) return candidatos;
+  const musculos = MUSCULOS_DE_GRUPO[hueco.grupo];
+  const guiados = ctx.permitidos.filter(
+    (e) => e.tipo === 'fuerza' && esGuiado(e) && !usados.has(e.id) && e.musculosPrincipales.some((m) => musculos.includes(m)),
+  );
+  const delPatron = guiados.filter((e) => hueco.patrones.includes(e.patron));
+  if (delPatron.length > 0) return delPatron;
+  return guiados.length > 0 ? guiados : candidatos;
+}
+
 function tieneReferencia(ctx: ContextoDeEntreno, id: string, historial: readonly RegistroDeEjercicio[]): boolean {
   return historial.some((r) => r.ejercicioId === id) || (ctx.valoracion?.referencias.some((r) => r.ejercicioId === id) ?? false);
 }
@@ -183,8 +212,7 @@ function pesoDe(ctx: ContextoDeEntreno, e: EjercicioDelMotor, historial: readonl
   let peso = 1;
   if (ctx.esFavorito(e)) peso *= FACTOR_FAVORITO;
   if (tieneReferencia(ctx, e.id, historial)) peso *= FACTOR_CON_REFERENCIA;
-  const guiado = e.material[0] === 'maquina' || e.material[0] === 'polea';
-  if (guiado && (ctx.perfil === 'principiante' || ctx.perfil === 'prudente')) peso *= FACTOR_GUIADO;
+  if (esGuiado(e) && (ctx.perfil === 'principiante' || ctx.perfil === 'prudente')) peso *= FACTOR_GUIADO;
   if (ctx.preferencias.lugar === 'gimnasio') peso *= FACTOR_EN_GIMNASIO[modoDeCarga(e)];
   return peso;
 }
@@ -208,9 +236,9 @@ function elegirEjercicios(
   orden.forEach((id, i) => {
     const hueco = HUECOS[id];
     if (hueco === undefined) return;
-    const candidatos = candidatosPara(ctx, hueco);
+    const candidatos = candidatosAlElegir(ctx, hueco, usados);
     const fijado = fijados.get(id);
-    const anterior = fijado === undefined ? undefined : candidatosDeHueco(ctx, hueco, false).find((e) => e.id === fijado);
+    const anterior = fijado === undefined ? undefined : [...candidatos, ...candidatosDeHueco(ctx, hueco, false)].find((e) => e.id === fijado);
     if (anterior !== undefined) {
       porHueco.set(id, anterior);
       usados.add(anterior.id);
@@ -608,9 +636,13 @@ export function generarSemana(ctx: ContextoDeEntreno, opciones: OpcionesDeSemana
   plantillas.forEach((p, s) => {
     const vistos = new Set<string>();
     let conAproximacion = 0;
-    p.huecos.forEach((h, orden) => {
+    p.huecos.forEach((h) => {
       const e = porHueco.get(h);
       if (e === undefined || vistos.has(e.id)) return;
+      // El orden es el puesto entre los huecos que sí tienen ejercicio, no el de la plantilla:
+      // si no, una sesión con muchos huecos vacíos llega siempre tarde al reparto y se queda
+      // sin los ejercicios que sí podría hacer (punto 9 del apartado 21 de referencias.md).
+      const orden = vistos.size;
       vistos.add(e.id);
       const pres = prescribir(ctx, e, 0);
       if (pres.seriesDeAproximacion > 0) {
@@ -687,6 +719,25 @@ export function generarSemana(ctx: ContextoDeEntreno, opciones: OpcionesDeSemana
         avisos.push({ tipo: 'volumen-bajo', grupo: g, series: volumen[g], minimo, causa: hayEjercicio ? 'tiempo-o-topes' : 'sin-ejercicios' });
       }
     }
+  }
+  // E15: una sesión de fuerza con muy pocos ejercicios no es un entrenamiento completo. Se dice;
+  // nunca se rellena con ejercicios que el material o las limitaciones excluyen. Los grupos sin
+  // ningún ejercicio posible solo se nombran si explican las sesiones más cortas: es decir, si
+  // esas sesiones llevan todos los ejercicios que tenían (no se ha quedado ninguno fuera por
+  // los minutos o por los topes de series). Si no, la causa son los minutos y no se nombran.
+  const porSesion = plantillas.map((_, s) => {
+    const suyas = plazas.filter((x) => x.sesion === s);
+    return { posibles: suyas.length, programados: suyas.filter((x) => x.series > 0).length };
+  });
+  const menos = Math.min(...porSesion.map((x) => x.programados));
+  if (porSesion.length > 0 && menos <= EJERCICIOS_DE_SESION_INCOMPLETA) {
+    const faltanEjercicios = porSesion.filter((x) => x.programados === menos).every((x) => x.programados === x.posibles);
+    avisos.push({
+      tipo: 'plan-incompleto',
+      grupos: faltanEjercicios ? GRUPOS_CON_OBJETIVO.filter((g) => !plazas.some((x) => x.aporte[g] === 1)) : [],
+      ejercicios: menos,
+      sinBandasNiMancuernas: !ctx.material.includes('bandas') && !ctx.material.includes('mancuernas'),
+    });
   }
   const provisionales = sesiones.reduce((n, s) => n + s.ejercicios.filter((e) => e.carga.tipo === 'por-elegir').length, 0);
   if (provisionales > 0) avisos.push({ tipo: 'cargas-provisionales', ejercicios: provisionales });

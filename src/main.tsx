@@ -7,6 +7,7 @@ import '@fontsource/barlow-condensed/latin-700.css';
 import './styles/tokens.css';
 import './styles/base.css';
 import { App } from './App';
+import { cuandoNoHayaSesion } from './pantallas/Entreno/recargaEnSesion';
 import { iniciarMovimiento } from './ui/movimiento';
 import { iniciarSonido } from './ui/sonido';
 import { iniciarTema } from './ui/tema';
@@ -18,13 +19,16 @@ registerSW({ immediate: true });
 // pero la página abierta puede quedarse en la antigua hasta la siguiente apertura. Por eso se recarga
 // de forma explícita cuando cambia el service worker que la controla. Solo si ya había uno (no en la
 // primera instalación) y una sola vez, para no entrar en un bucle de recargas.
+// Nunca a mitad de un entrenamiento: con el modo sesión o la prueba de nivel abiertos, la recarga
+// espera a que terminen (src/pantallas/Entreno/recargaEnSesion.ts). Lo hecho ya está guardado tras
+// cada serie, pero recargar cerraría la pantalla de la serie en curso.
 if ('serviceWorker' in navigator) {
   const yaHabiaVersion = navigator.serviceWorker.controller !== null;
   let recargando = false;
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (!yaHabiaVersion || recargando) return;
     recargando = true;
-    window.location.reload();
+    cuandoNoHayaSesion(() => window.location.reload());
   });
 }
 

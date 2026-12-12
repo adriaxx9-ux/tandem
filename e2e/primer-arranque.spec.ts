@@ -431,7 +431,8 @@ test.describe('restaurar una copia de seguridad desde la bienvenida', () => {
     await elegirArchivo(page, 'tandem-2026-11-20.copia.json', copia(PERFIL_DE_PRUEBA));
 
     await expect(page.getByRole('navigation', { name: 'Secciones' })).toBeVisible({ timeout: 15_000 });
-    await expect(page.getByRole('heading', { name: 'Tu plan de partida' })).toBeVisible();
+    // Sin fecha de inicio ni pesajes, perdiendo, rige el plan de mantener hasta que se pese (planQueRige, P7).
+    await expect(page.getByRole('heading', { name: 'Tu plan para mantenerte' })).toBeVisible();
 
     // En Perfil figura la fecha de la copia restaurada como última copia.
     await page.getByRole('button', { name: 'Perfil' }).click();
@@ -593,7 +594,9 @@ test.describe('vigencia del objetivo (revisor científico, apartado 19, F2 y F4)
     // Dentro del plazo: ni aviso de plazo terminado ni invitación a repetir.
     await page.clock.setFixedTime(new Date('2027-01-10T10:00:00'));
     await entrarConCopia(page, conInicio);
-    await expect(page.getByRole('heading', { name: 'Tu plan de partida' })).toBeVisible();
+    // Más de 28 días desde que se fijó el objetivo y sin pesajes: rige el plan de mantener hasta que se pese (P7).
+    await expect(page.getByRole('heading', { name: 'Tu plan para mantenerte' })).toBeVisible();
+    await expect(page.getByText('Hace tiempo que no te pesas. Hasta que lo hagas, te enseñamos tu plan para mantenerte.')).toBeVisible();
     await expect(page.getByText(/El plazo que fijaste terminó/)).toHaveCount(0);
     await expect(page.getByText(/versión anterior de la app/)).toHaveCount(0);
 
@@ -602,7 +605,7 @@ test.describe('vigencia del objetivo (revisor científico, apartado 19, F2 y F4)
     await page.reload();
     await expect(page.getByRole('navigation', { name: 'Secciones' })).toBeVisible({ timeout: 15_000 });
     await expect(page.getByText(plazoTerminado)).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Tu plan de partida' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Tu plan para mantenerte' })).toBeVisible();
     await expect(page.getByText(/^Calorías al día: \d+ kilocalorías$/)).toBeAttached();
     await expect(page.getByText(/versión anterior de la app/)).toHaveCount(0);
 
@@ -614,7 +617,9 @@ test.describe('vigencia del objetivo (revisor científico, apartado 19, F2 y F4)
   test('F4: un perfil sin fecha de inicio recibe una invitación discreta a repetir el cuestionario', async ({ page }) => {
     await page.clock.setFixedTime(new Date('2027-01-10T10:00:00'));
     await entrarConCopia(page, PERFIL_DE_PRUEBA);
-    await expect(page.getByRole('heading', { name: 'Tu plan de partida' })).toBeVisible();
+    // Sin fecha de inicio ni pesajes, perdiendo, rige el plan de mantener hasta que se pese (P7).
+    await expect(page.getByRole('heading', { name: 'Tu plan para mantenerte' })).toBeVisible();
+    await expect(page.getByText('Hace tiempo que no te pesas. Hasta que lo hagas, te enseñamos tu plan para mantenerte.')).toBeVisible();
     await expect(
       page.getByText('Tu perfil viene de una versión anterior de la app. Repite el cuestionario para que el plan parta de tu peso de hoy.'),
     ).toBeVisible();

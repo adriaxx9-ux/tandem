@@ -4,6 +4,64 @@ Documento vivo. Lo actualiza el director de proyecto al final de cada tramo de t
 
 Última actualización: 28 de noviembre de 2026, 03:32 (hora leída del reloj del PC). Las demás horas de esta noche son aproximadas salvo que se diga lo contrario.
 
+## Sesión del 11 de diciembre (retomada a las 20:10, hora leída)
+
+El propietario pide seguir con todo lo que queda y terminar la app. Confirma dos cosas: **ha guardado una copia de seguridad** desde Perfil y **ha hecho el cuestionario con sus datos y las cifras le cuadran**. Con eso queda levantada la condición para fusionar `registro-v2`.
+
+Cupo al empezar: 25 % de la ventana de 5 horas, 40 % semanal general y 30 % semanal de Fable (se renueva el 12 a las 18:00). Todo con Fable.
+
+Lanzados hacia las 20:15, cada uno en sus carpetas:
+- `arquitecto`: condición del huevo, D10, R8 y S4 en el motor y las pantallas de Dieta.
+- `revisor-cientifico`: segunda pasada del entrenamiento (apartado 21).
+- `arquitecto`: motor de progreso de la Fase 4 (`src/motor/progreso/`).
+- `ingeniero-ia`: capa de IA completa sin pantallas (`src/ia/`): conectores, clave, gasto, foto del plato, validación y expertos.
+- `pwa-ios`: calendario `.ics`, Apple Health con Atajos y escáner de códigos (`src/calendario/`, `src/salud/`, `src/escaner/`). Único autorizado a instalar una librería (la del escáner).
+- `datos` (hacia las 20:30): versión 3 de la base con todo lo que falta por guardar y formato 3 de la copia.
+
+**Fusionada `registro-v2` en `main`** (commit `9c46dac`, sin subir todavía): tipos sin errores y 188 pruebas de `src/datos`. No se publica hasta tener la versión 3 y pasar todas las comprobaciones, para que el iPhone migre una sola vez.
+
+- 20:25 (hora leída). **Segunda pasada del revisor sobre el entrenamiento (apartado 21): visto bueno con una condición, E14** (más frases que deben dar sin plan: operaciones recientes o previstas, parto reciente, presión en el pecho, ACV, TVP, anticoagulantes de marca, pérdida de conocimiento). No necesita otra pasada si E14 pasa como pruebas. Comprobó ejecutando el motor: 0 ejercicios prohibidos en modo prudente en 299 880 semanas, un solo margen por serie, nunca menos de 2 en reserva en compuestos, bloque en semana 0 sin registros. Antes de cerrar la Fase 3 exige E15 (aviso «Plan incompleto» en sesiones de 2 ejercicios), E16 (aducción en polea a aductores) y TE5 («Cuándo parar» también en cardio y en la prueba de nivel). Lanzado el `arquitecto` para E14 a E16, TE5, un posible defecto de reparto y los recomendados.
+
+- 20:40 (hora leída). El propietario pidió parar un momento y después seguir hasta el 12 de diciembre a las 18:00, con reactivación periódica porque el cupo de 5 horas estaba casi agotado. Pasó la sesión principal a Opus 5.5; los seis agentes se reanudaron con su modelo (Fable). Reactivación cada media hora (minutos 13 y 43) que se cancela sola pasadas las 18:15 del 12.
+- Hacia las 20:50 los seis agentes se pararon por el límite de 5 horas (renovación a las 00:50). Nada se rompió: el trabajo a medias queda en el disco.
+- 00:53 (hora leída, 12 de diciembre). Cupo renovado (5 horas al 0 %, semanal al 51 %). Reanudados los seis agentes.
+
+- 20:40 (hora leída). El propietario pidió parar un momento y después seguir hasta el 12 de diciembre a las 18:00, con reactivación periódica porque el cupo de 5 horas estaba casi agotado. Pasó la sesión principal a Opus 5.5; los seis agentes se reanudaron con su modelo (Fable). Reactivación cada media hora (minutos 13 y 43) que se cancela sola pasadas las 18:15 del 12.
+- Hacia las 20:50 los seis agentes se pararon por el límite de 5 horas (renovación a las 00:50). Nada se rompió: el trabajo a medias queda en el disco.
+- 00:53 (hora leída, 12 de diciembre). Cupo renovado (5 horas al 0 %, semanal al 51 %). Reanudados los seis agentes.
+
+- 01:12 (hora leída). **Motor de progreso escrito** (agente `arquitecto`, sin commit): tendencia de peso robusta, ritmo real, revisión semanal siempre por `calcularPlanBase` (nunca baja calorías por su cuenta; afloja si va demasiado rápido), cumplimiento sin saldo entre días, rachas que perdonan un día aislado, medidas, vida real y lo que enseña Hoy. Tipos limpios y 186 pruebas. 22 puntos para el revisor en `docs/motor-progreso.md`. Lanzado el `revisor-cientifico` (apartado 22).
+
+- Hacia las 03:00 los agentes se pararon otra vez por el límite de 5 horas (renovación a las 05:50). La sesión principal se interrumpió y no reanudó a las 05:50: se perdieron unas dos horas.
+- 08:01 (hora leída). Reanudados los cinco agentes pendientes (entrenamiento E14-E16, IA, iOS, base v3 y revisor del progreso). Cupo: 5 horas al 0 %, semanal general al 64 %, semanal de Fable al 78 % (se renueva hoy a las 18:00). Si Fable se agota, lo que quede se termina con Opus.
+
+- 08:03 (hora leída). **Calendario, Salud con Atajos y escáner escritos** (agente `pwa-ios`, sin commit, sin pantallas): 158 pruebas y tipos limpios. Escáner con `zxing-wasm` 3.1.9 (MIT) solo si Safari no trae `BarcodeDetector`, y Open Food Facts en línea (licencias anotadas en `docs/licencias.md`). Guía de atajos en `docs/guia-atajos-salud.md` y nueve pruebas para el iPhone en `docs/ios.md`. Ninguna vía de Salud está comprobada en el iPhone.
+  - Decidido sin el propietario: la consulta a Open Food Facts se identifica como «Tandem/1.0 (app personal sin servidor)» sin correo de contacto (piden uno; ponerlo expondría su correo en el código público).
+
+- 08:04 (hora leída). **Entrenamiento: condición del visto bueno cumplida** (agente `arquitecto`, sin commit). Las 19 frases de E14 dan sin plan, cada una con su prueba, y las 54 anteriores no cambian. También E15 (aviso «Plan incompleto»), E16 (aducción en polea a aductores), TE5 («Cuándo parar» en cardio y en la prueba de nivel), el defecto de reparto (de 589 a 571 perfiles con sesiones de 2 ejercicios; los que quedan son sin material y llevan el aviso) y los recomendados RE11 a RE16. Según el agente: tipos limpios, 296 pruebas, compilación sin avisos. El revisor dijo que con E14 en pruebas no hacía falta otra pasada: **el plan de entrenamiento puede enseñarse.** Para el revisor, sin bloquear: con 15 o 20 minutos por sesión salen sesiones de 1 o 2 ejercicios y el aviso usa una frase del agente; palabras añadidas por prudencia («AVC», «AIT», «isquemia»).
+
+- 08:07 (hora leída). **Revisión científica del progreso (apartado 22): visto bueno con condiciones.** Progreso y Hoy pueden enseñarse ya, con rachas ocultables y sin culpa (P8) y los textos de seguridad del apartado. La revisión semanal solo cambiará el plan cuando estén P1 (parada de IMC con el peso más bajo entre tendencia y mediana de 7 días: la tendencia iba con retraso), P2 (21 días y 5 pesajes antes de cambiar el plan), P3 (corte propio para el ritmo prudente: daba falsos avisos en la mitad de los casos) y P5. Antes de cerrar la Fase 4: P4, P6, P7, P9 y que el revisor lea los textos en pantalla. Cupo semanal de Fable al 87 %: lanzado un `arquitecto` **con Opus** para P1 a P9; Fable queda para el revisor y el agente de IA, que sigue en marcha.
+
+- 08:15 (hora leída). **Base de datos versión 3 y copia de formato 3 hechas** (agente `datos`, sin commit): 17 tablas nuevas para dieta, entrenamiento, sesión en curso, progreso, fotos, vida real, Salud e IA; migración de 1 y 2 a 3 probada con datos sembrados (no en el iPhone). La copia no exporta las claves (`secreto.*`) y las fotos solo van si se pide. 298 pruebas de datos y 1415 en total, compilación sin avisos. Decisiones suyas aceptadas: tabla `vidaReal`, restaurar no baja el gasto de IA, y no se exporta una copia que no se podría restaurar. Hallazgo: la sesión de entrenamiento en curso no se guardaba en ningún sitio; ya tiene tabla.
+- Lanzados con Opus dos agentes `frontend`: pantallas de Dieta con guardado y escáner, y pantallas de Entreno con prueba de nivel, sesión en curso guardada, chequeo y calendario (este también evita la recarga automática durante una sesión). Dieta y Entreno siguen ocultos en producción hasta la integración final.
+
+- 08:25 (hora leída). **Capa de IA construida** (agente `ingeniero-ia`, sin commit, sin pantallas): conectores de Claude y Gemini, clave solo en el dispositivo, tope mensual obligatorio con aviso al 80 % y corte al 100 %, foto del plato con cifras del catálogo, acciones validadas por los motores y expertos con derivación (112, 024, profesional). 342 pruebas con respuestas simuladas; nada comprobado con una clave real. Coste estimado con Claude Haiku 5.5: medio céntimo por conversación de diez mensajes y menos de una décima de céntimo por foto.
+- Lanzados: `revisor-cientifico` (Fable) para la IA, apartado 23; `datos` (Opus) para el almacén de conversaciones; `frontend` (Opus) para Expertos, Perfil (ajustes de IA, copia con fotos, borrado, Salud, aviso de salud) y la foto del plato.
+
+- 08:28 (hora leída). **Revisión de la IA (apartado 23): visto bueno con condiciones.** Las acciones están bien cerradas (ninguna cifra sale de la IA). Antes de enseñar los expertos: IA1 (ideas de hacerse daño con 024 y 112 en las instrucciones y más palabras de crisis), IA2 (la derivación mira los 12 últimos mensajes), IA3, IA4 (con TCA, crisis o urgencia ninguna propuesta ni cifra), IA5 (más medicamentos: semaglutida, anabolizantes, diuréticos) e IA6. La foto, cuando su pantalla cumpla IA7. Licencia de Open Food Facts confirmada. Lanzado un `ingeniero-ia` con Opus para IA1 a IA6; las condiciones de pantalla pasadas al agente de Expertos.
+
+- 08:36 (hora leída). **Progreso: condiciones del revisor cumplidas** (P1, P2, P3 y P5 para la revisión semanal; también P4, P6, P7, P8 y P9; RP1 y RP5). Reproducidos sus tres casos: la parada usa 50 kg y no 52; el falso aviso con ritmo prudente baja del 51 % a entre el 0,1 % y el 8 %; al mantener ya no se bajan calorías. 743 pruebas del motor. **La revisión semanal puede enseñarse.** Lanzado el `frontend` (Opus) para Hoy y Progreso, que monta sus pestañas en `Armazon.tsx`.
+
+- Hacia las 09:00 los cuatro agentes de pantallas se pararon por el límite de 5 horas (renovación a las 13:00). Antes terminó el `ingeniero-ia`: **IA1 a IA6 aplicados** (y R1, R2, R4, R5), 437 pruebas de IA. Señaló tres arreglos en la pantalla de Expertos (plan pegado sin protección, embarazo al revalidar, mantenimiento con TCA o crisis), pasados a su agente. También terminó el `datos`: almacén de conversaciones (`crearAlmacenDeIA`), avisos guardados en cada revisión; 342 pruebas de datos.
+- 13:02 (hora leída). Cupo renovado (semanal general al 78 %, Fable al 93 %). Reanudados los cuatro agentes de pantallas (Dieta, Entreno, Expertos con Perfil y foto, Hoy con Progreso). Al terminar: montar Expertos, hacer visibles Dieta y Entreno, verificar todo y publicar.
+
+- 13:56 (hora leída). El propietario dice «sigue con el plan». No se relanza al `redactor-ux`: lo rechazó una vez y no lo ha vuelto a pedir. Los textos marcados NUEVO quedan **pendientes del redactor** (anotado en «Pendiente del propietario»). Lanzado el `revisor-cientifico` (Fable) para los textos de salud nuevos de las pantallas (apartado 24).
+- 13:59 (hora leída). **Integración:** `Armazon.tsx` monta las cinco pestañas. Dieta y Entreno dejan de estar ocultas: sus motores tienen el visto bueno (apartados 20 y 21) y la condición del huevo y la E14 están cumplidas. Se montan Expertos (con «Añadir clave», que lleva a los ajustes de IA de Perfil) y la foto del plato en Dieta. En Hoy se destapan «Tu día» y «He comido fuera», y en Expertos `PLANES_POR_DEFECTO` pasa a ser los dos planes. Comprobado por mí: tipos sin errores; **1891 pruebas unitarias** (94 archivos), todas pasan; compilación sin avisos; en `dist/` no queda la página de prueba de Expertos. Lanzadas las pruebas de extremo a extremo completas y un `qa` (Opus) que solo informa. **No se publica hasta tener el veredicto del revisor sobre los textos nuevos.**
+
+- 14:01 (hora leída). **Revisor: visto bueno con cambios** a los textos de salud nuevos (apartado 24). Aplicados por mí, literales: C1 (franja del 024, ahora dice para qué es), C2 y C2 bis (alergias en el escáner: con alergias en el perfil, ningún producto escaneado queda sin aviso), C3 (agujetas), C4 (ajuste «reducir» del chequeo), C5 (aviso nuevo en la foto del plato: la foto no ve los ingredientes), C6 (sin plan tras una parada), C7 (días bajo el mínimo) y el recomendado de «bebe agua a menudo». Decisiones sin él (sueño ≤5 h, margen 0/1/3, ejercicio saltado, plan de mantener en Hoy, IA 13–20): aprobadas. Tipos sin errores y 1891 pruebas unitarias, todas pasan.
+
+Decisión de diseño: las claves de IA se guardan en la tabla `ajustes` con el prefijo `secreto.` y la copia de seguridad no las exporta.
+
 ## PAUSA (28 de noviembre, 19:07) — retomar el viernes en una sesión larga
 
 Pausa pedida por el propietario. Agentes parados, sin reanudaciones programadas, sin trabajo a medias en el código: `main` está publicado (`58a511c`) y la rama `registro-v2` guarda el registro diario.
@@ -180,6 +238,10 @@ Para la Fase 3: quien responde sí a `requiereProfesional` no debe recibir tampo
 - Pendiente antes de usarla: confirmar la licencia (encargado al revisor), revisar raciones, dietas y alérgenos, y decidir qué hacer con los alimentos habituales en España que USDA no tiene (merluza, jamón serrano, queso manchego, tomate frito, entre otros: lista en el documento).
 
 ## Pendiente del propietario
+
+- **Textos nuevos sin pulir por el redactor** (12 de diciembre): el propietario rechazó lanzar al redactor. Las pantallas se publican con los textos marcados `NUEVO` tal como los dejaron los agentes (los de salud, revisados por el revisor científico). Cuando quieras, se le pasa al redactor.
+- **Proveedor de IA por defecto (Fase 5).** El agente de IA no da por bueno el nivel gratuito de Gemini: sus condiciones limitan el uso gratuito en el Espacio Económico Europeo y permiten usar el contenido para mejorar sus productos. Mientras no decidas, la app propone Claude Haiku 5.5 (de pago, con tope mensual) y cuenta Gemini a precio de pago. Para activarla necesitarás crear una clave en la web del proveedor y pegarla en Perfil.
+
 - **Exportar una copia de seguridad desde Perfil** (botón «Guardar copia») y guardarla en Archivos, a ser posible en iCloud Drive. Con eso se puede publicar el registro diario, que actualiza la base de datos del iPhone.
 - Probar la Fase 1 en el iPhone: hacer el cuestionario con tus datos, mirar tus cifras, exportar una copia a Archivos y restaurarla.
 - Decidir si los alimentos que faltan se añaden desde BEDCA u Open Food Facts (hay que descargar y revisar licencias) o se dejan fuera de la primera versión.

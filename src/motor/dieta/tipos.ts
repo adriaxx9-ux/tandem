@@ -144,6 +144,12 @@ export type MotivoSinDieta =
   | 'comidas-al-dia-no-validas'
   /** Tras las exclusiones no queda ningún alimento para un papel imprescindible. */
   | 'catalogo-insuficiente'
+  /**
+   * Hay alimentos para cada comida, pero no bastantes distintos: para llenar la semana, alguno
+   * tendría que pasar de un límite de frecuencia que no cede (frecuencias.ts; por ejemplo,
+   * más de 7 platos de huevo en 7 días, D10).
+   */
+  | 'variedad-insuficiente'
   /** Con los alimentos permitidos no se logra un día dentro de la tolerancia. */
   | 'objetivo-no-cuadra'
   /** Índice de comida o de componente que no existe. */

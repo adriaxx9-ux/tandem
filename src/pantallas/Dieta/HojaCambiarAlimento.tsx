@@ -10,6 +10,7 @@ import { formatearCifra } from '../../ui/formato';
 import { usePulsacion } from '../../ui/movimiento';
 import { SwapIcon } from '@phosphor-icons/react';
 import { nombreYEstado } from './ComidaDelDia';
+import { LIMITES_DE_LOS_CAMBIOS } from './dietaDePerfil';
 import { TEXTOS, introDelCambio } from './textosDeDieta';
 
 /** Alternativas que se enseñan de entrada (01-identidad-y-flujos.md, 6.2: de 3 a 5). */
@@ -29,8 +30,8 @@ interface HojaCambiarAlimentoProps {
   entorno: readonly DiaDeDieta[];
   posicion: PosicionDeAlimento;
   catalogo: CatalogoDeAlimentos;
-  /** Recibe el día ya cambiado por el motor. */
-  alElegir: (dia: DiaDeDieta) => void;
+  /** Recibe el día ya cambiado por el motor y el alimento elegido. */
+  alElegir: (dia: DiaDeDieta, alimentoId: string) => void;
 }
 
 interface Alternativa {
@@ -50,10 +51,10 @@ export function HojaCambiarAlimento({ abierta, alCerrar, contexto, dia, entorno,
   const original = dia.comidas[posicion.comida]?.componentes[posicion.componente];
 
   const opciones = useMemo((): Alternativa[] => {
-    const lista = equivalentes(contexto, dia, posicion, entorno);
+    const lista = equivalentes(contexto, dia, posicion, entorno, LIMITES_DE_LOS_CAMBIOS);
     if (!Array.isArray(lista)) return [];
     return lista.flatMap((e): Alternativa[] => {
-      const r = sustituirAlimento(contexto, dia, { ...posicion, alimentoId: e.alimentoId }, entorno);
+      const r = sustituirAlimento(contexto, dia, { ...posicion, alimentoId: e.alimentoId }, entorno, LIMITES_DE_LOS_CAMBIOS);
       if (!r.ok) return [];
       const nuevo = r.dia.comidas[posicion.comida]?.componentes.find((c) => c.alimentoId === e.alimentoId);
       const { nombre, estado } = nombreYEstado(catalogo, e.alimentoId, e.nombre);
@@ -83,7 +84,7 @@ export function HojaCambiarAlimento({ abierta, alCerrar, contexto, dia, entorno,
           <ul className="dieta-opciones" aria-label="Alternativas">
             {visibles.map((o) => (
               <li key={o.alimentoId}>
-                <Opcion alternativa={o} alElegir={() => alElegir(o.dia)} />
+                <Opcion alternativa={o} alElegir={() => alElegir(o.dia, o.alimentoId)} />
               </li>
             ))}
           </ul>

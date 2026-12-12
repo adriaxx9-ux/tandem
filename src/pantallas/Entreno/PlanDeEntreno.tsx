@@ -3,7 +3,9 @@ import { m } from 'motion/react';
 import {
   ArrowsLeftRightIcon,
   BarbellIcon,
+  CalendarPlusIcon,
   CaretRightIcon,
+  CheckIcon,
   InfoIcon,
   PersonSimpleWalkIcon,
   PlayIcon,
@@ -11,7 +13,18 @@ import {
 } from '@phosphor-icons/react';
 import type { CatalogoDeEjercicios } from '../../datos/ejercicios/base';
 import { ETIQUETA_MUSCULO } from '../../datos/ejercicios/tipos';
-import { DIAS, type Dia, type EjercicioPlanificado, type ItemDeMovilidad, type SemanaDeEntreno, type SesionDeEntreno } from '../../motor/entreno';
+import { estadoDelDiaDe } from '../../datos/entreno/chequeo';
+import type { FilaChequeo, FilaPruebaDeNivel, FilaSesionHecha } from '../../datos/entreno/esquemas';
+import {
+  DIAS,
+  ajustarPorRecuperacion,
+  type Dia,
+  type EjercicioPlanificado,
+  type ItemDeMovilidad,
+  type SemanaDeEntreno,
+  type Semaforo,
+  type SesionDeEntreno,
+} from '../../motor/entreno';
 import { SEMANAS_POR_BLOQUE } from '../../motor/entreno/prescripcion';
 import { Aviso } from '../../ui/Aviso';
 import { AvatarExperto } from '../../ui/AvatarExperto';
@@ -38,8 +51,11 @@ import { conMayuscula, diaCorto, diaLargo, numeroDelDia } from './fechasDeEntren
 import { HojaCambiarEjercicio } from './HojaCambiarEjercicio';
 import { HojaFichaEjercicio } from './HojaFichaEjercicio';
 import { HojaMoverDia } from './HojaMoverDia';
-import { ModoSesion } from './ModoSesion';
+import { HojaCalendario } from './HojaCalendario';
+import { HojaCardio } from './HojaCardio';
+import { hayDolor } from './chequeoYCalendario';
 import { seriesDeLaSesion } from './sesionEnCurso';
+import { TarjetaDeChequeo } from './TarjetaDeChequeo';
 import {
   NOMBRE_DEL_GRUPO,
   TEXTOS,
@@ -49,6 +65,7 @@ import {
   explicacionDeCarga,
   lineaDeApoyo,
   margenDeEjercicio,
+  motivoDelAjuste,
   nombreDeModalidad,
   nombreDeSesion,
   proximaSesionTexto,
@@ -56,13 +73,14 @@ import {
   seriesPorRango,
   textoDeCarga,
   textosDeAvisos,
+  ultimaPrueba,
 } from './textosDeEntreno';
 
 type EntrenoConPlan = Extract<EntrenoDePerfil, { ok: true }>;
 
 interface AvisoAbierto {
   texto: string;
-  variante: 'deshacer' | 'error';
+  variante: 'deshacer' | 'error' | 'informativo';
   clave: number;
   antes?: { semana: SemanaDeEntreno; cambiados: ReadonlySet<string>; seleccion: Dia };
 }
@@ -74,13 +92,42 @@ function claveDeCambio(dia: Dia, indice: number): string {
 interface PlanDeEntrenoProps {
   entreno: EntrenoConPlan;
   catalogo: CatalogoDeEjercicios;
+  /** Chequeo de hoy, si se ha hecho (o apartado). */
+  chequeo: FilaChequeo | null;
+  /** Sesiones registradas esta semana. */
+  hechas: readonly FilaSesionHecha[];
+  /** Última prueba de nivel, si la hay. */
+  prueba: FilaPruebaDeNivel | null;
+  /** Hay una sesión a medias: no se ofrece empezar otra (la pantalla ofrece seguirla). */
+  sesionAMedias: boolean;
+  /** Guarda la semana tras un cambio. Devuelve si se pudo. */
+  alGuardarSemana: (semana: SemanaDeEntreno) => Promise<boolean>;
+  alGuardarChequeo: (chequeo: FilaChequeo) => void;
+  /** Empieza el modo sesión con la sesión ya ajustada por el chequeo (si toca). */
+  alEmpezarSesion: (sesion: SesionDeEntreno, semaforo: Semaforo | undefined) => void;
+  /** Apunta como hecha una sesión de cardio del día `fecha`. */
+  alRegistrarCardio: (sesion: SesionDeEntreno, fecha: string, minutos: number) => void;
+  alHacerPrueba: () => void;
 }
 
 /**
- * La semana de entrenamiento: tira de días, sesión del día con sus ejercicios, volumen por
- * grupo, cambios (en memoria) y entrada al modo sesión. Todas las cifras son del motor.
+ * La semana de entrenamiento: tira de días, chequeo del día, sesión del día con sus ejercicios,
+ * volumen por grupo, cambios (que se guardan), prueba de nivel, calendario y entrada al modo
+ * sesión. Todas las cifras son del motor.
  */
-export function PlanDeEntreno({ entreno, catalogo }: PlanDeEntrenoProps) {
+export function PlanDeEntreno({
+  entreno,
+  catalogo,
+  chequeo,
+  hechas,
+  prueba,
+  sesionAMedias,
+  alGuardarSemana,
+  alGuardarChequeo,
+  alEmpezarSesion,
+  alRegistrarCardio,
+  alHacerPrueba,
+}: PlanDeEntrenoProps) {
   const { contexto, bloque } = entreno;
   const [semana, setSemana] = useState<SemanaDeEntreno>(entreno.semana);
   const [seleccion, setSeleccion] = useState<Dia>(bloque.diaDeHoy);
@@ -90,7 +137,10 @@ export function PlanDeEntreno({ entreno, catalogo }: PlanDeEntrenoProps) {
   const [cambio, setCambio] = useState<number | null>(null);
   const [cambioAbierto, setCambioAbierto] = useState(false);
   const [moverAbierto, setMoverAbierto] = useState(false);
-  const [enSesion, setEnSesion] = useState<SesionDeEntreno | null>(null);
+  const [calendarioAbierto, setCalendarioAbierto] = useState(false);
+  const [cardioAbierto, setCardioAbierto] = useState(false);
+  const [mantenerOriginal, setMantenerOriginal] = useState(false);
+  const [verPorQue, setVerPorQue] = useState(false);
   const [aviso, setAviso] = useState<AvisoAbierto | null>(null);
   const [contadorDeAvisos, setContadorDeAvisos] = useState(0);
 
@@ -99,24 +149,36 @@ export function PlanDeEntreno({ entreno, catalogo }: PlanDeEntrenoProps) {
     [contexto],
   );
   const avisos = useMemo(() => textosDeAvisos(ordenarAvisos(semana.avisos), true, quitados), [semana.avisos, quitados]);
-  // TE3: con barra libre en press o sentadilla, topes de seguridad o ayudante (lo dice el modo sesión).
-  const conBarraLibre = useMemo(() => {
-    const ids = new Set<string>();
-    for (const e of contexto.porId.values()) {
-      if (e.material[0] === 'barra' && ['empuje-horizontal', 'empuje-vertical', 'dominante-rodilla'].includes(e.patron)) ids.add(e.id);
-    }
-    return ids;
-  }, [contexto]);
-  // Los de seguridad van arriba y se leen enteros (A10); los informativos, después de la sesión.
-  const deSeguridad = avisos.filter((a) => a.seguridad);
-  const informativos = avisos.filter((a) => !a.seguridad);
+  // Los de seguridad van arriba y se leen enteros (A10), y con ellos el de plan incompleto, que
+  // debe verse junto al plan (E15); los demás informativos, después de la sesión.
+  const deArriba = avisos.filter((a) => a.seguridad || a.arriba === true);
+  const informativos = avisos.filter((a) => !a.seguridad && a.arriba !== true);
   const sesion = sesionDelDia(semana, seleccion);
   const fecha = fechaDelDia(bloque.fechaLunes, seleccion);
   const esHoy = seleccion === bloque.diaDeHoy;
+  const diasHechos = useMemo(() => new Set(hechas.map((h) => h.dia)), [hechas]);
+  const hecha = sesion !== undefined && diasHechos.has(sesion.dia);
+  const hoy = fechaDelDia(bloque.fechaLunes, bloque.diaDeHoy);
+
+  // Chequeo de hoy: el motor ajusta la sesión (nunca al alza). Se enseña ajustada la de hoy; la
+  // que se empiece hoy, sea del día que sea, sale ajustada también.
+  const estado = useMemo(() => estadoDelDiaDe(chequeo?.apartado === true ? null : chequeo), [chequeo]);
+  const ajuste = useMemo(() => (sesion === undefined ? null : ajustarPorRecuperacion(contexto, sesion, estado)), [contexto, sesion, estado]);
+  const ajusteActivo = ajuste !== null && ajuste.semaforo !== 'normal' && !mantenerOriginal;
+  const mostrada = sesion !== undefined && esHoy && ajusteActivo && ajuste !== null ? ajuste.sesion : sesion;
+  const sinChequeo = chequeo === null || chequeo.apartado === true;
 
   const abrirAviso = (nuevo: Omit<AvisoAbierto, 'clave'>): void => {
     setContadorDeAvisos((n) => n + 1);
     setAviso({ ...nuevo, clave: contadorDeAvisos + 1 });
+  };
+
+  /** Cambia la semana en pantalla y la guarda en el dispositivo. */
+  const cambiarSemana = (nueva: SemanaDeEntreno): void => {
+    setSemana(nueva);
+    void alGuardarSemana(nueva).then((ok) => {
+      if (!ok) abrirAviso({ texto: TEXTOS.errorGuardar, variante: 'error' });
+    });
   };
 
   const abrirFicha = (id: string, indice?: number): void => {
@@ -137,7 +199,7 @@ export function PlanDeEntreno({ entreno, catalogo }: PlanDeEntrenoProps) {
       return;
     }
     const antes = { semana, cambiados, seleccion };
-    setSemana(r.semana);
+    cambiarSemana(r.semana);
     setCambiados(new Set([...cambiados, claveDeCambio(seleccion, indice)]));
     abrirAviso({ texto: TEXTOS.avisoEjercicio, variante: 'deshacer', antes });
   };
@@ -158,37 +220,81 @@ export function PlanDeEntreno({ entreno, catalogo }: PlanDeEntrenoProps) {
       if (dia === hasta) return `${desde}|${indice ?? ''}`;
       return c;
     });
-    setSemana(r.semana);
+    cambiarSemana(r.semana);
     setCambiados(new Set(movidos));
     setSeleccion(hasta);
     abrirAviso({ texto: avisoMovida(hasta), variante: 'deshacer', antes });
   };
+
+  const empezar = (): void => {
+    if (sesion === undefined) return;
+    // Se entrena hoy: el chequeo de hoy vale para la sesión que se empiece, sea del día que sea.
+    const ajustada = ajusteActivo && ajuste !== null ? ajuste : null;
+    alEmpezarSesion(ajustada?.sesion ?? sesion, ajustada?.semaforo);
+  };
+
+  const puedeEmpezar = sesion !== undefined && esDeFuerza(sesion) && !hecha && !sesionAMedias && aviso === null;
 
   return (
     <>
       <p className="entreno__apoyo">{lineaDeApoyo(semana.semanaDelBloque, SEMANAS_POR_BLOQUE, semana.descarga)}</p>
       {semana.descarga && <p className="entreno__apoyo">{TEXTOS.notaDescarga}</p>}
 
-      <AvisosDeEntreno avisos={deSeguridad} />
+      <AvisosDeEntreno avisos={deArriba} />
 
-      <TiraDeLaSemana semana={semana} fechaLunes={bloque.fechaLunes} hoy={bloque.diaDeHoy} seleccion={seleccion} alElegir={setSeleccion} />
+      {prueba === null && <TarjetaDePrueba prueba={null} alHacer={alHacerPrueba} />}
+
+      <TiraDeLaSemana
+        semana={semana}
+        fechaLunes={bloque.fechaLunes}
+        hoy={bloque.diaDeHoy}
+        seleccion={seleccion}
+        hechos={diasHechos}
+        alElegir={(dia) => {
+          setSeleccion(dia);
+          setVerPorQue(false);
+        }}
+      />
 
       <h2 className="entreno__dia">{esHoy ? `Hoy, ${diaLargo(fecha)}` : conMayuscula(diaLargo(fecha))}</h2>
 
-      {sesion === undefined ? (
+      {esHoy && <TarjetaDeChequeo key={chequeo?.actualizado ?? 'sin-chequeo'} fecha={hoy} chequeo={chequeo} alGuardar={alGuardarChequeo} />}
+
+      {esHoy && hayDolor(chequeo) && (
+        <AvisosDeEntreno avisos={[{ clave: 'dolor-apuntado', titulo: TEXTOS.dolorApuntadoTitulo, texto: TEXTOS.dolorApuntadoTexto, seguridad: true }]} />
+      )}
+
+      {mostrada === undefined ? (
         <DiaDeDescanso semana={semana} dia={seleccion} />
-      ) : sesion.tipo === 'cardio' ? (
-        <TarjetaDeCardio sesion={sesion} catalogo={catalogo} alMover={() => setMoverAbierto(true)} />
+      ) : mostrada.tipo === 'cardio' ? (
+        <>
+          <TarjetaDeCardio
+            sesion={mostrada}
+            catalogo={catalogo}
+            hecha={hecha}
+            alMover={() => setMoverAbierto(true)}
+            {...(!hecha && fecha <= hoy ? { alMarcarHecha: () => setCardioAbierto(true) } : {})}
+          >
+            {esHoy && <LineaDeAjuste ajuste={ajuste} activo={ajusteActivo} sinChequeo={sinChequeo} verPorQue={verPorQue} alVerPorQue={() => setVerPorQue((v) => !v)} alMantener={setMantenerOriginal} />}
+          </TarjetaDeCardio>
+          {/* TE5 del revisor: cuándo parar, también en los días de cardio. */}
+          <p className="entreno__nota">
+            <InfoIcon className="icono icono--xs" aria-hidden="true" />
+            <span>{TEXTOS.cuandoParar}</span>
+          </p>
+        </>
       ) : (
         <>
-          <TarjetaDeSesion sesion={sesion} catalogo={catalogo} alMover={() => setMoverAbierto(true)} />
-          <ListaDeMovilidad titulo={TEXTOS.calentamiento} items={sesion.calentamiento} alAbrir={abrirFicha} />
+          <TarjetaDeSesion sesion={mostrada} catalogo={catalogo} hecha={hecha} alMover={() => setMoverAbierto(true)}>
+            {esHoy && <LineaDeAjuste ajuste={ajuste} activo={ajusteActivo} sinChequeo={sinChequeo} verPorQue={verPorQue} alVerPorQue={() => setVerPorQue((v) => !v)} alMantener={setMantenerOriginal} />}
+          </TarjetaDeSesion>
+          <ListaDeMovilidad titulo={TEXTOS.calentamiento} items={mostrada.calentamiento} alAbrir={abrirFicha} />
           <section className="entreno-bloque" aria-labelledby="entreno-ejercicios">
             <h3 id="entreno-ejercicios" className="entreno-bloque__titulo">
               {TEXTOS.ejercicios}
             </h3>
             <ol className="entreno-ejercicios">
-              {sesion.ejercicios.map((e, i) => (
+              {mostrada.ejercicios.map((e, i) => (
                 <li key={`${seleccion}-${i}-${e.ejercicioId}`}>
                   <FilaDeEjercicio
                     ejercicio={e}
@@ -208,27 +314,33 @@ export function PlanDeEntreno({ entreno, catalogo }: PlanDeEntrenoProps) {
               <span>{TEXTOS.cuandoParar}</span>
             </p>
           </section>
-          <ListaDeMovilidad titulo={TEXTOS.vueltaALaCalma} items={sesion.vueltaALaCalma} alAbrir={abrirFicha} />
+          <ListaDeMovilidad titulo={TEXTOS.vueltaALaCalma} items={mostrada.vueltaALaCalma} alAbrir={abrirFicha} />
         </>
       )}
-
-      <p className="entreno__nota">
-        <InfoIcon className="icono icono--xs" aria-hidden="true" />
-        <span>{TEXTOS.notaEnMemoria}</span>
-      </p>
 
       <AvisosDeEntreno avisos={informativos} />
 
       <VolumenDeLaSemana semana={semana} />
 
+      {prueba !== null && <TarjetaDePrueba prueba={prueba} alHacer={alHacerPrueba} />}
+
+      <Boton
+        variante="secundario"
+        anchoCompleto
+        icono={<CalendarPlusIcon className="icono icono--s" aria-hidden="true" />}
+        onClick={() => setCalendarioAbierto(true)}
+      >
+        {TEXTOS.anadirSemanaAlCalendario}
+      </Boton>
+
       {/* Mientras está el aviso con «Deshacer», que ocupa el mismo sitio, el botón se retira. */}
-      {sesion !== undefined && esDeFuerza(sesion) && aviso === null && (
+      {puedeEmpezar && (
         <div className="entreno-empezar">
           <Boton
             dominio="entreno"
             anchoCompleto
             icono={<PlayIcon className="icono icono--s" weight="fill" aria-hidden="true" />}
-            onClick={() => setEnSesion(sesion)}
+            onClick={empezar}
           >
             {TEXTOS.empezarSesion}
           </Boton>
@@ -278,7 +390,26 @@ export function PlanDeEntreno({ entreno, catalogo }: PlanDeEntrenoProps) {
         />
       )}
 
-      {enSesion && <ModoSesion sesion={enSesion} conBarraLibre={conBarraLibre} alSalir={() => setEnSesion(null)} />}
+      {sesion !== undefined && sesion.tipo === 'cardio' && (
+        <HojaCardio
+          key={`${seleccion}-${mostrada?.cardio?.minutos ?? 0}`}
+          abierta={cardioAbierto}
+          alCerrar={() => setCardioAbierto(false)}
+          sesion={mostrada ?? sesion}
+          alGuardar={(minutos) => {
+            setCardioAbierto(false);
+            alRegistrarCardio(mostrada ?? sesion, fecha, minutos);
+          }}
+        />
+      )}
+
+      <HojaCalendario
+        abierta={calendarioAbierto}
+        alCerrar={() => setCalendarioAbierto(false)}
+        semana={semana}
+        fechaLunes={bloque.fechaLunes}
+        alTerminar={(texto, variante) => abrirAviso({ texto, variante })}
+      />
 
       <Aviso
         abierto={aviso !== null}
@@ -289,12 +420,87 @@ export function PlanDeEntreno({ entreno, catalogo }: PlanDeEntrenoProps) {
         alCerrar={() => setAviso(null)}
         alDeshacer={() => {
           if (!aviso?.antes) return;
-          setSemana(aviso.antes.semana);
+          cambiarSemana(aviso.antes.semana);
           setCambiados(aviso.antes.cambiados);
           setSeleccion(aviso.antes.seleccion);
         }}
       />
     </>
+  );
+}
+
+/* --- Ajuste por el chequeo --- */
+
+function LineaDeAjuste({
+  ajuste,
+  activo,
+  sinChequeo,
+  verPorQue,
+  alVerPorQue,
+  alMantener,
+}: {
+  ajuste: ReturnType<typeof ajustarPorRecuperacion> | null;
+  activo: boolean;
+  sinChequeo: boolean;
+  verPorQue: boolean;
+  alVerPorQue: () => void;
+  alMantener: (mantener: boolean) => void;
+}) {
+  if (sinChequeo) return <span className="entreno-sesion__ajuste">{TEXTOS.cargaEstandar}</span>;
+  if (ajuste === null || ajuste.semaforo === 'normal') return null;
+  if (!activo) {
+    return (
+      <div className="entreno-sesion__ajuste">
+        <span>{TEXTOS.originalMantenida}</span>
+        <Boton variante="texto" dominio="entreno" tamano="compacto" onClick={() => alMantener(false)}>
+          {TEXTOS.usarAjustada}
+        </Boton>
+      </div>
+    );
+  }
+  return (
+    <div className="entreno-sesion__ajuste">
+      <EtiquetaEstado variante="dominio" dominio="cuerpo">
+        {TEXTOS.ajustadaPorChequeo}
+      </EtiquetaEstado>
+      {verPorQue && (
+        <div className="entreno-nota-experto">
+          <AvatarExperto experto="entrenador" tamano="s" decorativo />
+          <p>
+            <span className="solo-lector">Tomás: </span>
+            {motivoDelAjuste(ajuste.semaforo, ajuste.motivos)}
+          </p>
+        </div>
+      )}
+      <div className="entreno-sesion__acciones">
+        <Boton variante="texto" dominio="entreno" tamano="compacto" aria-expanded={verPorQue} onClick={alVerPorQue}>
+          {TEXTOS.porQue}
+        </Boton>
+        <Boton variante="texto" tamano="compacto" onClick={() => alMantener(true)}>
+          {TEXTOS.mantenerOriginal}
+        </Boton>
+      </div>
+    </div>
+  );
+}
+
+/* --- Prueba de nivel --- */
+
+function TarjetaDePrueba({ prueba, alHacer }: { prueba: FilaPruebaDeNivel | null; alHacer: () => void }) {
+  return (
+    <Tarjeta className="entreno-prueba">
+      <span className="tarjeta__titulo">{TEXTOS.pruebaTitulo}</span>
+      <div className="entreno-nota-experto">
+        <AvatarExperto experto="entrenador" tamano="s" decorativo />
+        <p>
+          <span className="solo-lector">Tomás: </span>
+          {prueba === null ? TEXTOS.pruebaSinHacer : ultimaPrueba(diaLargo(prueba.fecha))}
+        </p>
+      </div>
+      <Boton variante={prueba === null ? 'principal' : 'secundario'} dominio="entreno" anchoCompleto onClick={alHacer}>
+        {prueba === null ? TEXTOS.hacerPrueba : TEXTOS.repetirPrueba}
+      </Boton>
+    </Tarjeta>
   );
 }
 
@@ -305,12 +511,15 @@ function TiraDeLaSemana({
   fechaLunes,
   hoy,
   seleccion,
+  hechos,
   alElegir,
 }: {
   semana: SemanaDeEntreno;
   fechaLunes: string;
   hoy: Dia;
   seleccion: Dia;
+  /** Días con la sesión ya registrada esta semana. */
+  hechos: ReadonlySet<Dia>;
   alElegir: (dia: Dia) => void;
 }) {
   return (
@@ -321,14 +530,16 @@ function TiraDeLaSemana({
         const tipo = sesion === undefined ? 'descanso' : sesion.tipo === 'cardio' ? 'cardio' : 'fuerza';
         const esHoy = dia === hoy;
         const queHay = sesion === undefined ? 'descanso' : nombreDeSesion(sesion);
+        const hecho = sesion !== undefined && hechos.has(dia);
         return (
           <button
             key={dia}
             type="button"
             className="entreno-tira__dia"
             aria-pressed={dia === seleccion}
-            aria-label={`${diaLargo(fecha)}, ${queHay}${esHoy ? ', hoy' : ''}`}
+            aria-label={`${diaLargo(fecha)}, ${queHay}${hecho ? `, ${TEXTOS.hecha.toLowerCase()}` : ''}${esHoy ? ', hoy' : ''}`}
             data-hoy={esHoy || undefined}
+            data-hecho={hecho || undefined}
             data-tipo={tipo}
             onClick={() => alElegir(dia)}
           >
@@ -339,7 +550,9 @@ function TiraDeLaSemana({
               {numeroDelDia(fecha)}
             </span>
             <span className="entreno-tira__glifo" aria-hidden="true">
-              {tipo === 'fuerza' ? (
+              {hecho ? (
+                <CheckIcon className="icono icono--xs" weight="bold" />
+              ) : tipo === 'fuerza' ? (
                 <BarbellIcon className="icono icono--xs" weight="bold" />
               ) : tipo === 'cardio' ? (
                 <PersonSimpleWalkIcon className="icono icono--xs" weight="bold" />
@@ -367,7 +580,38 @@ function gruposDeLaSesion(sesion: SesionDeEntreno, catalogo: CatalogoDeEjercicio
   return vistos.join(', ');
 }
 
-function TarjetaDeSesion({ sesion, catalogo, alMover }: { sesion: SesionDeEntreno; catalogo: CatalogoDeEjercicios; alMover: () => void }) {
+interface TarjetaDelDiaProps {
+  sesion: SesionDeEntreno;
+  catalogo: CatalogoDeEjercicios;
+  /** La sesión de ese día ya está registrada: no se mueve ni se vuelve a empezar. */
+  hecha: boolean;
+  alMover: () => void;
+  /** Ajuste por el chequeo de hoy, si lo hay. */
+  children?: ReactNode;
+}
+
+function EtiquetaDeHecha() {
+  return (
+    <EtiquetaEstado variante="dominio" dominio="entreno" icono={<CheckIcon className="icono icono--xs" weight="bold" aria-hidden="true" />}>
+      {TEXTOS.hecha}
+    </EtiquetaEstado>
+  );
+}
+
+function BotonMover({ alMover }: { alMover: () => void }) {
+  return (
+    <Boton
+      variante="secundario"
+      tamano="compacto"
+      icono={<ArrowsLeftRightIcon className="icono icono--s" aria-hidden="true" />}
+      onClick={alMover}
+    >
+      {TEXTOS.moverDeDia}
+    </Boton>
+  );
+}
+
+function TarjetaDeSesion({ sesion, catalogo, hecha, alMover, children }: TarjetaDelDiaProps) {
   return (
     <Tarjeta className="entreno-sesion">
       <div className="entreno-sesion__etiquetas">
@@ -375,25 +619,22 @@ function TarjetaDeSesion({ sesion, catalogo, alMover }: { sesion: SesionDeEntren
           {nombreDeSesion(sesion)}
         </EtiquetaEstado>
         {sesion.descarga && <EtiquetaEstado>{TEXTOS.descarga}</EtiquetaEstado>}
+        {hecha && <EtiquetaDeHecha />}
       </div>
       <Cifra valor={sesion.minutosEstimados} nivel="bloque" unidad="min" etiqueta={TEXTOS.duracion} />
       <span className="tarjeta__apoyo">{resumenDeSesion(sesion.ejercicios.length, seriesDeLaSesion(sesion))}</span>
       <span className="entreno-sesion__grupos">{gruposDeLaSesion(sesion, catalogo)}</span>
-      <div className="entreno-sesion__acciones">
-        <Boton
-          variante="secundario"
-          tamano="compacto"
-          icono={<ArrowsLeftRightIcon className="icono icono--s" aria-hidden="true" />}
-          onClick={alMover}
-        >
-          {TEXTOS.moverDeDia}
-        </Boton>
-      </div>
+      {children}
+      {!hecha && (
+        <div className="entreno-sesion__acciones">
+          <BotonMover alMover={alMover} />
+        </div>
+      )}
     </Tarjeta>
   );
 }
 
-function TarjetaDeCardio({ sesion, catalogo, alMover }: { sesion: SesionDeEntreno; catalogo: CatalogoDeEjercicios; alMover: () => void }) {
+function TarjetaDeCardio({ sesion, catalogo, hecha, alMover, alMarcarHecha, children }: TarjetaDelDiaProps & { alMarcarHecha?: () => void }) {
   const cardio = sesion.cardio;
   const nombre =
     cardio === undefined
@@ -408,19 +649,27 @@ function TarjetaDeCardio({ sesion, catalogo, alMover }: { sesion: SesionDeEntren
           {nombreDeSesion(sesion)}
         </EtiquetaEstado>
         {sesion.descarga && <EtiquetaEstado>{TEXTOS.descarga}</EtiquetaEstado>}
+        {hecha && <EtiquetaDeHecha />}
       </div>
       {cardio && <Cifra valor={cardio.minutos} nivel="bloque" unidad="min" etiqueta={nombre} />}
       <span className="tarjeta__apoyo">{TEXTOS.cardioRitmo}</span>
-      <div className="entreno-sesion__acciones">
-        <Boton
-          variante="secundario"
-          tamano="compacto"
-          icono={<ArrowsLeftRightIcon className="icono icono--s" aria-hidden="true" />}
-          onClick={alMover}
-        >
-          {TEXTOS.moverDeDia}
-        </Boton>
-      </div>
+      {children}
+      {!hecha && (
+        <div className="entreno-sesion__acciones">
+          {alMarcarHecha && (
+            <Boton
+              variante="principal"
+              dominio="entreno"
+              tamano="compacto"
+              icono={<CheckIcon className="icono icono--s" weight="bold" aria-hidden="true" />}
+              onClick={alMarcarHecha}
+            >
+              {TEXTOS.marcarHecha}
+            </Boton>
+          )}
+          <BotonMover alMover={alMover} />
+        </div>
+      )}
     </Tarjeta>
   );
 }

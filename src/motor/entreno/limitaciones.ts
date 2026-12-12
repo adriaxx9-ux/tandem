@@ -31,18 +31,24 @@ const PALABRAS_DE_ZONA: Readonly<Record<Zona, readonly string[]>> = {
  * Extensiones propias, por prudencia y anotadas en docs/motor-entreno.md: lactancia (como el
  * cuestionario), trastornos de la conducta alimentaria (como el cuestionario), desmayos,
  * desprendimiento de retina e insuficiencia de cualquier órgano.
+ * Segunda pasada del revisor (docs/referencias.md, apartado 21): E14 añade «cerebrovascular»,
+ * «ACV», «TVP» y los nombres comerciales de los anticoagulantes; RE13, palpitaciones y falta de
+ * aire. Añadidos por prudencia con el mismo criterio: «AVC», «AIT» e «isquemia».
+ * Las palabras de menos de cuatro letras («acv», «tvp», «tca») solo cuentan enteras.
  */
 const PALABRAS_DE_PROFESIONAL: readonly string[] = [
-  // Embarazo, parto y lactancia (ACOG 804).
-  'embaraz', 'gestacion', 'gestante', 'encinta', 'posparto', 'postparto', 'puerperio', 'cesarea', 'parto', 'lactancia', 'lactando', 'amamant', 'dando el pecho', 'dar el pecho',
-  // Corazón y circulación.
-  'corazon', 'cardiac', 'cardiopat', 'coronari', 'insuficiencia', 'infarto', 'angina', 'arritmia', 'fibrilacion', 'taquicardia', 'bradicardia', 'marcapaso', 'desfibrilador', 'stent', 'bypass', 'baipas', 'valvula', 'soplo', 'miocard', 'pericard', 'cateterismo',
-  'ictus', 'derrame cerebral', 'embolia', 'trombo', 'flebitis', 'aneurisma', 'hipertension pulmonar',
-  'anticoagula', 'sintrom', 'acenocumarol', 'warfarina', 'heparina', 'apixaban', 'rivaroxaban', 'dabigatran', 'edoxaban',
+  // Embarazo, posparto y lactancia (ACOG 804). Parto, cesárea y aborto van aparte (PALABRAS_DE_PARTO).
+  'embaraz', 'gestacion', 'gestante', 'encinta', 'posparto', 'postparto', 'puerperio', 'lactancia', 'lactando', 'amamant', 'dando el pecho', 'dar el pecho',
+  // Corazón y circulación. «insuficiencia» va aparte (INSUFICIENCIA_QUE_NO_BLOQUEA).
+  'corazon', 'cardiac', 'cardiopat', 'coronari', 'infarto', 'angina', 'isquemi', 'arritmia', 'fibrilacion', 'taquicardia', 'bradicardia', 'palpitacion', 'marcapaso', 'desfibrilador', 'stent', 'bypass', 'baipas', 'valvula', 'soplo', 'miocard', 'pericard', 'cateterismo',
+  'ictus', 'derrame cerebral', 'cerebrovascular', 'acv', 'avc', 'ait', 'embolia', 'trombo', 'tvp', 'flebitis', 'aneurisma', 'hipertension pulmonar',
+  'anticoagula', 'sintrom', 'acenocumarol', 'warfarina', 'heparina', 'apixaban', 'rivaroxaban', 'dabigatran', 'edoxaban', 'eliquis', 'xarelto', 'pradaxa', 'lixiana',
+  // Falta de aire (RE13).
+  'falta de aire', 'falta el aire', 'ahog', 'disnea',
   // Cáncer.
   'cancer', 'tumor', 'oncolog', 'quimio', 'radioterapia', 'metastasis', 'leucemia', 'linfoma', 'sarcoma', 'carcinoma',
-  // Sistema nervioso y pérdidas de conocimiento.
-  'epilep', 'convulsion', 'desmay', 'sincope', 'perdida de conocimiento',
+  // Sistema nervioso y pérdidas de conocimiento (con verbo, más abajo: PALABRAS_DE_PERDER).
+  'epilep', 'convulsion', 'desmay', 'sincope',
   // Ojo.
   'retina',
   // Conducta alimentaria (también en el cuestionario).
@@ -50,17 +56,54 @@ const PALABRAS_DE_PROFESIONAL: readonly string[] = [
   'postoperatorio', 'posoperatorio',
 ];
 
-/** Palabras de operación: sin plan salvo que el texto diga que fue hace años (E1, «operación o cirugía recientes»). */
-const PALABRAS_DE_OPERACION = ['operad', 'operacion', 'opero', 'operaron', 'intervencion', 'intervenid', 'cirugia', 'quirurg'];
-/** Una operación de hace años ya no se trata como reciente: modo prudente. */
-const HACE_ANOS = /\bhace (mas de )?(\d+|un|una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|muchos|varios) anos?\b/;
+/**
+ * «Insuficiencia» de cualquier órgano: sin plan. No lo son la venosa ni la de una vitamina
+ * (RE12): se quitan del texto antes de buscar la palabra, así que «insuficiencia venosa y
+ * cardiaca» sigue dando sin plan.
+ */
+const INSUFICIENCIA_QUE_NO_BLOQUEA = /\binsuficiencia (venosa|de (la )?vitamina)\b/g;
 
-/** Dolor o presión en el pecho: sin plan (E1). */
-const PALABRAS_DE_DOLOR = ['dolor', 'duele', 'opresion', 'presion', 'molestia', 'pinchazo'];
+/**
+ * Palabras de operación, también como verbo (E14: «me operé», «me van a operar», «me operan»):
+ * sin plan salvo que el texto diga que fue hace años (E1, «operación o cirugía recientes»).
+ */
+const PALABRAS_DE_OPERACION = ['opera', 'opere', 'opero', 'interven', 'intervin', 'intervien', 'cirugia', 'quirurg'];
+/**
+ * Parto, cesárea o aborto (el posparto de E1; E14 añade «dar a luz» y «aborto»): sin plan, con
+ * la misma salvedad de «hace N años» que las operaciones (RE12).
+ */
+const PALABRAS_DE_PARTO = ['parto', 'cesarea', 'dar a luz', 'di a luz', 'dio a luz', 'dado a luz', 'dando a luz', 'aborto', 'aborte'];
+/**
+ * Una operación o un parto de hace años ya no se tratan como recientes: modo prudente. Vale
+ * «hace 5 años», «hace más de un año» y «hace años» (RE12); no «hace menos de un año» ni
+ * «hace medio año». El corte de un año es criterio propio, aceptado por el revisor.
+ */
+const HACE_ANOS =
+  /\bhace (ya )?(mas de )?(unos )?((\d+|un|una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce|quince|veinte|treinta|muchos|muchisimos|varios|bastantes|algunos) )?anos?\b/;
+/**
+ * Señales de que hay algo pendiente o reciente aunque el texto hable de años («me operaron
+ * hace 2 años y me van a operar otra vez», «…y otra vez hace 3 semanas»): la salvedad de
+ * «hace N años» no se aplica. Criterio propio, del lado prudente.
+ */
+const NO_ES_ANTIGUA =
+  /\b(voy|va|van|vamos) a oper|\b(tengo|tiene|tienen|hay) que oper|\boper(an|en|aran)\b|\bpendiente|\blista de espera\b|\brecien|\bacab(o|a|an) de\b|\bhace (\w+ ){0,3}(dias?|semanas?|mes|meses)\b/;
+
+/**
+ * Dolor, presión o tensión en el pecho: sin plan (E1; E14 añade «me aprieta» y «tensión»).
+ * «Torácico» cuenta como pecho, y solo bloquea con una de estas palabras (RE12: «columna
+ * torácica» no es dolor en el pecho).
+ */
+const PALABRAS_DE_PECHO = ['pecho', 'toracic'];
+const PALABRAS_DE_DOLOR = ['dolor', 'duele', 'opresion', 'presion', 'molestia', 'pinchazo', 'apriet', 'apret', 'tension'];
+
+/** Pérdida de conocimiento, también con verbo (E14: «pierdo el conocimiento», «perdí la consciencia»). */
+const PALABRAS_DE_CONOCIMIENTO = ['conocimiento', 'consciencia', 'conciencia'];
+const PALABRAS_DE_PERDER = ['pierd', 'perd'];
 
 /**
  * Palabras de enfermedad o situación de salud. No excluyen ejercicios concretos, pero activan
- * el modo prudente y el aviso de consultar a un profesional.
+ * el modo prudente y el aviso de consultar a un profesional. Una operación o un parto de hace
+ * años (PALABRAS_DE_OPERACION, PALABRAS_DE_PARTO) cuentan también como salud.
  */
 const PALABRAS_DE_SALUD = [
   'tension',
@@ -69,10 +112,9 @@ const PALABRAS_DE_SALUD = [
   'asma',
   'epoc',
   'hernia',
-  'operacion',
-  'operado',
-  'operada',
-  'cirugia',
+  'insuficiencia',
+  'venosa',
+  'varices',
   'protesis',
   'osteoporosis',
   'artrosis',
@@ -97,13 +139,25 @@ const HERNIA_DE_COLUMNA = ['disco', 'discal', 'lumbar', 'columna', 'vertebra', '
 /** Con una hernia que no es de columna (inguinal, de hiato…), estas palabras no se leen como zona. */
 const NO_ZONA_CON_HERNIA = ['inguinal', 'ingle'];
 
-/** Textos que significan "ninguna": no son una limitación ni un texto sin reconocer (RE10). */
+/**
+ * Textos que significan "ninguna": no son una limitación ni un texto sin reconocer (RE10; RE15
+ * añade «no, ninguna», «ninguna por ahora» y «todo bien»). Solo cuentan enteros: «nada serio»
+ * sigue activando el modo prudente.
+ */
 const SIN_LIMITACION = [
   'ninguna',
   'ninguno',
   'ningunas',
   'nada',
   'no',
+  'no ninguna',
+  'no ninguno',
+  'ninguna por ahora',
+  'por ahora ninguna',
+  'ninguna de momento',
+  'de momento ninguna',
+  'todo bien',
+  'estoy bien',
   'no tengo',
   'no tengo ninguna',
   'sin lesiones',
@@ -138,12 +192,15 @@ function contienePalabra(texto: string, palabra: string): boolean {
   return ` ${texto}`.includes(` ${palabra}`);
 }
 
-/** El texto exige criterio profesional antes de cualquier plan (E1). */
+/** El texto exige criterio profesional antes de cualquier plan (E1 y E14). `limpio` es el texto ya normalizado. */
 export function exigeProfesional(limpio: string): boolean {
-  if (PALABRAS_DE_PROFESIONAL.some((p) => contienePalabra(limpio, p))) return true;
-  if (contienePalabra(limpio, 'pecho') && PALABRAS_DE_DOLOR.some((p) => contienePalabra(limpio, p))) return true;
-  if (contienePalabra(limpio, 'toracico') || contienePalabra(limpio, 'toracica')) return true;
-  if (PALABRAS_DE_OPERACION.some((p) => contienePalabra(limpio, p)) && !HACE_ANOS.test(limpio)) return true;
+  const tiene = (p: string): boolean => contienePalabra(limpio, p);
+  if (PALABRAS_DE_PROFESIONAL.some(tiene)) return true;
+  if (contienePalabra(limpio.replace(INSUFICIENCIA_QUE_NO_BLOQUEA, ' '), 'insuficiencia')) return true;
+  if (PALABRAS_DE_PECHO.some(tiene) && PALABRAS_DE_DOLOR.some(tiene)) return true;
+  if (PALABRAS_DE_CONOCIMIENTO.some(tiene) && PALABRAS_DE_PERDER.some(tiene)) return true;
+  const antigua = HACE_ANOS.test(limpio) && !NO_ES_ANTIGUA.test(limpio);
+  if ((PALABRAS_DE_OPERACION.some(tiene) || PALABRAS_DE_PARTO.some(tiene)) && !antigua) return true;
   return false;
 }
 
@@ -168,7 +225,7 @@ export function interpretarLimitaciones(textos: readonly string[]): Limitaciones
         reconocido = true;
       }
     }
-    if (PALABRAS_DE_SALUD.some((p) => contienePalabra(limpio, p))) {
+    if ([...PALABRAS_DE_SALUD, ...PALABRAS_DE_OPERACION, ...PALABRAS_DE_PARTO].some((p) => contienePalabra(limpio, p))) {
       salud.push(texto);
       reconocido = true;
     }
@@ -341,12 +398,12 @@ export const PROHIBIDOS_EN_PRUDENTE: readonly string[] = [
 ];
 
 /**
- * Ejercicios que el motor no propone porque sus datos en la base son erróneos (E9: la fuente da
- * el cuádriceps como principal de la aducción en polea y el motor le contaría volumen de
- * cuádriceps). No se corrige en la base porque `src/datos/ejercicios/ejercicios.test.ts`
- * comprueba que ese dato es el de la fuente; queda propuesto al director de proyecto.
+ * Ejercicios que el motor no propone porque sus datos en la base son erróneos. Hoy no hay
+ * ninguno: la aducción de cadera en polea (E9: la fuente le daba el cuádriceps como principal)
+ * está corregida a aductores en `herramientas/ejercicios/correcciones.txt` (E16) y ha vuelto a
+ * los ejercicios permitidos. La lista se mantiene para el siguiente dato erróneo que aparezca.
  */
-export const EXCLUIDOS_POR_DATOS: readonly string[] = ['aduccion-cadera-polea'];
+export const EXCLUIDOS_POR_DATOS: readonly string[] = [];
 
 export function permitidoPorRiesgo(ejercicio: EjercicioDelMotor, nivel: Nivel, prudente: boolean): boolean {
   if (EXCLUIDOS_POR_RIESGO.includes(ejercicio.id) || EXCLUIDOS_POR_DATOS.includes(ejercicio.id)) return false;

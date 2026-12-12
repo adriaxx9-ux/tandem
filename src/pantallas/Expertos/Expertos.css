@@ -1,0 +1,282 @@
+/* Pantalla Expertos. Solo maquetación: todos los valores salen de tokens.css. */
+
+.expertos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-16);
+  min-inline-size: 0;
+}
+
+/* --- Cabecera: conmutador de expertos, gasto y borrar --- */
+
+.expertos__cabecera {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-8);
+  flex-wrap: wrap;
+}
+
+.expertos__conmutador {
+  display: flex;
+  gap: var(--esp-8);
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+
+.expertos__experto {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--esp-8);
+  min-block-size: var(--toque-min);
+  padding-inline: var(--esp-12) var(--esp-16);
+  border: 0;
+  border-radius: var(--radio-pildora);
+  background: var(--color-superficie-1);
+  box-shadow: inset 0 0 0 var(--grosor-filete) var(--color-borde);
+  font: var(--tipo-secundario-fuerte);
+  color: var(--color-texto-2);
+}
+
+.expertos__experto[aria-pressed='true'] {
+  background: var(--dom-tenue);
+  box-shadow: inset 0 0 0 var(--grosor-contorno) var(--dom-trazo);
+  color: var(--color-texto);
+}
+
+.expertos__experto:focus-visible {
+  outline: var(--grosor-contorno) solid var(--color-foco);
+  outline-offset: var(--grosor-contorno);
+}
+
+.expertos__gasto {
+  font: var(--tipo-secundario);
+  color: var(--color-texto-2);
+  white-space: nowrap;
+}
+
+/* --- Franjas --- */
+
+/* Seguridad: siempre visible, texto secundario (nunca terciario, A10). */
+.expertos__seguridad {
+  padding: var(--esp-12) var(--esp-16);
+  border-radius: var(--radio-m);
+  background: var(--color-superficie-1);
+  box-shadow: inset 0 0 0 var(--grosor-filete) var(--color-borde);
+  font: var(--tipo-secundario);
+  color: var(--color-texto);
+}
+
+/* Sin IA o gasto cerca del tope: franja neutra (01-identidad-y-flujos.md, 6.5). */
+.expertos__franja,
+.expertos__sin-clave {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-4);
+  padding: var(--esp-12) var(--esp-16);
+  border-radius: var(--radio-m);
+  background: var(--color-neutro-tenue);
+  font: var(--tipo-secundario);
+  color: var(--color-texto);
+}
+
+.expertos__sin-clave {
+  align-items: flex-start;
+  gap: var(--esp-8);
+  text-align: start;
+}
+
+.expertos__franja-titulo {
+  font: var(--tipo-secundario-fuerte);
+  color: var(--color-texto);
+}
+
+.expertos__cargando {
+  display: grid;
+  place-items: center;
+  min-block-size: calc(var(--alto-control-l) * 2);
+}
+
+/* --- Conversación --- */
+
+.expertos__chat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-16);
+  min-block-size: calc(var(--alto-control-l) * 2);
+}
+
+.expertos__vacio {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--esp-8);
+  padding-block: var(--esp-16);
+  text-align: center;
+}
+
+.expertos__vacio-titulo {
+  font: var(--tipo-titulo-2);
+  color: var(--color-texto);
+}
+
+.expertos__vacio-texto {
+  font: var(--tipo-secundario);
+  color: var(--color-texto-2);
+}
+
+.expertos__mensaje {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-8);
+  /* Una conversación larga no obliga a pintar lo que no se ve. */
+  content-visibility: auto;
+  contain-intrinsic-size: auto var(--alto-control-l);
+}
+
+/* Avisos de salud bajo el mensaje: completos, sin cerrar y en texto principal (A10). */
+.expertos__aviso-salud {
+  padding: var(--esp-12) var(--esp-16);
+  border-radius: var(--radio-m);
+  background: var(--color-peligro-tenue);
+  box-shadow: inset 0 0 0 var(--grosor-filete) var(--color-peligro-trazo);
+  font: var(--tipo-secundario-fuerte);
+  color: var(--color-texto);
+}
+
+.expertos__pasar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--esp-8);
+  font: var(--tipo-secundario);
+  color: var(--color-texto-2);
+}
+
+.expertos__fichas,
+.expertos__peticiones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-8);
+}
+
+.expertos__problema {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-4);
+  padding: var(--esp-12) var(--esp-16);
+  border-radius: var(--radio-m);
+  background: var(--color-peligro-tenue);
+}
+
+.expertos__problema-titulo {
+  font: var(--tipo-secundario-fuerte);
+  color: var(--color-texto);
+}
+
+.expertos__problema-texto {
+  font: var(--tipo-secundario);
+  color: var(--color-texto);
+}
+
+/* --- Campo --- */
+
+.expertos__campo {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--esp-8);
+}
+
+.expertos__campo > .campo {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+
+/* --- Hojas --- */
+
+.expertos__hoja {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-16);
+}
+
+.expertos__hoja-texto {
+  font: var(--tipo-cuerpo);
+  color: var(--color-texto-2);
+}
+
+.expertos__hoja-coste {
+  padding: var(--esp-12) var(--esp-16);
+  border-radius: var(--radio-m);
+  background: var(--dom-tenue);
+  font: var(--tipo-cuerpo-fuerte);
+  color: var(--color-texto);
+}
+
+.expertos__hoja-fila {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-8);
+}
+
+.expertos__hoja-fila > * {
+  flex: 1 1 0;
+  min-inline-size: 0;
+}
+
+.expertos__hoja-botones {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-8);
+}
+
+/* --- Tarjeta de propuesta (6.5) --- */
+
+.propuesta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-8);
+  margin-inline-start: calc(var(--avatar-m) + var(--esp-8));
+  padding: var(--esp-16);
+  border-radius: var(--radio-l);
+  background: var(--color-superficie-1);
+  box-shadow: inset 0 0 0 var(--grosor-filete) var(--dom-trazo);
+}
+
+.propuesta[data-rechazada] {
+  box-shadow: inset 0 0 0 var(--grosor-filete) var(--color-borde);
+}
+
+.propuesta__cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--esp-8);
+}
+
+.propuesta__decision {
+  font: var(--tipo-secundario-fuerte);
+  color: var(--color-texto-2);
+}
+
+.propuesta__resumen {
+  font: var(--tipo-cuerpo);
+  color: var(--color-texto);
+  overflow-wrap: anywhere;
+}
+
+.propuesta__explicacion {
+  font: var(--tipo-secundario);
+  color: var(--color-texto-2);
+}
+
+.propuesta__problema {
+  font: var(--tipo-secundario-fuerte);
+  color: var(--color-texto);
+}
+
+.propuesta__botones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-8);
+}

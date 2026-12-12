@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import datos from '../../datos/alimentos/alimentos.json';
 import { crearCatalogo } from '../../datos/alimentos/base';
-import { coincide, normalizar, trozos, variantes } from './texto';
+import { coincide, normalizar, reconoceTrozo, trozos, variantes } from './texto';
 
 const catalogo = crearCatalogo(datos);
 const alimento = (id: string) => {
@@ -129,5 +129,80 @@ describe('fugas de alergias encontradas por el revisor (docs/referencias.md, 17)
     expect(coincide(alimento('pan-de-barra'), 'intolerancia al trigo', { porPalabras: true })).toBe(true);
     // Para los gustos se exige la frase: así «no me gusta la leche condensada» no quita todo lo lácteo.
     expect(coincide(alimento('yogur-natural'), 'alergia a la leche')).toBe(false);
+  });
+});
+
+describe('reconocer una alergia escrita exige la palabra entera (docs/referencias.md, apartado 20, R8)', () => {
+  const COMO_ALERGIA = { porPalabras: true } as const;
+  const seReconoce = (texto: string) => catalogo.alimentos.some((a) => reconoceTrozo(a, texto, COMO_ALERGIA));
+
+  it('un trozo de palabra no basta: «polen» no es «polenta», ni «nada» es «granada», ni «sol» es «girasol»', () => {
+    expect(reconoceTrozo(alimento('polenta-seca'), 'polen', COMO_ALERGIA)).toBe(false);
+    expect(reconoceTrozo(alimento('granada'), 'nada', COMO_ALERGIA)).toBe(false);
+    for (const texto of ['polen', 'pólenes', 'alergia al polen', 'polen de olivo', 'nada', 'ninguna', 'sol', 'pelo']) {
+      expect(seReconoce(texto), texto).toBe(false);
+    }
+    // Los alimentos de verdad se siguen reconociendo por su nombre.
+    expect(reconoceTrozo(alimento('polenta-seca'), 'polenta', COMO_ALERGIA)).toBe(true);
+    expect(reconoceTrozo(alimento('granada'), 'granadas', COMO_ALERGIA)).toBe(true);
+  });
+
+  it('una palabra que solo dice cómo viene el alimento no lo nombra: «polvo» no es «cacao en polvo»', () => {
+    expect(reconoceTrozo(alimento('cacao-puro-en-polvo'), 'polvo', COMO_ALERGIA)).toBe(false);
+    for (const texto of ['polvo', 'en polvo', 'crudo', 'cocida', 'natural', 'con piel']) expect(seReconoce(texto), texto).toBe(false);
+    // Con el alimento delante, sí.
+    expect(reconoceTrozo(alimento('cacao-puro-en-polvo'), 'cacao', COMO_ALERGIA)).toBe(true);
+    expect(reconoceTrozo(alimento('leche-en-polvo-desnatada'), 'leche en polvo', COMO_ALERGIA)).toBe(true);
+  });
+
+  it('el polen no se reconoce nunca, aunque la base tuviera un alimento con ese nombre', () => {
+    const polenDeAbeja = { ...alimento('granada'), id: 'polen-de-abeja', nombre: 'Polen de abeja' };
+    expect(reconoceTrozo(polenDeAbeja, 'polen', COMO_ALERGIA)).toBe(false);
+    // Para excluir sigue valiendo: quitar de más no hace daño.
+    expect(coincide(polenDeAbeja, 'polen', COMO_ALERGIA)).toBe(true);
+  });
+
+  it('los plurales cuentan como la misma palabra, en lo escrito y en el nombre', () => {
+    const casos: [string, string][] = [
+      ['kiwis', 'kiwi'],
+      ['gamba', 'gambas-crudas'],
+      ['nuez', 'nueces'],
+      ['almendra', 'almendras'],
+      ['champiñón', 'champinones-crudos'],
+      ['lenteja', 'lentejas-secas'],
+      ['Tomates', 'tomate-cherry'],
+      ['té', 'te-verde'],
+    ];
+    for (const [texto, id] of casos) expect(reconoceTrozo(alimento(id), texto, COMO_ALERGIA), `${texto} → ${id}`).toBe(true);
+    // «pollo» ya no reconoce el repollo, aunque para excluir lo siga quitando.
+    expect(reconoceTrozo(alimento('col-repollo-cruda'), 'pollo', COMO_ALERGIA)).toBe(false);
+    expect(coincide(alimento('col-repollo-cruda'), 'pollo', COMO_ALERGIA)).toBe(true);
+  });
+
+  it('los alérgenos de la lista y las palabras de grupo se reconocen igual que antes', () => {
+    expect(reconoceTrozo(alimento('almendras'), 'frutos-secos')).toBe(true);
+    expect(reconoceTrozo(alimento('gambas-crudas'), 'marisco')).toBe(true);
+    expect(reconoceTrozo(alimento('yogur-natural'), 'alergia a la leche', COMO_ALERGIA)).toBe(true);
+    expect(reconoceTrozo(alimento('nectarina'), 'piel de melocotón', COMO_ALERGIA)).toBe(true);
+    for (const texto of ['nuez', 'cereales', 'celíaca', 'frutos de cáscara', 'caseína', 'APLV', 'cefalópodos', 'lupino', 'cacahuate', 'soya', 'ajonjolí', 'legumbres']) {
+      expect(seReconoce(texto), texto).toBe(true);
+    }
+  });
+
+  it('todo alimento de la base se reconoce por la primera palabra de su nombre y por su nombre entero', () => {
+    for (const a of catalogo.alimentos) {
+      const primera = normalizar(a.nombre).split(' ')[0]!;
+      expect(reconoceTrozo(a, primera, COMO_ALERGIA), `${a.id}: ${primera}`).toBe(true);
+      const sinParentesis = a.nombre.replace(/\(.*\)/, '');
+      expect(reconoceTrozo(a, sinParentesis, COMO_ALERGIA), a.id).toBe(true);
+    }
+  });
+
+  it('reconocer es más estricto que excluir: lo que se reconoce, se excluye', () => {
+    for (const texto of ['kiwi', 'gamba', 'leche', 'pan', 'frutos secos', 'pescado azul', 'tomates', 'queso de cabra']) {
+      for (const a of catalogo.alimentos) {
+        if (reconoceTrozo(a, texto, COMO_ALERGIA)) expect(coincide(a, texto, COMO_ALERGIA), `${texto} → ${a.id}`).toBe(true);
+      }
+    }
   });
 });

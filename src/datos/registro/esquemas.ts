@@ -2,14 +2,14 @@
  * Registro diario (versión 2 de la base): esquemas de lo que se guarda.
  *
  * Todo lo que entra en estas tablas (desde las pantallas, desde una copia de seguridad o, más
- * adelante, desde la IA) pasa antes por estos esquemas. Diseño y motivos en docs/datos-registro.md.
+ * adelante, desde la IA) pasa antes por estos esquemas. Diseño y motivos en docs/datos.md.
  *
  * Fechas en AAAA-MM-DD (fecha local del dispositivo, como el resto del proyecto) y horas en HH:MM.
  * Ninguna función de esta carpeta lee el reloj: la fecha y la hora llegan siempre como parámetro.
  */
 import { z } from 'zod';
 import type { Contexto, Momento, Papel } from '../../motor/dieta';
-import { esquemaFecha } from '../perfil';
+import { detalleDe, esquemaFecha, esquemaHora, identificador } from '../comun';
 
 /* --- Listas cerradas, copiadas de los tipos del motor de dietas --- */
 
@@ -28,10 +28,8 @@ export const LISTAS_COMPLETAS: ListasCompletas = true;
 
 /* --- Piezas comunes --- */
 
-export { esquemaFecha };
-
-/** Hora del día en HH:MM, de 00:00 a 23:59. */
-export const esquemaHora = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'La hora debe ser HH:MM');
+// Definidas en ../comun.ts (las usan también las tablas de la versión 3); se siguen exportando desde aquí.
+export { detalleDe, esquemaFecha, esquemaHora };
 
 /**
  * Gramos máximos de un alimento registrado como comido. Es el mismo tope que usa el motor de
@@ -43,34 +41,63 @@ export const GRAMOS_MAXIMOS = 3000;
 /** Mililitros máximos de un solo registro de agua (una botella grande). */
 export const ML_MAXIMOS_POR_REGISTRO = 3000;
 
-const identificador = z.number().int().positive();
 const idDeAlimento = z.string().min(1).max(80);
 
+/** Calorías máximas por 100 g: el mismo tope que el esquema de la base de alimentos (grasas puras). */
+export const KCAL_MAXIMAS_POR_100G = 902;
 /**
- * Calorías y macros por 100 g, copiados de la base de alimentos en el momento de registrar.
- * Se guardan con el registro para que lo ya comido no cambie si una versión futura de la base
- * corrige las cifras de un alimento. Los topes son los físicos: nada pasa de 900 kcal ni de 100 g
- * de macros por 100 g (el aceite, que es grasa pura, tiene 884 kcal).
+ * Suma máxima de los tres macros por 100 g. No es 100 justo porque la fuente redondea cada cifra
+ * por separado (en la base incluida, el aceite de lino suma 100,11 g).
+ */
+export const MACROS_MAXIMOS_POR_100G = 101;
+
+/**
+ * Calorías y macros por 100 g, copiados de la fuente en el momento de registrar. Se guardan con
+ * el registro para que lo ya comido no cambie si una versión futura de la base corrige las cifras
+ * de un alimento. Los topes son los físicos, con el margen de redondeo de la fuente: todos los
+ * alimentos de la base incluida los cumplen (hay una prueba que lo comprueba uno a uno).
  */
 export const esquemaPor100g = z
   .object({
-    kcal: z.number().min(0).max(900),
+    kcal: z.number().min(0).max(KCAL_MAXIMAS_POR_100G),
     proteinaG: z.number().min(0).max(100),
     grasaG: z.number().min(0).max(100),
     carbohidratosG: z.number().min(0).max(100),
   })
-  .refine((v) => v.proteinaG + v.grasaG + v.carbohidratosG <= 100, 'Los macros no pueden sumar más de 100 g por 100 g');
+  .refine((v) => v.proteinaG + v.grasaG + v.carbohidratosG <= MACROS_MAXIMOS_POR_100G, 'Los macros no pueden sumar más de 100 g por 100 g');
 
-/** Un alimento de la base y los gramos que se comieron. */
-export const esquemaAlimentoComido = z.object({
-  /** De dónde salen las cifras. Hoy solo la base incluida; el escáner añadirá Open Food Facts. */
-  origen: z.literal('base'),
-  alimentoId: idDeAlimento,
-  /** Nombre tal como estaba en la base al registrar, para enseñarlo aunque el alimento cambie. */
-  nombre: z.string().trim().min(1).max(120),
-  gramos: z.number().gt(0).max(GRAMOS_MAXIMOS),
-  por100g: esquemaPor100g,
-});
+/**
+ * De dónde sale un alimento propio (los que no están en la base incluida y guarda el usuario):
+ * del escáner con Open Food Facts, de la foto del plato con IA o escrito a mano desde la etiqueta.
+ */
+export const ORIGENES_DE_ALIMENTO_PROPIO = ['open-food-facts', 'foto-ia', 'usuario'] as const;
+export type OrigenDeAlimentoPropio = (typeof ORIGENES_DE_ALIMENTO_PROPIO)[number];
+
+/** De dónde salen las cifras de un alimento comido: de la base incluida o de un alimento propio. */
+export const ORIGENES_DE_ALIMENTO_COMIDO = ['base', ...ORIGENES_DE_ALIMENTO_PROPIO] as const;
+
+/** Los alimentos propios se identifican así en un registro, para no confundirse con uno de la base. */
+export const PREFIJO_DE_ALIMENTO_PROPIO = 'propio:';
+
+/** Letras que caben en el nombre de un alimento comido. */
+export const LARGO_MAXIMO_DEL_NOMBRE = 120;
+
+/** Un alimento y los gramos que se comieron. */
+export const esquemaAlimentoComido = z
+  .object({
+    /** De dónde salen las cifras: la base incluida o un alimento propio (con el origen de ese alimento). */
+    origen: z.enum(ORIGENES_DE_ALIMENTO_COMIDO),
+    /** Identificador en la base incluida, o `propio:` y el número del alimento propio. */
+    alimentoId: idDeAlimento,
+    /** Nombre tal como estaba en la base al registrar, para enseñarlo aunque el alimento cambie. */
+    nombre: z.string().trim().min(1).max(LARGO_MAXIMO_DEL_NOMBRE),
+    gramos: z.number().gt(0).max(GRAMOS_MAXIMOS),
+    por100g: esquemaPor100g,
+    /** Las cifras por 100 g son aproximadas (alimento propio marcado así). Obliga a marcar la comida como aproximada. */
+    aproximado: z.literal(true).optional(),
+  })
+  .refine((a) => (a.origen === 'base') !== a.alimentoId.startsWith(PREFIJO_DE_ALIMENTO_PROPIO), 'El identificador no corresponde al origen del alimento')
+  .refine((a) => a.origen !== 'foto-ia' || a.aproximado === true, 'Un alimento que sale de la foto del plato siempre es aproximado');
 
 /**
  * Estimación a ojo de una comida (por ejemplo, una comida fuera de casa) cuando no se saben los
@@ -140,6 +167,7 @@ function problemaDeComida(c: CamposDeComida): string | null {
   }
   if (c.estimacion !== null && !c.aproximada) return 'Una estimación siempre es aproximada';
   if (c.fuente === 'foto-ia' && !c.aproximada) return 'Lo que sale de la foto del plato siempre es aproximado';
+  if (c.alimentos.some((a) => a.aproximado === true) && !c.aproximada) return 'Con un alimento de cifras aproximadas, la comida es aproximada';
   return null;
 }
 
@@ -268,11 +296,4 @@ export type ResultadoDeRegistro<T> = { ok: true; valor: T } | { ok: false; motiv
 
 export function fallo(motivo: MotivoDeRegistro, detalle?: string): { ok: false; motivo: MotivoDeRegistro; detalle?: string } {
   return { ok: false, motivo, ...(detalle !== undefined ? { detalle } : {}) };
-}
-
-/** Primer problema de una validación de Zod, en texto, para depurar. */
-export function detalleDe(error: z.ZodError): string {
-  const primero = error.issues[0];
-  if (!primero) return 'datos no válidos';
-  return primero.path.length > 0 ? `${primero.path.join('.')}: ${primero.message}` : primero.message;
 }

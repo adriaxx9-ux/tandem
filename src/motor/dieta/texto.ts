@@ -187,6 +187,16 @@ export interface OpcionesDeCoincidencia {
   porPalabras?: boolean;
 }
 
+/** Indica si alguna palabra de grupo del trozo abarca a este alimento. */
+function abarcaAlgunGrupo(alimento: AlimentoDelMotor, trozo: string, opciones: OpcionesDeCoincidencia): boolean {
+  return gruposDe(trozo, opciones.porPalabras === true).some(
+    (grupo) =>
+      grupo.alergenos?.some((a) => alimento.alergenos.includes(a)) === true ||
+      grupo.categorias?.includes(alimento.categoria) === true ||
+      grupo.ids?.some((comienzo) => alimento.id.startsWith(comienzo)) === true,
+  );
+}
+
 /** Indica si un solo trozo de texto (sin «y», «o» ni comas) se refiere a este alimento. */
 export function coincideTrozo(alimento: AlimentoDelMotor, trozo: string, opciones: OpcionesDeCoincidencia = {}): boolean {
   if (alimento.alergenos.includes(trozo.trim())) return true;
@@ -194,12 +204,77 @@ export function coincideTrozo(alimento: AlimentoDelMotor, trozo: string, opcione
   const id = normalizar(alimento.id);
   const formas = variantes(trozo);
   if (formas.some((forma) => contiene(nombre, forma) || contiene(id, forma))) return true;
-  return gruposDe(trozo, opciones.porPalabras === true).some(
-    (grupo) =>
-      grupo.alergenos?.some((a) => alimento.alergenos.includes(a)) === true ||
-      grupo.categorias?.includes(alimento.categoria) === true ||
-      grupo.ids?.some((comienzo) => alimento.id.startsWith(comienzo)) === true,
-  );
+  return abarcaAlgunGrupo(alimento, trozo, opciones);
+}
+
+/* --- Reconocer una alergia escrita (docs/referencias.md, apartado 20, R8) --- */
+
+/**
+ * Palabras que salen en los nombres de los alimentos pero no nombran ninguno: dicen cómo
+ * viene o cómo se prepara («en polvo», «con piel», «crudo»…). Escritas solas como alergia no
+ * se dan por reconocidas: quien escribe «polvo» habla del polvo de casa, no del cacao en
+ * polvo. Van en singular y sin tildes.
+ */
+const PALABRAS_QUE_NO_NOMBRAN_UN_ALIMENTO: readonly string[] = [
+  ...['de', 'del', 'en', 'sin', 'con', 'al', 'para', 'su', 'y', 'o'],
+  ...['polvo', 'piel', 'natural', 'conserva', 'plancha', 'horno', 'integral', 'tipo'],
+  ...['crudo', 'cruda', 'cocido', 'cocida', 'cocinado', 'cocinada', 'asado', 'asada', 'frito', 'frita'],
+  ...['seco', 'seca', 'fresco', 'fresca', 'congelado', 'congelada', 'envasado', 'envasada'],
+  ...['pelado', 'pelada', 'escurrido', 'escurrida', 'tostado', 'tostada', 'picado', 'picada'],
+  ...['molido', 'molida', 'rallado', 'rallada', 'entero', 'entera', 'curado', 'curada', 'ahumado', 'ahumada'],
+];
+
+/**
+ * Alergias que no son a un alimento pero pueden afectar a varios (reacciones cruzadas) sin que
+ * la app sepa a cuáles: nunca se dan por reconocidas, aunque la base tuviera un alimento con
+ * ese nombre. El polen se trata como «LTP» o «látex», que ya quedan sin reconocer por sí solos.
+ */
+const ALERGIAS_QUE_NO_SON_A_UN_ALIMENTO: readonly string[] = ['polen'];
+
+const PALABRAS_QUE_NO_SE_RECONOCEN: ReadonlySet<string> = new Set([
+  ...PALABRAS_QUE_NO_NOMBRAN_UN_ALIMENTO,
+  ...ALERGIAS_QUE_NO_SON_A_UN_ALIMENTO,
+]);
+
+function palabrasDe(texto: string): string[] {
+  return normalizar(texto).split(' ').filter((p) => p !== '');
+}
+
+/** Una palabra tal cual y en singular de las dos maneras posibles. */
+function formasDePalabra(palabra: string): string[] {
+  return [...new Set([palabra, sinS(palabra), sinEs(palabra)])];
+}
+
+/** La misma palabra, sin contar el plural: «gamba» y «gambas», «nuez» y «nueces». */
+function esLaMismaPalabra(a: string, b: string): boolean {
+  const formasDeB = formasDePalabra(b);
+  return formasDePalabra(a).some((forma) => formasDeB.includes(forma));
+}
+
+/** Indica si las palabras de `frase` salen seguidas y enteras en `donde`. */
+function contienePalabrasEnteras(donde: readonly string[], frase: readonly string[]): boolean {
+  for (let i = 0; i + frase.length <= donde.length; i++) {
+    if (frase.every((palabra, k) => esLaMismaPalabra(donde[i + k]!, palabra))) return true;
+  }
+  return false;
+}
+
+/**
+ * Indica si un trozo de una alergia escrita «se reconoce» en este alimento: es decir, si se
+ * puede dar por hecho que el usuario lo nombra. Es más estricto que `coincideTrozo`, que se
+ * sigue usando para excluir (ahí sobra quitar de más): aquí el nombre o el identificador
+ * deben llevar las palabras enteras, plurales aparte. Así «polen» no se reconoce por
+ * «polenta», ni «nada» por «granada», ni «polvo» por «cacao en polvo», y la app pregunta
+ * antes de enseñar menús en lugar de dar la alergia por atendida (R8).
+ */
+export function reconoceTrozo(alimento: AlimentoDelMotor, trozo: string, opciones: OpcionesDeCoincidencia = {}): boolean {
+  if (alimento.alergenos.includes(trozo.trim())) return true;
+  const palabras = palabrasDe(trozo);
+  if (palabras.length === 0) return false;
+  if (palabras.every((p) => formasDePalabra(p).some((forma) => PALABRAS_QUE_NO_SE_RECONOCEN.has(forma)))) return false;
+  if (contienePalabrasEnteras(palabrasDe(alimento.nombre), palabras)) return true;
+  if (contienePalabrasEnteras(palabrasDe(alimento.id), palabras)) return true;
+  return abarcaAlgunGrupo(alimento, trozo, opciones);
 }
 
 /**

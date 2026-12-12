@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { LIMITES_DE_FRECUENCIA, cuentaPara, problemasDeFrecuencia, usoEnDias } from './frecuencias';
+import {
+  LIMITES_DE_FRECUENCIA,
+  MAXIMO_DE_PLATOS_DE_HUEVO_EN_7_DIAS,
+  PLATOS_DE_HUEVO_RECOMENDADOS_EN_7_DIAS,
+  cuentaPara,
+  problemasDeFrecuencia,
+  usoEnDias,
+  vecesQueNoCeden,
+} from './frecuencias';
 import type { Componente, Contexto, DiaDeDieta } from './tipos';
 
 const CERO = { kcal: 0, proteinaG: 0, grasaG: 0, carbohidratosG: 0 };
@@ -43,7 +51,16 @@ describe('qué cuenta para cada límite', () => {
     const huevo = limite('huevo-de-plato');
     expect(cuentaPara(huevo, { alimentoId: 'huevo-crudo', contexto: 'principal' })).toBe(true);
     expect(cuentaPara(huevo, { alimentoId: 'huevo-cocido', contexto: 'complemento' })).toBe(false);
-    expect(huevo).toMatchObject({ maxVeces: 2, blando: true });
+    expect(huevo).toMatchObject({ maxVeces: 2, blando: true, techoVeces: 7 });
+  });
+
+  it('el huevo tiene dos escalones: 2 platos recomendados, que ceden, y un techo de 7, que no (D10)', () => {
+    expect(PLATOS_DE_HUEVO_RECOMENDADOS_EN_7_DIAS).toBe(2);
+    expect(MAXIMO_DE_PLATOS_DE_HUEVO_EN_7_DIAS).toBe(7);
+    expect(vecesQueNoCeden(limite('huevo-de-plato'))).toBe(7);
+    // En los duros, lo que no cede es su máximo.
+    expect(vecesQueNoCeden(limite('carne-roja'))).toBe(3);
+    expect(vecesQueNoCeden(limite('fiambre-y-ahumado'))).toBe(1);
   });
 
   it('suma veces y gramos', () => {
@@ -79,6 +96,20 @@ describe('tramos de 7 días', () => {
     const dias = [0, 1, 2].map((i) => dia(i, componente('huevo-crudo', 100)));
     expect(problemasDeFrecuencia(dias)).toEqual([]);
     expect(problemasDeFrecuencia(dias, { incluirBlandos: true })).toHaveLength(1);
+  });
+
+  it('el techo del huevo se mira siempre: 7 platos en 7 días caben, 8 no (D10)', () => {
+    // Dos al día los tres primeros días y uno el cuarto: 7 platos.
+    const siete = [0, 0, 1, 1, 2, 2, 3].map((i) => dia(i, componente('huevo-crudo', 100)));
+    expect(problemasDeFrecuencia(siete)).toEqual([]);
+    const ocho = [...siete, dia(6, componente('huevo-crudo', 100))];
+    expect(problemasDeFrecuencia(ocho)).toEqual([expect.stringContaining('huevo-de-plato 8 veces (máximo 7)')]);
+    // Con los blandos, el mismo tramo se señala por pasar de lo recomendado.
+    expect(problemasDeFrecuencia(ocho, { incluirBlandos: true })).toEqual([expect.stringContaining('(máximo 2)')]);
+    // Al día 7 ya ha salido el día 0 del tramo: el octavo plato vuelve a caber.
+    expect(problemasDeFrecuencia([...siete, dia(7, componente('huevo-crudo', 100))])).toEqual([]);
+    // El huevo duro del desayuno o del complemento sigue sin contar.
+    expect(problemasDeFrecuencia([...siete, dia(4, componente('huevo-cocido', 100, 'complemento'))])).toEqual([]);
   });
 
   it('alrededor de un día solo mira los tramos que lo contienen', () => {

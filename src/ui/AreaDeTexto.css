@@ -1,0 +1,14 @@
+/* Campo de varias líneas: hereda el aspecto de .campo__entrada (CampoTexto.css). Solo tokens. */
+
+.area-de-texto {
+  block-size: auto;
+  min-block-size: calc(var(--alto-control-m) * 2);
+  padding-block: var(--esp-12);
+  /* Sin redimensionar a mano: en el iPhone no hay tirador y estorba al desplazar. */
+  resize: none;
+  overflow-wrap: anywhere;
+}
+
+.area-de-texto[readonly] {
+  color: var(--color-texto-2);
+}

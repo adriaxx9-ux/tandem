@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import datos from '../../datos/ejercicios/ejercicios.json';
 import { crearCatalogo } from '../../datos/ejercicios/base';
 import { crearAzar } from '../dieta/azar';
-import { TOPE_DE_SUBIDA } from './prescripcion';
+import { DIAS_SIN_CIFRA, SEMANAS_SIN_SESION_PARA_REINICIAR, TOPE_DE_SUBIDA } from './prescripcion';
 import { evaluarRegistro, semanaDelBloqueSegunLoHecho, siguienteSemanaDelBloque, sugerirCarga, type Prescripcion } from './progresion';
 import type { RegistroDeEjercicio } from './tipos';
 
@@ -187,15 +187,50 @@ describe('semana del bloque', () => {
 
   it('garantía en 2000 historiales al azar: las semanas sin registros nunca hacen avanzar el bloque', () => {
     const azar = crearAzar(56);
+    let conParonLargo = 0;
     for (let i = 0; i < 2000; i++) {
-      const semanas = Array.from({ length: 1 + Math.floor(azar.siguiente() * 12) }, () => {
+      // La mitad de los historiales, con muchas semanas vacías para que haya parones largos.
+      const vacias = i % 2 === 0 ? 0.4 : 0.85;
+      const semanas = Array.from({ length: 1 + Math.floor(azar.siguiente() * (i % 2 === 0 ? 12 : 30)) }, () => {
         const previstas = Math.floor(azar.siguiente() * 7);
-        return { previstas, hechas: azar.siguiente() < 0.4 ? 0 : Math.floor(azar.siguiente() * (previstas + 1)) };
+        return { previstas, hechas: azar.siguiente() < vacias ? 0 : Math.floor(azar.siguiente() * (previstas + 1)) };
+      });
+      // Una semana sin sesiones nunca avanza: deja el bloque donde estaba o lo devuelve a la semana 0 (RE16).
+      let seguidas = 0;
+      let paronLargo = false;
+      semanas.forEach((s, n) => {
+        seguidas = s.hechas > 0 ? 0 : seguidas + 1;
+        if (seguidas >= SEMANAS_SIN_SESION_PARA_REINICIAR) paronLargo = true;
+        if (s.hechas > 0) return;
+        const antes = semanaDelBloqueSegunLoHecho(semanas.slice(0, n));
+        const despues = semanaDelBloqueSegunLoHecho(semanas.slice(0, n + 1));
+        expect(despues.bloques).toBe(antes.bloques);
+        expect([antes.semanaDelBloque, 0]).toContain(despues.semanaDelBloque);
+        if (seguidas >= SEMANAS_SIN_SESION_PARA_REINICIAR) expect(despues.semanaDelBloque).toBe(0);
       });
       const conHechas = semanas.filter((s) => s.hechas > 0);
-      expect(semanaDelBloqueSegunLoHecho(semanas)).toEqual(semanaDelBloqueSegunLoHecho(conHechas));
+      // Sin parones largos, las semanas vacías no cambian nada.
+      if (paronLargo) conParonLargo++;
+      else expect(semanaDelBloqueSegunLoHecho(semanas)).toEqual(semanaDelBloqueSegunLoHecho(conHechas));
       if (conHechas.length === 0) expect(semanaDelBloqueSegunLoHecho(semanas).semanaDelBloque).toBe(0);
     }
+    expect(conParonLargo).toBeGreaterThan(100);
+  });
+
+  it('tras 8 semanas seguidas sin ninguna sesión, el bloque vuelve a la semana 0 con los mismos ejercicios (RE16)', () => {
+    expect(SEMANAS_SIN_SESION_PARA_REINICIAR).toBe(DIAS_SIN_CIFRA / 7);
+    const hecha = { previstas: 3, hechas: 3 };
+    const vacia = { previstas: 3, hechas: 0 };
+    const vacias = (n: number) => Array.from({ length: n }, () => vacia);
+    // Dos semanas hechas: toca la semana 2. Siete vacías no cambian nada; la octava reinicia.
+    expect(semanaDelBloqueSegunLoHecho([hecha, hecha, ...vacias(7)])).toEqual({ semanaDelBloque: 2, bloques: 0 });
+    expect(semanaDelBloqueSegunLoHecho([hecha, hecha, ...vacias(8)])).toEqual({ semanaDelBloque: 0, bloques: 0 });
+    expect(semanaDelBloqueSegunLoHecho([hecha, hecha, ...vacias(20)])).toEqual({ semanaDelBloque: 0, bloques: 0 });
+    // Después del parón se avanza desde la semana 0; los bloques terminados antes se conservan.
+    expect(semanaDelBloqueSegunLoHecho([hecha, hecha, ...vacias(8), hecha])).toEqual({ semanaDelBloque: 1, bloques: 0 });
+    expect(semanaDelBloqueSegunLoHecho([hecha, hecha, hecha, hecha, hecha, hecha, hecha, ...vacias(9)])).toEqual({ semanaDelBloque: 0, bloques: 1 });
+    // Un parón corto en la descarga no reinicia nada.
+    expect(semanaDelBloqueSegunLoHecho([hecha, hecha, hecha, ...vacias(3)])).toEqual({ semanaDelBloque: 3, bloques: 0 });
   });
 
   it('con menos de la mitad hecha se repite la semana, sin acumular lo perdido', () => {

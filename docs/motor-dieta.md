@@ -184,7 +184,7 @@ A diferencia de la variedad, estos límites vienen del revisor científico (`doc
 | Carne roja (D6) | Ternera, cerdo y cordero, juntos | 3 platos y 700 g en crudo | Duro | WCRF |
 | Fiambres y ahumados (D5) | Pechuga de pavo en lonchas, jamón cocido, salmón ahumado | 1 vez | Duro | IARC 2015, WCRF; la cifra es del revisor |
 | Atún y bonito (R4) | Atún y bonito, en plato o como complemento | 3 veces | Duro | Prudencia del revisor, sin fuente leída |
-| Huevo como plato (R3) | Huevos de plato (no el huevo duro del complemento ni las claras) | 2 veces | Blando: cede solo si no queda otra proteína para ese hueco | Criterio del revisor; la AESAN admite hasta 4 huevos por semana |
+| Huevo como plato (R3, D10) | Huevos de plato (no el huevo duro del complemento ni las claras) | 2 veces recomendadas; 7 como techo | Blando con techo: las 2 veces ceden solo si no queda otra proteína para ese hueco; el techo de 7 no cede nunca (apartado 16) | Criterio de prudencia del revisor, sin fuente de daño leída; la AESAN admite hasta 4 huevos por semana |
 
 Los gramos de la carne roja se controlan en el ajuste: cada carne roja del día recibe como tope lo que queda en los 6 días anteriores, y al final se comprueba la suma.
 
@@ -208,7 +208,7 @@ Método:
 
 Pesos del error: en el día, calorías 100, proteína 60, grasa 30, hidratos 30 (las calorías mandan; luego la proteína). En cada comida, calorías 1, proteína 0,3, grasa 0,1, hidratos 0,1: el reparto entre comidas orienta pero cede. Además, una preferencia pequeña (0,01) por no alejarse de la ración habitual.
 
-Si con esos alimentos el día no cuadra, se prueba otra combinación de alimentos (hasta 16 intentos; los 4 últimos olvidan la memoria de variedad). Si ninguna cuadra: `objetivo-no-cuadra`.
+Si con esos alimentos el día no cuadra, se prueba otra combinación de alimentos (hasta 16 intentos; los 4 últimos olvidan la memoria de variedad). Si ninguna cuadra: `objetivo-no-cuadra`. Si en ningún intento se han podido llenar las comidas porque los límites de frecuencia dejan un hueco sin alimentos: `variedad-insuficiente` (apartado 16).
 
 ## 8. Tolerancias (`tolerancia.ts`)
 
@@ -280,7 +280,7 @@ Se ve el efecto de una proteína alta (170 g): el generador recurre a los comple
 - Los mismos 65 con tres semillas cada uno (195 planes): 193 con plan antes y 193 después. Los dos que fallan son siempre el mismo perfil (mujer de 60 kg, vegetariana, 1485 kcal y 120 g de proteína, con 3, 4 o 5 comidas), con semillas distintas antes y después.
 - 80 combinaciones al azar, incluidas muy restrictivas, con una misma semilla: 62 con plan antes y 59 después (74 %). Las tres que se pierden son vegetarianas: dos con alergia al gluten y 4123 kcal en 4 comidas, y una sin lácteos ni huevo con 2135 kcal y 152 g de proteína en 3 comidas. Las que no tienen plan siguen siendo veganas o vegetarianas sin lácteos ni huevo con mucha proteína, objetivos de más de 4000 kcal en 2 a 4 comidas y combinaciones que vacían un papel.
 - Medido en esos 195 + 80 planes, antes → después: carne roja, como mucho 6 platos y 1460 g en 7 días → 3 platos y 700 g; fiambre o ahumado, hasta 12 veces en 7 días → 1; atún y bonito, hasta 16 veces → 3; pez espada, hasta 2 veces y 500 g → nunca; fruta y verdura, mínimo de 280 g en un día y 191 días por debajo de 400 g → mínimo de 400 g y ninguno por debajo; semanas con al menos 2 platos de legumbre, 777 de 960 → 948 de 948 (las que la despensa permite); con al menos 2 de pescado, 738 de 740 → 740 de 740; desayunos con la proteína mínima de R1, 77 % antes y después (R1 apenas cambia nada: ver apartado 13); calorías medias frente al objetivo, 0,983 → 0,986 (habituales) y 0,980 → 0,983 (al azar). La grasa no bajó de su suelo en ningún día, ni antes ni después de D7.
-- Huevo como plato (límite blando): en los habituales nunca pasa de 2 en 7 días; en combinaciones muy restrictivas (vegetarianos sin legumbre ni soja) cede y llega a 14, igual que antes.
+- Huevo como plato (límite blando): en los habituales nunca pasa de 2 en 7 días; en combinaciones muy restrictivas (vegetarianos sin legumbre ni soja) cede y llega a 14, igual que antes. **Ya no es así desde D10: ver el apartado 16.**
 
 ## 13. Limitaciones conocidas
 
@@ -291,7 +291,7 @@ Se ve el efecto de una proteína alta (170 g): el generador recurre a los comple
 - **Combinaciones raras.** Se eligen alimentos por papel, no platos: pueden salir combinaciones poco habituales (bebida de avena de postre en la cena, mejillones con edamame). No hay reglas de qué casa con qué.
 - **Coste y tiempo** son una clasificación aproximada propia, sin precios ni tiempos reales.
 - **Gramos de parte comestible.** La lista de la compra no suma desperdicios.
-- **La comprobación de textos** no entiende frases: busca palabras. En las alergias busca palabras de grupo dentro de la frase y parte por «y», «o» y comas; un trozo que no reconoce bloquea el plan. No sabe nada de reactividad cruzada (LTP, látex, anisakis): esos textos se bloquean y la pantalla manda preguntar al alergólogo.
+- **La comprobación de textos** no entiende frases: busca palabras. En las alergias busca palabras de grupo dentro de la frase y parte por «y», «o» y comas; un trozo que no reconoce bloquea el plan. No sabe nada de reactividad cruzada (LTP, polen, látex, anisakis): esos textos se bloquean y la pantalla manda preguntar al alergólogo. Para dar una alergia por reconocida se exige la palabra entera (apartado 16, R8).
 - El plan **no se guarda**: se genera de cero cada vez que cambia el perfil, y la pantalla lo comprueba con `problemasDelPlan` antes de enseñarlo. Cuando se guarde, habrá que invalidarlo al cambiar alergias, dieta o gustos.
 - **Los límites de frecuencia no cruzan de un plan al siguiente**: el día 1 de un bloque de cuatro semanas no ve los días 22 a 28 del bloque anterior. En el cambio de bloque podrían juntarse, en 7 días, hasta el doble de lo permitido.
 - **R1 casi no se nota.** La proteína mínima por comida es un peso pequeño del ajuste; el desayuno depende de que haya proteína ligera (opcional en la plantilla). Para que se cumpla de verdad habría que hacer obligatoria la proteína del desayuno o subir su peso, y eso cambia la plantilla: queda para decidir con el revisor.
@@ -337,3 +337,41 @@ Veredicto de estos 13 puntos: `docs/referencias.md`, apartado 17.
 | R4 | 2 platos de legumbre y 2 de pescado por semana del plan cuando la dieta lo permite; atún y bonito, 3 veces en 7 días | `frecuencias.ts`, `generador.ts` |
 | R5 | `kcalMinimo` obligatorio | `tipos.ts` |
 | R6, R7 | No aplicados (apartado 13) | — |
+
+## 16. Cambios de la séptima pasada del revisor (apartado 20 de `docs/referencias.md`)
+
+| | Qué se ha hecho | Dónde |
+|---|---|---|
+| Condición del visto bueno | Un plan con más de 2 platos de huevo en cualquier tramo de 7 días no se enseña: `dietaDePerfil` devuelve `plan-no-valido` con `fallo: 'poca-variedad'` si `problemasDeFrecuencia(dias, { incluirBlandos: true })` devuelve algo (función `reparosDelPlan`). La pantalla lo explica como «Faltan alimentos para un menú variado», no como un fallo de la app. Los cambios de alimento y de comida siguen la misma regla: en el motor, un cambio no deja ceder los límites blandos salvo que se pida con `blandosCeden`, así que el huevo no se ofrece como cambio si sería el tercero en 7 días, lo pida la pantalla o cualquier otro código (por ejemplo, una propuesta de la IA) | `dietaDePerfil.ts`, `PantallaDieta.tsx`, `PlanDeDieta.tsx`, `HojaCambiarAlimento.tsx`, `textosDeDieta.ts`, `cambios.ts` |
+| D10 | Techo que no cede: como mucho 7 platos de huevo en 7 días seguidos (`MAXIMO_DE_PLATOS_DE_HUEVO_EN_7_DIAS`; lo recomendado sigue en 2, `PLATOS_DE_HUEVO_RECOMENDADOS_EN_7_DIAS`). El límite del huevo lleva `techoVeces`; el generador, las garantías (`problemasDelPlan`) y los cambios (`problemasDelCambio`) lo tratan como un límite duro. Si los límites de frecuencia dejan una comida sin alimentos en todos los intentos del día, el motivo es el nuevo `variedad-insuficiente` y la pantalla dice «Faltan alimentos para tu dieta» (antes habría dicho que las cifras no cuadraban) | `frecuencias.ts`, `generador.ts`, `tipos.ts`, `textosDeDieta.ts` |
+| R8 | Para dar una alergia escrita por reconocida se exige la palabra entera, plurales aparte, en el nombre o el identificador (`reconoceTrozo`). «polen» ya no vale por «polenta», ni «nada» por «granada», ni «sol» por «girasol». Las palabras que solo dicen cómo viene el alimento («polvo», «piel», «crudo», «natural»…) no lo nombran: «polvo» no vale por «cacao en polvo». «polen» no se reconoce nunca, aunque la base tuviera un alimento con ese nombre: bloquea el plan como «LTP». Para excluir sigue valiendo el trozo de palabra (`coincide`), que quita de más. En lo que gusta y no gusta no cambia nada | `texto.ts`, `despensa.ts`, `textosDeDieta.ts` |
+| S4 (apartado 19) | Los dos avisos de peso bajo dicen lo mismo que el cuestionario y el plan. El título y la derivación al profesional ya coincidían. Una prueba lee el código de esas pantallas y falla si las frases dejan de coincidir | `textosDeDieta.ts`, `textosDeDieta.test.ts` |
+
+**Medido** con el motor, antes y después de D10 (platos de huevo: `huevo-crudo` como proteína de plato, contados aparte de `frecuencias.ts`):
+
+| Conjunto | Planes | Con plan antes → después | Máximo de platos de huevo en 7 días antes → después |
+|---|---|---|---|
+| 65 perfiles habituales, semilla de la prueba | 65 | 65 → 65 | 2 → 2 |
+| Los mismos con 3 semillas | 195 | 194 → 194 (el que falla es por cifras, `objetivo-no-cuadra`) | 2 → 2 |
+| 80 combinaciones al azar, semilla de la prueba | 80 | 57 → 55 | 14 → 2 |
+| Las mismas con 3 semillas | 240 | 174 → 168 | 14 → 2 |
+| Otras 300 combinaciones al azar | 300 | 205 → 195 | 14 → 2 |
+| 96 perfiles que empujan al huevo (sin carne ni pescado y sin legumbres o sin soja), 3 semillas | 288 | 265 → 32 | 14 → 2 |
+
+- Todos los planes que se pierden tenían 14 platos de huevo por semana. En las combinaciones al azar son siempre vegetarianos que han puesto «legumbres» en lo que no les gusta (eso quita también la soja): el huevo es su única proteína de plato. Ningún otro plan cambia.
+- No ha salido ningún plan con 3 a 7 platos, ni antes ni después. Con la base y las plantillas de hoy no puede salir: cada día lleva dos platos de proteína (14 por semana); si queda cualquier otra proteína sin límite, el huevo no pasa de 2, y si solo quedan huevo, carne roja (3) y atún o bonito (3), no se llega a 14. La comprobación de `dietaDePerfil` es, hoy, un cinturón de seguridad.
+- La prueba de las 80 combinaciones exigía un 70 % con plan; ahora mide un 69 % (55 de 80) y exige un 65 %.
+
+**Decidido sin el revisor, por prudencia:**
+
+- La condición de los 2 platos se aplica también a los cambios que hace el usuario en la pantalla, no solo al plan generado: el visto bueno habla de «ningún plan».
+- El texto de «Revisa tus alergias» nombra el polen junto a LTP, látex y anisakis y dice «puede afectar a varios alimentos» en lugar de «afecta»: no toda alergia al polen da problemas con alimentos.
+- Los textos de «faltan alimentos» dan las cifras (2 y 7, leídas del motor) como algo que «la app admite», sin presentarlas como límites de salud.
+
+**Queda abierto:**
+
+- El aviso en pantalla para cuando el huevo salga de 3 a 7 veces (segunda parte de D10) no está hecho. Mientras no exista, esos planes no se enseñan; cuando exista, basta con poner a `true` `SE_ENSENAN_LIMITES_BLANDOS_CEDIDOS` en `dietaDePerfil.ts`.
+- Con `variedad-insuficiente` la pantalla no dice qué restricción lo provoca: habría que generar un plan por cada una.
+- Lo apartado por coste o por tiempo de cocina (por ejemplo, las legumbres secas con menos de 45 minutos) no vuelve cuando lo preferido choca con un límite de frecuencia: el resultado es «faltan alimentos», que es el lado prudente, aunque con más tiempo de cocina habría plan.
+- D11 (los límites de 7 días no cruzan de un bloque al siguiente), R9 (suelo de grasa con 0,5 g/kg) y R10 (texto sobre un marisco concreto) siguen sin hacer.
+- Los textos nuevos (`TEXTO_PLAN_POCO_VARIADO`, `variedad-insuficiente`, el polen en «Revisa tus alergias») están sin validar por el redactor ni por el revisor científico, y nada se ha visto en pantalla.

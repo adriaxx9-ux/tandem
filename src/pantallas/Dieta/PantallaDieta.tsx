@@ -8,12 +8,15 @@ import { IndicadorGiratorio } from '../../ui/IndicadorGiratorio';
 import { useFechaDeHoy } from '../../ui/useFechaDeHoy';
 import { AvisoCortoDeSalud } from '../Plan/AvisoDeSalud';
 import { AvisosDeTextos } from './AvisosDeTextos';
-import { claveDeAlergia, dietaDePerfil, type DietaDePerfil } from './dietaDePerfil';
+import { claveDeAlergia, type DietaDePerfil } from './dietaDePerfil';
+import type { FotoDelPlato } from './fotoDelPlato';
+import { abrirPlanDeDieta, type PlanAbierto } from './planGuardado';
 import { PlanDeDieta } from './PlanDeDieta';
 import {
   TEXTOS,
   TEXTO_DATOS_FUERA_DE_RANGO,
   TEXTO_PLAN_NO_VALIDO,
+  TEXTO_PLAN_POCO_VARIADO,
   botonConfirmarAlergias,
   textoAlergiasSinReconocer,
   textoSinDieta,
@@ -25,20 +28,25 @@ import './Dieta.css';
 type Estado =
   | { fase: 'cargando' }
   | { fase: 'error' }
-  | { fase: 'lista'; catalogo: CatalogoDeAlimentos; dieta: DietaDePerfil };
+  | { fase: 'lista'; catalogo: CatalogoDeAlimentos; dieta: PlanAbierto };
 
 interface PantallaDietaProps {
   perfil: Perfil;
   alRepetirCuestionario: () => void;
+  /**
+   * Foto del plato (la hará la capa de IA; contrato en fotoDelPlato.ts). Sin ella, el botón
+   * «Foto del plato» no aparece al registrar.
+   */
+  fotoDelPlato?: FotoDelPlato | undefined;
 }
 
 /**
  * Pestaña Dieta (01-identidad-y-flujos.md, 6.2). PANTALLA OCULTA: Armazon.tsx solo la monta en
  * el servidor de desarrollo hasta que el revisor científico apruebe el motor de dietas.
- * Carga el catálogo, pide el plan al motor (a través de dietaDePerfil.ts) y enseña el plan o
- * por qué no lo hay. Aquí no se calcula ninguna cifra.
+ * Carga el catálogo y el plan guardado (o genera uno y lo guarda: planGuardado.ts) y enseña el
+ * plan con el registro del día, o por qué no hay plan. Aquí no se calcula ninguna cifra.
  */
-export function PantallaDieta({ perfil, alRepetirCuestionario }: PantallaDietaProps) {
+export function PantallaDieta({ perfil, alRepetirCuestionario, fotoDelPlato }: PantallaDietaProps) {
   const hoy = useFechaDeHoy();
   const [intento, setIntento] = useState(0);
   const [estado, setEstado] = useState<Estado>({ fase: 'cargando' });
@@ -49,16 +57,26 @@ export function PantallaDieta({ perfil, alRepetirCuestionario }: PantallaDietaPr
   useEffect(() => {
     let vigente = true;
     let temporizador: number | undefined;
-    // Cada cambio del perfil (alergias, dieta, gustos…) desmonta el plan anterior y genera
-    // uno nuevo de cero: nunca se enseña un plan hecho con otras restricciones (D3).
+    // Cada cambio del perfil (alergias, dieta, gustos, objetivo) se comprueba contra el plan
+    // guardado: si no encaja, se genera otro y se guarda. Nunca se enseña un plan hecho con
+    // otras restricciones (D3).
     setEstado({ fase: 'cargando' });
     cargarCatalogo().then(
       (catalogo) => {
+        // Si la pantalla ya se ha desmontado (o React la monta dos veces en desarrollo), no se
+        // abre ni se guarda nada desde aquí.
+        if (!vigente) return;
         // Se deja pintar el indicador antes de componer el mes (unos 50 ms en el PC; más en el iPhone).
         temporizador = window.setTimeout(() => {
-          if (vigente) {
-            setEstado({ fase: 'lista', catalogo, dieta: dietaDePerfil(perfil, hoy, catalogo, { alergiasConfirmadas: confirmadas }) });
-          }
+          if (!vigente) return;
+          abrirPlanDeDieta(perfil, hoy, catalogo, { alergiasConfirmadas: confirmadas, ahora: new Date() }).then(
+            (dieta) => {
+              if (vigente) setEstado({ fase: 'lista', catalogo, dieta });
+            },
+            () => {
+              if (vigente) setEstado({ fase: 'error' });
+            },
+          );
         }, 0);
       },
       () => {
@@ -91,7 +109,14 @@ export function PantallaDieta({ perfil, alRepetirCuestionario }: PantallaDietaPr
       {estado.fase === 'lista' && (
         <>
           {estado.dieta.ok ? (
-            <PlanDeDieta key={`${estado.dieta.inicio}|${JSON.stringify(perfil)}`} dieta={estado.dieta} catalogo={estado.catalogo} />
+            <PlanDeDieta
+              key={`${estado.dieta.inicio}|${estado.dieta.plan.semilla}|${hoy}|${JSON.stringify(perfil)}`}
+              dieta={estado.dieta}
+              catalogo={estado.catalogo}
+              hoy={hoy}
+              alergias={perfil.comida.alergias}
+              fotoDelPlato={fotoDelPlato}
+            />
           ) : estado.dieta.causa === 'alergias-sin-reconocer' ? (
             <RevisarAlergias
               textos={estado.dieta.textos}
@@ -127,7 +152,8 @@ type SinPlan = Exclude<DietaDePerfil, { ok: true } | { causa: 'alergias-sin-reco
 function textoDe(dieta: SinPlan): TextoSinDieta {
   if (dieta.causa === 'datos-fuera-de-rango') return TEXTO_DATOS_FUERA_DE_RANGO;
   if (dieta.causa === 'plan-base') return textoSinPlanBase(dieta.motivo);
-  if (dieta.causa === 'plan-no-valido') return TEXTO_PLAN_NO_VALIDO;
+  // Poca variedad no es un fallo de la app: se explica como «faltan alimentos» (D10).
+  if (dieta.causa === 'plan-no-valido') return dieta.fallo === 'poca-variedad' ? TEXTO_PLAN_POCO_VARIADO : TEXTO_PLAN_NO_VALIDO;
   return textoSinDieta(dieta.motivo, dieta.hueco, dieta.culpables);
 }
 

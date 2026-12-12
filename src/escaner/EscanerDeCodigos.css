@@ -1,0 +1,111 @@
+/*
+ * Escáner de códigos de barras. Solo maquetación: todos los valores salen de tokens.css.
+ */
+
+.escaner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-16);
+  min-inline-size: 0;
+}
+
+.escaner > * {
+  flex: none;
+}
+
+/* Visor apaisado: un código de barras es ancho y bajo. */
+.escaner__visor {
+  position: relative;
+  display: grid;
+  place-items: center;
+  inline-size: 100%;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: var(--radio-l);
+  background: var(--color-superficie-2);
+  box-shadow: inset 0 0 0 var(--grosor-filete) var(--color-borde);
+}
+
+.escaner__video {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity var(--mov-dur-media) var(--mov-curva-entrar);
+}
+
+.escaner__visor[data-activa] .escaner__video {
+  opacity: 1;
+}
+
+/* Marco guía: la zona central que analiza el lector (lectorDelNavegador.ts). */
+.escaner__marco {
+  position: absolute;
+  inset-inline: var(--esp-24);
+  inset-block: 20%;
+  border: var(--grosor-contorno) solid var(--dom-trazo);
+  border-radius: var(--radio-m);
+  pointer-events: none;
+}
+
+.escaner__espera {
+  position: relative;
+  display: grid;
+  place-items: center;
+  color: var(--color-texto-2);
+}
+
+.escaner__fallo {
+  position: relative;
+  padding-inline: var(--esp-16);
+}
+
+.escaner__guia {
+  min-block-size: var(--texto-secundario-alto);
+  font: var(--tipo-secundario);
+  color: var(--color-texto-2);
+  text-align: center;
+}
+
+.escaner__manual {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-12);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .escaner__video {
+    transition: none;
+  }
+}
+
+/* --- Alérgenos del producto --- */
+
+.alergenos-producto {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-8);
+  padding: var(--esp-16);
+  border-radius: var(--radio-l);
+  background: var(--dom-tenue);
+  color: var(--color-texto);
+}
+
+.alergenos-producto__titulo {
+  font: var(--tipo-secundario-fuerte);
+}
+
+.alergenos-producto__fila {
+  font: var(--tipo-secundario);
+}
+
+.alergenos-producto__rotulo {
+  font: var(--tipo-secundario-fuerte);
+}
+
+.alergenos-producto__nota {
+  font: var(--tipo-nota);
+  color: var(--color-texto-2);
+}

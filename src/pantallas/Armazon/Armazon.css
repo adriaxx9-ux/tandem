@@ -33,16 +33,6 @@
   flex: none;
 }
 
-.armazon__fecha {
-  font: var(--tipo-secundario);
-  color: var(--color-texto-2);
-}
-
-.armazon__titulo {
-  font: var(--tipo-titulo-2);
-  color: var(--color-texto);
-}
-
 /* Perfil: un nivel por encima de la barra inferior, a pantalla completa. */
 .armazon__detalle {
   position: absolute;

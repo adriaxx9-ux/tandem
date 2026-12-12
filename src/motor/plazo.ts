@@ -42,6 +42,17 @@ export interface EvaluacionDePlazo {
   avisos: AvisoDePlazo[];
 }
 
+/**
+ * Ritmo máximo que la app admite para esta persona, en % del peso por semana: el de
+ * `ritmoMaximoPct` o, con ritmo prudente (salud delicada o 65 años o más), el recomendado sin
+ * pasar de ese máximo. Es el criterio de `evaluarPlazo` y del plan (N4); el motor de progreso lo
+ * usa desde aquí para no tenerlo escrito en dos sitios (docs/referencias.md, apartado 22, RP5).
+ */
+export function ritmoMaximoAdmitidoPct(objetivo: Exclude<Objetivo, 'mantener'>, pesoKg: number, prudente: boolean): number {
+  const maximo = ritmoMaximoPct(objetivo, pesoKg);
+  return prudente ? Math.min(RITMO_SEMANAL_PCT[objetivo].porDefecto, maximo) : maximo;
+}
+
 /** Semanas (con decimales) entre dos fechas AAAA-MM-DD. */
 export function semanasEntre(desde: string, hasta: string): number {
   const ms = Date.parse(`${hasta}T00:00:00Z`) - Date.parse(`${desde}T00:00:00Z`);
@@ -90,9 +101,8 @@ export function evaluarPlazo(peticion: {
   }
 
   const objetivo: Exclude<Objetivo, 'mantener'> = kgTotales < 0 ? 'perder-grasa' : 'ganar-musculo';
-  const maximoGeneral = ritmoMaximoPct(objetivo, pesoKg);
-  const recomendado = Math.min(RITMO_SEMANAL_PCT[objetivo].porDefecto, maximoGeneral);
-  const maximo = peticion.prudente ? recomendado : maximoGeneral;
+  const recomendado = ritmoMaximoAdmitidoPct(objetivo, pesoKg, true);
+  const maximo = ritmoMaximoAdmitidoPct(objetivo, pesoKg, peticion.prudente === true);
   const kg = Math.abs(kgTotales);
   const ritmoPctSemana = ((kg / pesoKg) * 100) / semanas;
   if (ritmoPctSemana > maximo + TOLERANCIA) avisos.push('ritmo-por-encima-del-maximo');

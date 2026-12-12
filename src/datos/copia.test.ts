@@ -257,7 +257,7 @@ describe('importar', () => {
   });
 });
 
-describe('copia de la versión 2: registro diario', () => {
+describe('copia con el registro diario (las tablas que añadió la versión 2)', () => {
   const DIA = '2026-11-27';
 
   async function baseConTodo(): Promise<BaseTandem> {
@@ -333,7 +333,7 @@ describe('copia de la versión 2: registro diario', () => {
   it('ida y vuelta con datos en todas las tablas', async () => {
     const origen = await baseConTodo();
     const copia = await crearCopia(origen, AHORA);
-    expect(copia.version).toBe(2);
+    expect(copia.version).toBe(3);
     expect(copia.datos.comidasRegistradas).toHaveLength(2);
     expect(copia.datos.agua).toHaveLength(1);
     expect(copia.datos.cambiosDeDieta).toHaveLength(1);
@@ -341,7 +341,7 @@ describe('copia de la versión 2: registro diario', () => {
     const lectura = leerCopia(serializarCopia(copia));
     expect(lectura.ok).toBe(true);
     if (!lectura.ok) return;
-    expect(lectura.versionDelArchivo).toBe(2);
+    expect(lectura.versionDelArchivo).toBe(3);
 
     const destino = baseNueva();
     await restaurarCopia(destino, lectura.copia);
@@ -360,7 +360,7 @@ describe('copia de la versión 2: registro diario', () => {
     expect(lectura.ok).toBe(true);
     if (!lectura.ok) return;
     expect(lectura.versionDelArchivo).toBe(1);
-    expect(lectura.copia.version).toBe(2);
+    expect(lectura.copia.version).toBe(3);
     expect(lectura.copia.creada).toBe('2026-11-20T08:00:00.000Z');
 
     await restaurarCopia(destino, lectura.copia);
@@ -389,15 +389,20 @@ describe('copia de la versión 2: registro diario', () => {
     expect((await crearCopia(base, AHORA)).datos).toEqual(antes);
   });
 
-  it('una copia de la versión 3 o posterior se rechaza como «más nueva»', async () => {
+  it('una copia de la versión 4 o posterior se rechaza como «más nueva»', async () => {
     const copia = await crearCopia(await baseConTodo(), AHORA);
-    expect(leerCopia(JSON.stringify({ ...copia, version: 3 }))).toEqual({ ok: false, motivo: 'version-no-compatible' });
+    expect(leerCopia(JSON.stringify({ ...copia, version: 4 }))).toEqual({ ok: false, motivo: 'version-no-compatible' });
   });
 
   it('una copia de la versión 2 sin las tablas nuevas no es válida (no se confunde con una de la 1)', async () => {
     const copia = await crearCopia(await baseConDatos(), AHORA);
     const { comidasRegistradas: _c, agua: _a, cambiosDeDieta: _d, ...soloV1 } = copia.datos;
-    expect(leerCopia(JSON.stringify({ ...copia, datos: soloV1 }))).toEqual({ ok: false, motivo: 'datos-no-validos' });
+    expect(leerCopia(JSON.stringify({ ...copia, version: 2, datos: soloV1 }))).toEqual({ ok: false, motivo: 'datos-no-validos' });
+    // Y con esas tres pero diciendo ser de la 3, tampoco: le faltan las de la versión 3.
+    const { perfil, ajustes, borradores, comidasRegistradas, agua, cambiosDeDieta } = copia.datos;
+    const soloV2 = { perfil, ajustes, borradores, comidasRegistradas, agua, cambiosDeDieta };
+    expect(leerCopia(JSON.stringify({ ...copia, datos: soloV2 }))).toEqual({ ok: false, motivo: 'datos-no-validos' });
+    expect(leerCopia(JSON.stringify({ ...copia, version: 2, datos: soloV2 })).ok).toBe(true);
   });
 
   it('rechaza filas con el mismo identificador (al restaurar se pisarían) y una comida registrada dos veces', async () => {

@@ -7,8 +7,10 @@ import { crearAzar } from './azar';
 import { problemasDeFrecuencia } from './frecuencias';
 import { problemasDelDia, problemasDelPlan } from './garantias';
 import {
+  cabeEnLimites,
   conFrutaYVerduraMinima,
   conProteinaMinima,
+  elegirAlimento,
   generarDia,
   generarPlanMensual,
   generarSemana,
@@ -18,7 +20,7 @@ import {
 } from './generador';
 import { objetivoDiarioDesdePlan } from './index';
 import { coincide, normalizar } from './texto';
-import type { DiaDeDieta, ObjetivoDiario, PlanMensualDeDieta, PreferenciasDeComida } from './tipos';
+import type { Componente, DiaDeDieta, ObjetivoDiario, PlanMensualDeDieta, PreferenciasDeComida } from './tipos';
 
 const catalogo = crearCatalogo(datos);
 
@@ -156,7 +158,7 @@ describe('garantías recorriendo muchos perfiles y semillas', () => {
   });
 
   it('los casos sin plan devuelven un motivo y no lanzan', () => {
-    const motivos = new Set(['catalogo-insuficiente', 'objetivo-no-cuadra']);
+    const motivos = new Set(['catalogo-insuficiente', 'objetivo-no-cuadra', 'variedad-insuficiente']);
     for (const { preparada, plan } of resultados) {
       if (!preparada.ok) expect(motivos.has(preparada.motivo)).toBe(true);
       else if (!plan!.ok) expect(motivos.has(plan!.motivo)).toBe(true);
@@ -170,11 +172,13 @@ describe('garantías recorriendo muchos perfiles y semillas', () => {
 });
 
 /**
- * Parte mínima de combinaciones al azar con plan. Medido al escribir la prueba: 59 de 80
- * (74 %); los que no tienen plan son sobre todo veganos o vegetarianos sin lácteos ni
- * huevo con mucha proteína, y objetivos de más de 4000 kcal en pocas comidas.
+ * Parte mínima de combinaciones al azar con plan. Medido tras el techo del huevo (D10): 55 de
+ * 80 (69 %); antes, 57. Los que no tienen plan son sobre todo veganos o vegetarianos sin
+ * lácteos ni huevo con mucha proteína, objetivos de más de 4000 kcal en pocas comidas y, desde
+ * D10, los dos vegetarianos sin legumbres ni soja a los que antes se daban 14 platos de huevo
+ * por semana: ese plan no debía enseñarse (docs/referencias.md, apartado 20).
  */
-const UMBRAL_DE_EXITO_AL_AZAR = 0.7;
+const UMBRAL_DE_EXITO_AL_AZAR = 0.65;
 
 describe('perfiles habituales', () => {
   it('todos tienen plan mensual y cumplen las garantías', { timeout: 60_000 }, () => {
@@ -210,6 +214,7 @@ describe('perfiles habituales', () => {
  *   pescado en cada semana del plan si la despensa los tiene.
  * - D7: grasa del día no por debajo de max(90 % del objetivo, min(objetivo, 20 % de las kcal)).
  * - D8: al menos 400 g de fruta y verdura al día.
+ * - D10 (apartado 20): huevo como plato, como mucho 7 veces en cualquier tramo de 7 días.
  */
 function comprobarSalud(dias: DiaDeDieta[], contexto: ContextoDeDieta): string[] {
   const problemas: string[] = [];
@@ -225,6 +230,8 @@ function comprobarSalud(dias: DiaDeDieta[], contexto: ContextoDeDieta): string[]
     if (rojas.reduce((s, c) => s + c.gramos, 0) > 700 + 1e-6) problemas.push(`día ${i}: más de 700 g de carne roja en 7 días`);
     if (tramo.filter((c) => esFiambre(c.alimentoId)).length > 1) problemas.push(`día ${i}: más de un fiambre o ahumado en 7 días`);
     if (tramo.filter((c) => esAtun(c.alimentoId)).length > 3) problemas.push(`día ${i}: más de 3 veces atún o bonito en 7 días`);
+    const huevos = tramo.filter((c) => c.alimentoId === 'huevo-crudo' && c.contexto === 'principal').length;
+    if (huevos > 7) problemas.push(`día ${i}: ${huevos} platos de huevo en 7 días`);
   }
   for (const d of dias) {
     const componentes = todos([d]);
@@ -264,6 +271,77 @@ describe('piezas de los cambios de la revisión científica', () => {
     expect(conFrutaYVerduraMinima([v(100, 150), v(80, 100)], ['verdura', 'fruta'], 0)).toBeNull();
     // Lo que ya hay cuenta.
     expect(conFrutaYVerduraMinima([v(100, 300)], ['verdura'], 350)!.map((x) => x.min)).toEqual([100]);
+  });
+});
+
+describe('techo del huevo como plato (docs/referencias.md, apartado 20, D10)', () => {
+  const CERO = { kcal: 0, proteinaG: 0, grasaG: 0, carbohidratosG: 0 };
+  const huevoDePlato: Componente = { alimentoId: 'huevo-crudo', nombre: 'Huevo', papel: 'proteina', contexto: 'principal', gramos: 100, aporte: CERO };
+  /** Días anteriores con tantos platos de huevo como se indique para cada uno. */
+  const historial = (...platosPorDia: number[]): DiaDeDieta[] =>
+    platosPorDia.map((platos, indice) => ({
+      indice,
+      comidas: [{ momento: 'comida', componentes: Array.from({ length: platos }, () => huevoDePlato), totales: CERO, objetivo: CERO }],
+      totales: CERO,
+      objetivo: OBJETIVO_BASE,
+    }));
+  // Vegetariana sin legumbres ni soja: el huevo es la única proteína de plato que queda.
+  const soloHuevo: Partial<PreferenciasDeComida> = { dieta: 'vegetariana', noGustan: ['legumbres'] };
+  const hueco = { papeles: ['proteina'], contexto: 'principal' } as const;
+
+  it('el perfil del revisor se queda solo con el huevo como proteína de plato', () => {
+    const { despensa } = preparar(soloHuevo);
+    expect(despensa.candidatos('proteina', { contexto: 'principal' }).map((c) => c.ficha.id)).toEqual(['huevo-crudo']);
+  });
+
+  it('el tercer plato en 7 días pasa de lo recomendado pero cabe; el octavo no cabe nunca', () => {
+    const { despensa } = preparar();
+    const huevo = despensa.ficha('huevo-crudo', 'proteina', 'principal')!;
+    const pollo = despensa.ficha('pollo-pechuga-cruda', 'proteina', 'principal')!;
+    const conDos = cabeEnLimites(despensa, historial(1, 1), []);
+    expect(conDos(huevo, 'principal', true)).toBe(false);
+    expect(conDos(huevo, 'principal', false)).toBe(true);
+    const conSeis = cabeEnLimites(despensa, historial(2, 1, 1, 1, 1), []);
+    expect(conSeis(huevo, 'principal', false)).toBe(true);
+    // Lo ya elegido hoy también cuenta: con 6 de antes y 1 de hoy, el siguiente sería el octavo.
+    const conSieteContandoHoy = cabeEnLimites(despensa, historial(2, 1, 1, 1, 1), [{ alimentoId: 'huevo-crudo', papel: 'proteina', contexto: 'principal' }]);
+    expect(conSieteContandoHoy(huevo, 'principal', false)).toBe(false);
+    const conSiete = cabeEnLimites(despensa, historial(2, 1, 1, 1, 1, 1), []);
+    expect(conSiete(huevo, 'principal', false)).toBe(false);
+    // Solo se cuentan los 6 días anteriores: un plato de hace 7 días ya no pesa.
+    expect(cabeEnLimites(despensa, historial(1, 2, 1, 1, 1, 1, 0), [])(huevo, 'principal', false)).toBe(true);
+    // A lo demás no le afecta.
+    expect(conSiete(pollo, 'principal', false)).toBe(true);
+    expect(conSiete(pollo, 'principal', true)).toBe(true);
+  });
+
+  it('si solo queda el huevo, lo recomendado cede hasta el séptimo plato y después el hueco se queda vacío', () => {
+    const { despensa } = preparar(soloHuevo);
+    const elegir = (dias: DiaDeDieta[]) => elegirAlimento(despensa, 'proteina', hueco, { hoy: [], dias }, crearAzar(1))?.ficha.id;
+    expect(elegir(historial(1, 1, 1))).toBe('huevo-crudo');
+    expect(elegir(historial(2, 1, 1, 1, 1))).toBe('huevo-crudo');
+    expect(elegir(historial(2, 1, 1, 1, 1, 1))).toBeUndefined();
+  });
+
+  it('si hay otra proteína, el tercer plato de huevo en 7 días no se propone', () => {
+    const { despensa } = preparar();
+    for (let semilla = 1; semilla <= 50; semilla++) {
+      const elegido = elegirAlimento(despensa, 'proteina', hueco, { hoy: [], dias: historial(1, 1) }, crearAzar(semilla));
+      expect(elegido?.ficha.id).not.toBe('huevo-crudo');
+    }
+  });
+
+  it('con ese techo, quien solo tiene el huevo se queda sin plan: «faltan alimentos», no 14 platos por semana', () => {
+    for (const preferencias of [soloHuevo, { dieta: 'vegetariana', alergias: ['legumbres'] } as const]) {
+      for (const comidasAlDia of [3, 4, 5]) {
+        for (const semilla of [1, 2, 3]) {
+          const r = generarPlanMensual(preparar({ ...preferencias, comidasAlDia }), { semilla });
+          expect(r, JSON.stringify(preferencias)).toMatchObject({ ok: false, motivo: 'variedad-insuficiente' });
+        }
+      }
+    }
+    // Y un solo día suelto sí sale: el fallo es de la semana, no de las cifras.
+    expect(generarDia(preparar(soloHuevo), { semilla: 1 }).ok).toBe(true);
   });
 });
 

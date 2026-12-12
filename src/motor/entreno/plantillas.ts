@@ -1,8 +1,10 @@
 /**
  * Plantillas de sesión y reparto de la semana según los días de fuerza. Criterio propio sobre
- * las divisiones habituales (cuerpo completo, torso y pierna, empuje-tirón-pierna) y la
- * recomendación de trabajar cada grupo al menos dos veces por semana (Schoenfeld, Ogborn y
- * Krieger, 2016). Detalle en docs/motor-entreno.md, apartado 7.
+ * las divisiones habituales (cuerpo completo, torso y pierna, empuje-tirón-pierna) y la idea
+ * de trabajar cada grupo al menos dos veces por semana. La evidencia no es unánime: Schoenfeld,
+ * Ogborn y Krieger (2016) la favorecen; su actualización (Schoenfeld, Grgic y Krieger, 2019) no
+ * ve diferencia con el mismo volumen. No se presenta como demostrado (E12 del revisor).
+ * Detalle en docs/motor-entreno.md, apartado 8.
  */
 import type { GrupoMuscular, Patron, TipoDeSesion } from './tipos';
 

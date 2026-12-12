@@ -3,7 +3,7 @@ import datos from '../../datos/ejercicios/ejercicios.json';
 import { crearCatalogo } from '../../datos/ejercicios/base';
 import { prepararEntreno } from './contexto';
 import { generarSemana } from './generador';
-import { CANDIDATOS_DE_PRUEBA, MOVILIDAD, protocoloDePrueba, valorarPrueba } from './prueba';
+import { CANDIDATOS_DE_PRUEBA, CUANDO_PARAR_EN_LA_PRUEBA, MOVILIDAD, protocoloDePrueba, valorarPrueba } from './prueba';
 import type { PersonaDeEntreno, PreferenciasDeEntreno } from './tipos';
 
 const catalogo = crearCatalogo(datos);
@@ -76,6 +76,28 @@ describe('protocolo de la prueba de nivel', () => {
   it('con "requiere profesional" no hay prueba', () => {
     const r = protocoloDePrueba({ catalogo, preferencias: GIMNASIO, persona: { ...PERSONA, requiereProfesional: true } });
     expect(r).toMatchObject({ ok: false, motivo: 'requiere-profesional' });
+  });
+
+  it('«cuándo parar» está en toda la prueba: en cada prueba de fuerza, con carga o sin ella, en la resistencia y en el protocolo (TE5)', () => {
+    const protocolos = [
+      protocolo(),
+      protocolo({ lugar: 'casa', material: [] }),
+      protocolo({ lugar: 'casa', material: ['mancuernas', 'bandas elásticas'] }, { edad: 70 }),
+      protocolo({ experiencia: 'principiante', limitaciones: ['rodilla'] }),
+    ];
+    const medidas = new Set<string>();
+    for (const p of protocolos) {
+      expect(p.cuandoParar).toBe(CUANDO_PARAR_EN_LA_PRUEBA);
+      expect(p.cuandoParar).toMatch(/dolor en el pecho, mareo, falta de aire/);
+      expect(p.fuerza.length).toBeGreaterThan(0);
+      for (const f of p.fuerza) {
+        medidas.add(f.medida);
+        expect(f.pasos, f.ejercicioId).toContain(CUANDO_PARAR_EN_LA_PRUEBA);
+      }
+      expect(p.resistencia.pasos.join(' ')).toMatch(/Para enseguida si notas dolor en el pecho, mareo/);
+    }
+    // Se han visto los tres tipos de prueba de fuerza.
+    expect([...medidas].sort()).toEqual(['carga', 'repeticiones', 'segundos']);
   });
 });
 

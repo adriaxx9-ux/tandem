@@ -3,10 +3,13 @@
  * En el iPhone se usa la hoja de compartir ("Guardar en Archivos"); donde no existe, una descarga normal.
  * Esta parte depende del navegador y no tiene pruebas automáticas: se comprueba en el iPhone.
  */
-import type { ResultadoDeGuardado } from './copia';
+import { TAMANO_MAXIMO_DE_COPIA_BYTES, type ResultadoDeGuardado } from './copia';
 
-/** Tamaño máximo de archivo que se intenta leer, para no bloquear la app con un archivo equivocado. */
-export const TAMANO_MAXIMO_BYTES = 50 * 1024 * 1024;
+/**
+ * Tamaño máximo de archivo que se intenta leer, para no bloquear la app con un archivo equivocado.
+ * Es el mismo tope con el que se escribe una copia (con fotos puede ser grande): lo que se exporta, se puede leer.
+ */
+export const TAMANO_MAXIMO_BYTES = TAMANO_MAXIMO_DE_COPIA_BYTES;
 
 export type LecturaDeArchivo =
   | { ok: true; texto: string }

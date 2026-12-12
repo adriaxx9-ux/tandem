@@ -146,20 +146,38 @@ function cumple(r: ReturnType<ReturnType<typeof revisorDeCambio>>): boolean {
   return r.dia.length === 0 && [...r.comidas.values()].every((claves) => claves.length === 0);
 }
 
+/** Cómo de estricto es un cambio con los límites de frecuencia blandos (frecuencias.ts). */
+export interface LimitesDelCambio {
+  /**
+   * Dejar que lo recomendado de los límites blandos ceda hasta su techo: un tercer plato de
+   * huevo en 7 días, y hasta 7 (D10). Por defecto no cede: al generar solo lo hace si no queda
+   * otra opción para el hueco, y en un cambio siempre queda una, que es no hacerlo. Así, quien
+   * llame sin decir nada no puede dejar un plan con más huevo del recomendado.
+   */
+  blandosCeden?: boolean;
+}
+
 /**
  * Lo que un día cambiado debe seguir cumpliendo además de la tolerancia: al menos 400 g de
- * fruta y verdura (D8) y los límites de frecuencia duros en los tramos de 7 días que lo
- * contienen (D5, D6, atún y bonito), contando los demás días del plan que se pasen en
- * `entorno`. Sin entorno, solo se mira el propio día.
+ * fruta y verdura (D8) y los límites de frecuencia en los tramos de 7 días que lo contienen
+ * (D5, D6, atún y bonito, y el huevo como plato: 2 veces, o su techo de 7 si se pide con
+ * `blandosCeden`, D10), contando los demás días del plan que se pasen en `entorno`. Sin
+ * entorno, solo se mira el propio día.
  */
-export function problemasDelCambio(nuevo: DiaDeDieta, entorno: readonly DiaDeDieta[] = []): string[] {
+export function problemasDelCambio(
+  nuevo: DiaDeDieta,
+  entorno: readonly DiaDeDieta[] = [],
+  limites: LimitesDelCambio = {},
+): string[] {
   const problemas: string[] = [];
   const componentes = nuevo.comidas.flatMap((c) => c.componentes);
   if (!componentes.some((c) => c.registrado) && gramosDeFrutaYVerdura(componentes) < MINIMO_FRUTA_Y_VERDURA_G - 1e-9) {
     problemas.push('fruta y verdura por debajo del mínimo');
   }
   const otros = entorno.filter((d) => d.indice !== nuevo.indice);
-  problemas.push(...problemasDeFrecuencia([...otros, nuevo], { soloAlrededorDe: nuevo.indice }));
+  problemas.push(
+    ...problemasDeFrecuencia([...otros, nuevo], { soloAlrededorDe: nuevo.indice, incluirBlandos: limites.blandosCeden !== true }),
+  );
   return problemas;
 }
 
@@ -184,6 +202,7 @@ export function sustituirAlimento(
   dia: DiaDeDieta,
   cambio: { comida: number; componente: number; alimentoId: string },
   entorno: readonly DiaDeDieta[] = [],
+  limites: LimitesDelCambio = {},
 ): ResultadoDeDia {
   const error = validarPosicion(dia, cambio.comida, cambio.componente);
   if (error) return error;
@@ -213,7 +232,7 @@ export function sustituirAlimento(
   const soloLaComida = comida.componentes.map((c) => piezaDe(cambio.comida, c)).filter((p): p is Pieza => p !== null);
   const objetivoComida = new Map([[cambio.comida, { objetivo: comida.totales, pesos: PESOS_CAMBIO }]]);
   const vale = (r: ReturnType<typeof reajustar>): boolean =>
-    cumple(revisar(r.totalesDia, r.totalesComida)) && problemasDelCambio(rehacerDia(dia, r.comidas), entorno).length === 0;
+    cumple(revisar(r.totalesDia, r.totalesComida)) && problemasDelCambio(rehacerDia(dia, r.comidas), entorno, limites).length === 0;
   let r = reajustar(contexto, dia, soloLaComida, objetivoComida, revisar, { frutaYVerdura: true });
   if (!vale(r)) {
     const todas = dia.comidas.flatMap((c, m) => c.componentes.map((x) => piezaDe(m, x))).filter((p): p is Pieza => p !== null);
@@ -249,6 +268,7 @@ export function equivalentes(
   dia: DiaDeDieta,
   posicion: { comida: number; componente: number },
   entorno: readonly DiaDeDieta[] = [],
+  limites: LimitesDelCambio = {},
 ): { alimentoId: string; nombre: string }[] | SinDieta {
   const error = validarPosicion(dia, posicion.comida, posicion.componente);
   if (error) return error;
@@ -259,7 +279,7 @@ export function equivalentes(
   return contexto.despensa
     .candidatos(original.papel, { contexto: original.contexto })
     .filter((c) => !enLaComida.has(c.ficha.id) && esEquivalente(original, c, base?.categoria))
-    .filter((c) => sustituirAlimento(contexto, dia, { ...posicion, alimentoId: c.ficha.id }, entorno).ok)
+    .filter((c) => sustituirAlimento(contexto, dia, { ...posicion, alimentoId: c.ficha.id }, entorno, limites).ok)
     .map((c) => ({ c, d: base ? distanciaDePerfil(base, c.alimento) : 0 }))
     .sort((x, y) => x.d - y.d || x.c.ficha.id.localeCompare(y.c.ficha.id))
     .map(({ c }) => ({ alimentoId: c.ficha.id, nombre: c.alimento.nombre }));
@@ -279,6 +299,8 @@ export function sustituirComida(
     anteriores?: readonly DiaDeDieta[];
     /** Los demás días del plan, para comprobar los límites de frecuencia hacia delante. */
     entorno?: readonly DiaDeDieta[];
+    /** Dejar que los límites blandos cedan hasta su techo (ver `LimitesDelCambio`). Por defecto, no. */
+    blandosCeden?: boolean;
   },
 ): ResultadoDeDia {
   const error = validarPosicion(dia, opciones.comida);
@@ -330,7 +352,10 @@ export function sustituirComida(
     );
     const nuevo = rehacerDia(dia, r.comidas);
     const entorno = opciones.entorno ?? opciones.anteriores ?? [];
-    if (cumple(revisar(r.totalesDia, r.totalesComida)) && problemasDelCambio(nuevo, entorno).length === 0) {
+    if (
+      cumple(revisar(r.totalesDia, r.totalesComida)) &&
+      problemasDelCambio(nuevo, entorno, { blandosCeden: opciones.blandosCeden === true }).length === 0
+    ) {
       return { ok: true, dia: nuevo };
     }
   }

@@ -1,0 +1,178 @@
+/* Foto del plato. Solo tokens de tokens.css. */
+
+.foto,
+.foto__propuesta,
+.foto__sin-casar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-12);
+  min-inline-size: 0;
+}
+
+.foto__texto,
+.foto__nota {
+  font: var(--tipo-secundario);
+  color: var(--color-texto-2);
+}
+
+.foto__franja {
+  padding: var(--esp-12) var(--esp-16);
+  border-radius: var(--radio-m);
+  background: var(--color-neutro-tenue);
+  font: var(--tipo-secundario);
+  color: var(--color-texto);
+}
+
+.foto__problema {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-4);
+  padding: var(--esp-12) var(--esp-16);
+  border-radius: var(--radio-m);
+  background: var(--color-peligro-tenue);
+  font: var(--tipo-secundario);
+  color: var(--color-texto);
+}
+
+.foto__problema-titulo {
+  font: var(--tipo-secundario-fuerte);
+}
+
+.foto__mirando {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--esp-8);
+  padding-block: var(--esp-24);
+}
+
+.foto__cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--esp-8);
+}
+
+/* La etiqueta «Aproximado» se puede tocar para leer qué significa (04-voz, 7). */
+.foto__etiqueta {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--toque-min);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.foto__etiqueta:focus-visible {
+  outline: var(--grosor-contorno) solid var(--color-foco);
+  outline-offset: var(--grosor-contorno);
+  border-radius: var(--radio-pildora);
+}
+
+.foto__total {
+  font: var(--tipo-secundario-fuerte);
+  color: var(--color-texto);
+}
+
+.foto__lineas {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.foto__linea {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-8);
+  padding: var(--esp-12);
+  border-radius: var(--radio-m);
+  background: var(--color-superficie-2);
+}
+
+.foto__linea[data-revisar] {
+  box-shadow: inset 0 0 0 var(--grosor-contorno) var(--dom-trazo);
+}
+
+.foto__linea-cabecera,
+.foto__linea-fila {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--esp-8);
+}
+
+.foto__alimento {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+
+.foto__selector {
+  inline-size: 100%;
+  min-block-size: var(--toque-min);
+  padding-inline: var(--esp-12);
+  border: 0;
+  border-radius: var(--radio-m);
+  background: var(--color-superficie-3);
+  box-shadow: inset 0 0 0 var(--grosor-filete) var(--color-borde);
+  font: var(--tipo-cuerpo);
+  color: var(--color-texto);
+}
+
+.foto__selector:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 var(--grosor-contorno) var(--dom-trazo);
+}
+
+.foto__nombre {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  font: var(--tipo-cuerpo);
+  color: var(--color-texto);
+  overflow-wrap: anywhere;
+}
+
+.foto__kcal {
+  font: var(--tipo-secundario-fuerte);
+  color: var(--color-texto);
+  white-space: nowrap;
+}
+
+.foto__gramos {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-8);
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  max-inline-size: calc(var(--esp-48) * 3);
+}
+
+.foto__unidad {
+  font: var(--tipo-cuerpo);
+  color: var(--color-texto-2);
+}
+
+.foto__aviso {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-4);
+  font: var(--tipo-secundario-fuerte);
+  color: var(--color-texto);
+}
+
+.foto__fichas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-8);
+}
+
+.foto__botones {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-8);
+}

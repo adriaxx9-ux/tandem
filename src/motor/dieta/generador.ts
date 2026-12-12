@@ -17,6 +17,7 @@ import {
   cuentaPara,
   usoEn,
   usoEnDias,
+  vecesQueNoCeden,
 } from './frecuencias';
 import { plantillaDelDia, type Hueco, type PlantillaDeComida, type VarianteDeComida } from './plantillas';
 import { CLAVES, fuera, intervalosDelDia, puntoDeMira, type Clave, type Intervalo } from './tolerancia';
@@ -209,7 +210,8 @@ export function gramosDeFrutaYVerdura(componentes: readonly Pick<Componente, 'pa
 /**
  * Indica si un candidato cabe en los límites de frecuencia (frecuencias.ts) contando los
  * últimos 6 días del historial y lo ya elegido hoy (con sus gramos mínimos, porque aún no
- * se han ajustado). `blandos` elige qué límites mirar: los duros o los blandos.
+ * se han ajustado). `blandos` elige qué se mira: con `false`, lo que no cede nunca (los
+ * límites duros y el techo de los blandos, D10); con `true`, lo recomendado de los blandos.
  */
 export function cabeEnLimites(
   despensa: Despensa,
@@ -228,13 +230,12 @@ export function cabeEnLimites(
     return { limite, veces: antes.veces + deHoy.veces, gramos: antes.gramos + deHoy.gramos };
   });
   return (candidato, contexto, blandos) =>
-    usos.every(
-      ({ limite, veces, gramos }) =>
-        (limite.blando === true) !== blandos ||
-        !cuentaPara(limite, { alimentoId: candidato.ficha.id, contexto }) ||
-        (veces + 1 <= limite.maxVeces &&
-          (limite.maxGramos === undefined || gramos + candidato.ficha.min <= limite.maxGramos)),
-    );
+    usos.every(({ limite, veces, gramos }) => {
+      if (!cuentaPara(limite, { alimentoId: candidato.ficha.id, contexto })) return true;
+      if (blandos) return limite.blando !== true || veces + 1 <= limite.maxVeces;
+      if (veces + 1 > vecesQueNoCeden(limite)) return false;
+      return limite.blando === true || limite.maxGramos === undefined || gramos + candidato.ficha.min <= limite.maxGramos;
+    });
 }
 
 /**
@@ -289,10 +290,11 @@ export function elegirAlimento(
   azar: Azar,
 ): Candidato | undefined {
   const cabe = cabeEnLimites(despensa, memoria.historial ?? memoria.dias, memoria.hoy);
-  // Límites de salud duros: nunca se relajan. Si no queda nada, el hueco no se puede llenar.
+  // Límites de salud duros y techo de los blandos (como mucho 7 platos de huevo en 7 días,
+  // D10): nunca se relajan. Si no queda nada, el hueco no se puede llenar.
   let lista: readonly Candidato[] = despensa.candidatos(papel, hueco).filter((c) => cabe(c, hueco.contexto, false));
   if (lista.length === 0) return undefined;
-  // Límites blandos (huevo como plato): ceden solo si no queda otra opción.
+  // Límites blandos (huevo como plato, 2 veces en 7 días): ceden solo si no queda otra opción.
   lista = conRespaldo(lista, (c) => cabe(c, hueco.contexto, true));
   if (memoria.evitar) lista = conRespaldo(lista, (c) => !memoria.evitar!.has(c.ficha.id));
   const mismoPapelHoy = memoria.hoy.filter((h) => h.papel === papel && h.contexto === hueco.contexto);
@@ -608,6 +610,9 @@ export function generarDia(
   const indice = opciones.indice ?? 0;
   if (opciones.fecha !== undefined && !fechaValida(opciones.fecha)) return { ok: false, motivo: 'fecha-no-valida' };
   const anteriores = opciones.anteriores ?? [];
+  // Intentos en los que se pudo llenar cada comida. Si no lo logra ninguno, el fallo no es
+  // de cifras: los límites de frecuencia dejan alguna comida sin alimentos.
+  let compuestos = 0;
   for (let intento = 0; intento < INTENTOS_POR_DIA; intento++) {
     const azar = crearAzar(mezclar(opciones.semilla, indice, intento));
     // Los últimos intentos olvidan la variedad, nunca los límites de salud.
@@ -626,6 +631,7 @@ export function generarDia(
       hoy = [...hoy, ...lista.map((e) => ({ alimentoId: e.candidato.ficha.id, papel: e.papel, contexto: e.contexto }))];
     }
     if (!completo) continue;
+    compuestos++;
     const comidas = intentarDia(contexto, elecciones, anteriores);
     if (comidas) {
       const dia: DiaDeDieta = {
@@ -637,6 +643,13 @@ export function generarDia(
       };
       return { ok: true, dia };
     }
+  }
+  if (compuestos === 0) {
+    return {
+      ok: false,
+      motivo: 'variedad-insuficiente',
+      detalle: `día ${indice + 1}: los límites de frecuencia de 7 días dejan alguna comida sin alimentos permitidos`,
+    };
   }
   return {
     ok: false,

@@ -41,3 +41,15 @@ export const NO_SE_PUDO_RESTAURAR: Problema = {
 export function problemaDe(motivo: MotivoDeRechazo): Problema {
   return motivo === 'version-no-compatible' ? VERSION_MAS_NUEVA : ARCHIVO_NO_VALIDO;
 }
+
+// NUEVO (pendiente del redactor): la copia con fotos pasaría del tamaño que la app sabe leer.
+export const COPIA_DEMASIADO_GRANDE: Problema = {
+  titulo: 'La copia con fotos es demasiado grande',
+  cuerpo: 'No se ha guardado nada. Guárdala sin fotos o borra algunas fotos y vuelve a probar.',
+};
+
+// NUEVO (pendiente del redactor): algo guardado no tiene la forma esperada (src/datos/copia.ts).
+export const COPIA_NO_VALIDA: Problema = {
+  titulo: 'Hoy no se ha podido hacer la copia',
+  cuerpo: 'Tus datos siguen en este iPhone, pero no tienes copia nueva. Es un fallo de la app: coméntalo para que se revise.',
+};

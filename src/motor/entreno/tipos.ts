@@ -317,6 +317,16 @@ export type AvisoDeEntreno =
   | { tipo: 'volumen-bajo'; grupo: GrupoMuscular; series: number; minimo: number; causa: 'tiempo-o-topes' | 'sin-ejercicios' }
   /** Un hueco de la plantilla no tiene ningún ejercicio posible. */
   | { tipo: 'hueco-sin-ejercicio'; hueco: string }
+  /**
+   * Alguna sesión de fuerza tiene tan pocos ejercicios que no es un entrenamiento completo (E15
+   * del revisor: `EJERCICIOS_DE_SESION_INCOMPLETA` o menos). `ejercicios`: los que tiene la
+   * sesión de fuerza más corta. `grupos`: los grupos con objetivo para los que el plan no tiene
+   * ningún ejercicio posible, cuando eso es lo que explica las sesiones más cortas; vacío si
+   * quedan cortas porque no cabe más en los minutos o en los topes de series.
+   * `sinBandasNiMancuernas`: la persona no tiene ni bandas ni mancuernas (con ellas habría más
+   * ejercicios posibles).
+   */
+  | { tipo: 'plan-incompleto'; grupos: GrupoMuscular[]; ejercicios: number; sinBandasNiMancuernas: boolean }
   /** Hay cargas provisionales: falta la prueba de nivel o un registro previo. */
   | { tipo: 'cargas-provisionales'; ejercicios: number }
   /** Dos sesiones que trabajan los mismos grupos quedan en días seguidos. */

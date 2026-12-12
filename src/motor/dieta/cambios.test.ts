@@ -176,6 +176,78 @@ describe('cambios y límites de salud de la semana (D5, D6, D8)', () => {
     expect(lista.some((x) => esRoja(x.alimentoId))).toBe(false);
   });
 
+  it('huevo como plato: un cambio no pasa de los 2 recomendados salvo que se pida, y nunca del techo de 7 (D10)', () => {
+    const esHuevo = (y: { alimentoId: string; contexto: string }) => y.alimentoId === 'huevo-crudo' && y.contexto === 'principal';
+    const posicionDe = (x: DiaDeDieta) => {
+      const m = x.comidas.findIndex((c) => c.momento === 'comida');
+      return { comida: m, componente: x.comidas[m]!.componentes.findIndex((y) => y.papel === 'proteina' && y.contexto === 'principal') };
+    };
+    // Un día sin huevo de plato en el que cambiar la proteína de la comida por huevo cuadra.
+    const d = dias.find(
+      (x) =>
+        x.indice >= 3 &&
+        !x.comidas.some((c) => c.componentes.some(esHuevo)) &&
+        sustituirAlimento(contexto, x, { ...posicionDe(x), alimentoId: 'huevo-crudo' }).ok,
+    )!;
+    const posicion = posicionDe(d);
+    const cambio = { ...posicion, alimentoId: 'huevo-crudo' };
+    // Los tres días de antes, con los platos de huevo de 100 g que se indiquen, añadidos a mano.
+    const conHuevos = (x: DiaDeDieta, cuantos: number): DiaDeDieta => ({
+      ...x,
+      comidas: x.comidas.map((c, k) => ({
+        ...c,
+        componentes: [
+          ...c.componentes.filter((y) => !esHuevo(y)),
+          ...(k < cuantos ? [{ ...c.componentes[0]!, alimentoId: 'huevo-crudo', gramos: 100, papel: 'proteina' as const, contexto: 'principal' as const }] : []),
+        ],
+      })),
+    });
+    const antes = (a: number, b: number, c: number) => [conHuevos(dias[d.indice - 3]!, a), conHuevos(dias[d.indice - 2]!, b), conHuevos(dias[d.indice - 1]!, c)];
+    const ofreceHuevo = (entorno: DiaDeDieta[], limites?: { blandosCeden: boolean }) => {
+      const lista = equivalentes(contexto, d, posicion, entorno, limites);
+      if (!Array.isArray(lista)) throw new Error(lista.motivo);
+      return lista.some((x) => x.alimentoId === 'huevo-crudo');
+    };
+
+    const CEDEN = { blandosCeden: true };
+    // Con 2 platos en los días de antes, el tercero pasa de lo recomendado: por defecto no cabe
+    // ni se ofrece. Solo cabe si quien llama deja ceder los límites blandos.
+    const dos = antes(1, 1, 0);
+    expect(sustituirAlimento(contexto, d, cambio, dos)).toMatchObject({ ok: false, motivo: 'cambio-no-cuadra' });
+    expect(ofreceHuevo(dos)).toBe(false);
+    expect(sustituirAlimento(contexto, d, cambio, dos, CEDEN).ok).toBe(true);
+    expect(ofreceHuevo(dos, CEDEN)).toBe(true);
+    // Con 1, el segundo cabe sin pedir nada.
+    expect(sustituirAlimento(contexto, d, cambio, antes(1, 0, 0)).ok).toBe(true);
+
+    // Dejándolos ceder: con 6 platos, el séptimo aún cabe; con 7, el octavo no cabe de ninguna manera.
+    expect(sustituirAlimento(contexto, d, cambio, antes(3, 2, 1), CEDEN).ok).toBe(true);
+    const siete = antes(3, 2, 2);
+    expect(sustituirAlimento(contexto, d, cambio, siete, CEDEN)).toMatchObject({ ok: false, motivo: 'cambio-no-cuadra' });
+    expect(ofreceHuevo(siete, CEDEN)).toBe(false);
+  });
+
+  it('al cambiar una comida entera no sale un tercer plato de huevo en 7 días (D10)', { timeout: 120_000 }, () => {
+    const esHuevo = (y: { alimentoId: string; contexto: string }) => y.alimentoId === 'huevo-crudo' && y.contexto === 'principal';
+    const huevosEn7 = (lista: DiaDeDieta[]) => problemasDeFrecuencia(lista, { incluirBlandos: true });
+    expect(huevosEn7(dias)).toEqual([]);
+    let cambios = 0;
+    let conHuevo = 0;
+    for (const d of dias) {
+      const m = d.comidas.findIndex((c) => c.momento === 'cena');
+      for (let semilla = 1; semilla <= 6; semilla++) {
+        const r = sustituirComida(contexto, d, { comida: m, semilla, anteriores: dias.slice(Math.max(0, d.indice - 7), d.indice), entorno: dias });
+        if (!r.ok) continue;
+        cambios++;
+        if (r.dia.comidas[m]!.componentes.some(esHuevo)) conHuevo++;
+        expect(huevosEn7(dias.map((x) => (x.indice === d.indice ? r.dia : x))), `día ${d.indice}, semilla ${semilla}`).toEqual([]);
+      }
+    }
+    expect(cambios).toBeGreaterThan(50);
+    // La prueba no es vacía: el huevo sigue saliendo cuando cabe.
+    expect(conHuevo).toBeGreaterThan(0);
+  });
+
   it('problemasDelCambio señala un día con menos de 400 g de fruta y verdura', () => {
     const d = dias[0]!;
     const sinFruta: DiaDeDieta = { ...d, comidas: d.comidas.map((c) => ({ ...c, componentes: c.componentes.filter((x) => x.papel !== 'fruta') })) };

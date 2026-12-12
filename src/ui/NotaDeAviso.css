@@ -1,0 +1,68 @@
+/* Nota de aviso (variante de 02-interfaz.md, 6.19). Solo tokens. */
+
+.nota-aviso {
+  display: flex;
+  gap: var(--esp-12);
+  padding: var(--esp-16);
+  border-radius: var(--radio-l);
+  background: var(--color-neutro-tenue);
+}
+
+.nota-aviso--seguridad {
+  background: var(--color-peligro-tenue);
+}
+
+.nota-aviso__filete {
+  flex: none;
+  inline-size: var(--esp-4);
+  border-radius: var(--radio-pildora);
+  background: var(--color-neutro-trazo);
+}
+
+.nota-aviso--seguridad .nota-aviso__filete {
+  background: var(--color-peligro-trazo);
+}
+
+.nota-aviso__cuerpo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-8);
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+
+.nota-aviso__texto {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--esp-8);
+}
+
+.nota-aviso__icono {
+  flex: none;
+  margin-block-start: var(--esp-4);
+  color: var(--color-texto-2);
+}
+
+.nota-aviso--seguridad .nota-aviso__icono {
+  color: var(--color-peligro-trazo);
+}
+
+.nota-aviso__frases {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-8);
+  min-inline-size: 0;
+  font: var(--tipo-cuerpo);
+  color: var(--color-texto);
+  overflow-wrap: anywhere;
+}
+
+.nota-aviso__titulo {
+  font: var(--tipo-cuerpo-fuerte);
+}
+
+.nota-aviso__accion {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-8);
+}

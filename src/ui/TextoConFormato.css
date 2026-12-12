@@ -1,0 +1,120 @@
+/* Texto con formato (guías en Markdown). Solo tokens de tokens.css. */
+
+.formato {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-12);
+  min-inline-size: 0;
+  font: var(--tipo-cuerpo);
+  color: var(--color-texto);
+  overflow-wrap: anywhere;
+}
+
+.formato p,
+.formato li {
+  margin: 0;
+}
+
+.formato__titulo {
+  margin: 0;
+  color: var(--color-texto);
+}
+
+.formato__titulo--1 {
+  font: var(--tipo-titulo-1);
+}
+
+.formato__titulo--2 {
+  margin-block-start: var(--esp-12);
+  font: var(--tipo-titulo-2);
+}
+
+.formato__titulo--3 {
+  font: var(--tipo-cuerpo-fuerte);
+}
+
+.formato ul,
+.formato ol {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-8);
+  margin: 0;
+  padding-inline-start: var(--esp-24);
+}
+
+/* base.css quita las viñetas de las listas; en una guía hacen falta. */
+.formato ul {
+  list-style: disc;
+}
+
+.formato ol {
+  list-style: decimal;
+}
+
+.formato blockquote {
+  margin: 0;
+  padding: var(--esp-12) var(--esp-16);
+  border-radius: var(--radio-m);
+  background: var(--color-neutro-tenue);
+}
+
+.formato code {
+  padding-inline: var(--esp-4);
+  border-radius: var(--radio-s);
+  background: var(--color-superficie-2);
+  font: var(--tipo-secundario);
+}
+
+.formato__codigo {
+  margin: 0;
+  padding: var(--esp-12);
+  border-radius: var(--radio-m);
+  background: var(--color-superficie-2);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.formato__codigo code {
+  padding: 0;
+  background: none;
+}
+
+/* Las tablas anchas se desplazan dentro de su caja: la página nunca se desplaza en horizontal. */
+.formato__tabla {
+  max-inline-size: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border-radius: var(--radio-m);
+  box-shadow: inset 0 0 0 var(--grosor-filete) var(--color-borde);
+}
+
+.formato__tabla:focus-visible {
+  outline: var(--grosor-contorno) solid var(--color-foco);
+  outline-offset: var(--grosor-contorno);
+}
+
+.formato table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font: var(--tipo-secundario);
+}
+
+.formato th,
+.formato td {
+  padding: var(--esp-8) var(--esp-12);
+  border-block-end: var(--grosor-filete) solid var(--color-borde);
+  text-align: start;
+  vertical-align: top;
+  overflow-wrap: normal;
+  min-inline-size: calc(var(--esp-48) * 2);
+}
+
+.formato th {
+  font: var(--tipo-secundario-fuerte);
+  color: var(--color-texto);
+}
+
+.formato a {
+  color: var(--color-texto);
+  text-decoration: underline;
+}

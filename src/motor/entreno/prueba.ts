@@ -63,6 +63,14 @@ export const MINUTOS_CARDIO_SIN_PRUEBA = { normal: 15, prudente: 10 } as const;
 /** Límites de los minutos de cardio de partida que salen de la prueba. */
 export const MINUTOS_CARDIO_LIMITES = { min: 5, max: 30 } as const;
 
+/**
+ * Cuándo parar, durante toda la prueba de nivel (TE5 del revisor; Garber 2011). Va en los pasos
+ * de cada prueba de fuerza, con carga o sin ella, y en el protocolo (`cuandoParar`) para que la
+ * pantalla lo tenga a la vista en todo momento, también en la movilidad. Es la frase que el
+ * revisor aprobó en TE3 para las pruebas con carga. Texto provisional para el redactor.
+ */
+export const CUANDO_PARAR_EN_LA_PRUEBA = 'Para enseguida si notas dolor en el pecho, mareo, falta de aire o un dolor agudo.';
+
 export interface PruebaDeFuerza {
   patron: PatronDePrueba;
   ejercicioId: string;
@@ -119,6 +127,8 @@ export interface ProtocoloDePrueba {
   sinPrueba: PatronDePrueba[];
   resistencia: PruebaDeResistencia;
   movilidad: IdDeMovilidad[];
+  /** Aviso que debe verse durante toda la prueba, también en la movilidad (TE5). */
+  cuandoParar: string;
 }
 
 const PATRONES_DE_PRUEBA: readonly PatronDePrueba[] = ['empuje', 'traccion', 'rodilla', 'cadera', 'nucleo'];
@@ -140,7 +150,7 @@ function pruebaDeFuerza(patron: PatronDePrueba, e: EjercicioDelMotor, prudente: 
         `Elige una carga con la que creas que puedes hacer entre ${serie.repeticionesMin} y ${serie.repeticionesMax} repeticiones con buena técnica.`,
         `Haz las repeticiones y para cuando te queden unas ${serie.rirMinimo} en reserva o la técnica empiece a fallar. Nunca llegues al fallo.`,
         ...(e.material[0] === 'barra' ? ['Con barra libre, pon los topes de seguridad del soporte o pide a alguien que te ayude.'] : []),
-        'Para enseguida si notas dolor en el pecho, mareo, falta de aire o un dolor agudo.',
+        CUANDO_PARAR_EN_LA_PRUEBA,
         'Apunta los kilos, las repeticiones y cuántas más crees que podrías haber hecho. La app estima con eso tu repetición máxima: es una estimación, no una marca.',
       ],
     };
@@ -152,9 +162,14 @@ function pruebaDeFuerza(patron: PatronDePrueba, e: EjercicioDelMotor, prudente: 
       medida: segundos ? 'segundos' : 'repeticiones',
       rirMinimo: serie.rirMinimo,
       tope: segundos ? topeSegundos : TOPE_REPETICIONES_PRUEBA,
+      // TE5: las pruebas sin carga llevan también el aviso de cuándo parar.
       pasos: segundos
-        ? ['Aguanta la postura con buena técnica.', `Para en cuanto la postura se deshaga, o a los ${topeSegundos} segundos. Apunta los segundos.`]
-        : ['Haz repeticiones con buena técnica y a ritmo constante.', `Para cuando te queden unas ${serie.rirMinimo} en reserva, la técnica falle o llegues a ${TOPE_REPETICIONES_PRUEBA}. Apunta cuántas.`],
+        ? ['Aguanta la postura con buena técnica.', `Para en cuanto la postura se deshaga, o a los ${topeSegundos} segundos. Apunta los segundos.`, CUANDO_PARAR_EN_LA_PRUEBA]
+        : [
+            'Haz repeticiones con buena técnica y a ritmo constante.',
+            `Para cuando te queden unas ${serie.rirMinimo} en reserva, la técnica falle o llegues a ${TOPE_REPETICIONES_PRUEBA}. Apunta cuántas.`,
+            CUANDO_PARAR_EN_LA_PRUEBA,
+          ],
     };
   }
   return undefined;
@@ -208,7 +223,7 @@ export function protocoloDePrueba(entrada: {
   };
 
   const movilidad = PRUEBAS_DE_MOVILIDAD.filter((id) => !MOVILIDAD[id].zonas.some((z) => contexto.zonas.includes(z)));
-  return { ok: true, protocolo: { fuerza, sinPrueba, resistencia, movilidad }, contexto };
+  return { ok: true, protocolo: { fuerza, sinPrueba, resistencia, movilidad, cuandoParar: CUANDO_PARAR_EN_LA_PRUEBA }, contexto };
 }
 
 /* --- Valoración --- */

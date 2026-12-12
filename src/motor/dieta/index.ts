@@ -49,12 +49,19 @@ export {
   equivalentes,
   problemasDelCambio,
   reajustarDia,
+  type LimitesDelCambio,
   type RegistroDelDia,
   type ResultadoDeReajuste,
   type AvisoDeReajuste,
 } from './cambios';
 export { listaDeLaCompra, type GrupoDeCompra, type ArticuloDeCompra } from './compra';
 export { problemasDelDia, problemasDelPlan } from './garantias';
-export { LIMITES_DE_FRECUENCIA, MINIMOS_SEMANALES, problemasDeFrecuencia } from './frecuencias';
+export {
+  LIMITES_DE_FRECUENCIA,
+  MAXIMO_DE_PLATOS_DE_HUEVO_EN_7_DIAS,
+  MINIMOS_SEMANALES,
+  PLATOS_DE_HUEVO_RECOMENDADOS_EN_7_DIAS,
+  problemasDeFrecuencia,
+} from './frecuencias';
 export type { AlimentosQuitados } from './despensa';
 export { TOLERANCIA_DEL_DIA, TOLERANCIA_DE_COMIDA, intervalosDelDia, dentroDelDia } from './tolerancia';

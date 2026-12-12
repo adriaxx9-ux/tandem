@@ -5,7 +5,11 @@ import { Cabecera } from '../../ui/Cabecera';
 import { HojaInferior } from '../../ui/HojaInferior';
 import { Tarjeta } from '../../ui/Tarjeta';
 import { inicialDe } from '../../ui/inicial';
+import { AjustesDeIA } from './AjustesDeIA';
+import { Apariencia, EntradaAvisoDeSalud } from './AparienciaYAviso';
+import { BorrarDatos } from './BorrarDatos';
 import { CopiaDeSeguridad } from './CopiaDeSeguridad';
+import { SaludYAtajos } from './SaludYAtajos';
 import './PantallaPerfil.css';
 
 interface PantallaPerfilProps {
@@ -16,14 +20,16 @@ interface PantallaPerfilProps {
   alRepetirCuestionario: () => void;
   /** Tras restaurar una copia: la app vuelve a leer lo guardado. */
   alRestaurar: () => void;
+  /** Tras borrar todos los datos. Por defecto, la página se recarga y vuelve a la bienvenida. */
+  alBorrarTodo?: () => void;
 }
 
 /**
- * Perfil (01-identidad-y-flujos.md, 6.6). De momento solo tiene la copia de
- * seguridad, el acceso a la muestra del sistema de diseño y la repetición del
- * cuestionario; el resto de apartados llegará con sus fases.
+ * Perfil (01-identidad-y-flujos.md, 6.6): expertos con IA, Apple Health, apariencia y sonido,
+ * copia de seguridad, repetir el cuestionario, aviso de salud, borrar datos y la muestra del
+ * sistema de diseño. Para llevar al usuario a la clave de IA: el bloque tiene `id="ajustes-ia"`.
  */
-export function PantallaPerfil({ perfil, alVolver, alAbrirMuestra, alRepetirCuestionario, alRestaurar }: PantallaPerfilProps) {
+export function PantallaPerfil({ perfil, alVolver, alAbrirMuestra, alRepetirCuestionario, alRestaurar, alBorrarTodo }: PantallaPerfilProps) {
   const [confirmando, setConfirmando] = useState(false);
 
   return (
@@ -41,6 +47,12 @@ export function PantallaPerfil({ perfil, alVolver, alAbrirMuestra, alRepetirCues
           </div>
         </div>
 
+        <AjustesDeIA />
+
+        <SaludYAtajos perfil={perfil} />
+
+        <Apariencia />
+
         <CopiaDeSeguridad alRestaurar={alRestaurar} />
 
         <Tarjeta
@@ -52,10 +64,9 @@ export function PantallaPerfil({ perfil, alVolver, alAbrirMuestra, alRepetirCues
           </Boton>
         </Tarjeta>
 
-        <p className="perfil__nota">
-          Aquí estarán también tu objetivo, tus datos, los ajustes de los expertos, la conexión con Salud y la
-          apariencia.
-        </p>
+        <EntradaAvisoDeSalud />
+
+        <BorrarDatos {...(alBorrarTodo !== undefined ? { alBorrarTodo } : {})} />
 
         {/* Herramienta del equipo: al final, y diciendo que no toca nada (05-revision-de-textos.md, cambio 17). */}
         <Tarjeta

@@ -133,8 +133,10 @@ describe('datos copiados de la fuente', () => {
     expect(ejercicio('sentadilla-frontal-barra').nivel).toBe('avanzado');
     expect(ejercicio('peso-muerto').musculosPrincipales).toEqual(['lumbares']);
     expect(ejercicio('peso-muerto').nivel).toBe('intermedio');
-    // La fuente da el cuádriceps como principal de la aducción en polea (anotado como dudoso).
-    expect(ejercicio('aduccion-cadera-polea').musculosPrincipales).toEqual(['cuadriceps']);
+    // La fuente da el cuádriceps como principal de la aducción en polea: es un error de la fuente,
+    // corregido a aductores en herramientas/ejercicios/correcciones.txt (E16 del revisor).
+    expect(ejercicio('aduccion-cadera-polea').origen.id).toBe('Cable_Hip_Adduction');
+    expect(ejercicio('aduccion-cadera-polea').musculosPrincipales).toEqual(['aductores']);
   });
 
   it('un músculo principal nunca se repite como secundario', () => {

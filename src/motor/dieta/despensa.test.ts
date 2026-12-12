@@ -42,6 +42,17 @@ describe('exclusiones', () => {
     expect(d.sinCoincidencia.alergias).toEqual(['anisakis', 'LTP', 'látex', 'zarzaparrilla']);
   });
 
+  it('una alergia solo se da por reconocida con la palabra entera; para excluir sigue valiendo el trozo (R8)', () => {
+    const d = crearDespensa(catalogo, { ...BASE, alergias: ['polen', 'polvo', 'nada', 'kiwis', 'gamba y pólenes'], noGustan: ['polen'] });
+    expect(d.sinCoincidencia.alergias).toEqual(['polen', 'polvo', 'nada', 'pólenes']);
+    // Sin reconocer, pero quitan de más: la polenta, lo que va «en polvo» y la granada no entran en los menús.
+    for (const id of ['polenta-seca', 'cacao-puro-en-polvo', 'granada', 'kiwi', 'gambas-crudas']) {
+      expect(d.permitido(catalogo.porId(id)!), id).toBe(false);
+    }
+    // En lo que no gusta no cambia nada: es solo un aviso y sigue valiendo el trozo de palabra.
+    expect(d.sinCoincidencia.noGustan).toEqual([]);
+  });
+
   it('los textos del revisor que antes no quitaban nada ya se reconocen y quitan sus alimentos', () => {
     const textos = [
       'nuez', 'melocotón', 'cereales', 'celíaca', 'frutos de cáscara', 'caseína', 'proteína de leche',

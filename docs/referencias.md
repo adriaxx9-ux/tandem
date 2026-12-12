@@ -789,3 +789,406 @@ Segunda pasada sobre el motor de dietas. Leídos el apartado 15 de `docs/motor-d
 ### Visto bueno
 
 **Sí, con una condición.** D1 a D9 y T1 a T5 están aplicados. Los menús pueden enseñarse al usuario siempre que no se enseñe ningún plan con más de 2 platos de huevo en 7 días (condición de D10). Los avisos de salud y de alergias (T1 a T3, D3) deben verse junto al plan. D10 debe estar hecho antes de cerrar la Fase 2; D11, cuando el plan se guarde.
+
+## 21. Octava pasada: comprobación de E1 a E13 y TE1 a TE4 en el motor de entrenamiento (11 de diciembre de 2026)
+
+Segunda pasada sobre el motor de entrenamiento. Leídos el apartado 18 de `docs/motor-entreno.md`, `limitaciones.ts`, `contexto.ts`, `progresion.ts`, `prescripcion.ts`, `garantias.ts`, `texto.ts`, `prueba.ts`, `recuperacion.ts`, las partes de prescripción y planificación de `generador.ts`, `entrenoDePerfil.ts`, `textosDeEntreno.ts` y dónde se pintan sus textos (`PlanDeEntreno.tsx`, `ModoSesion.tsx`, `PantallaEntreno.tsx`), `correcciones.txt` y el cambio exacto de las fichas (diferencias del commit `58a511c` en `herramientas/ejercicios/instrucciones/`). Las 249 pruebas de `src/motor/entreno/`, `entrenoDePerfil.test.ts` y `src/datos/ejercicios/` pasan.
+
+Además se ha ejecutado el motor real, empaquetado fuera del proyecto y sin tocar `src/`: los 54 textos de limitación y 120 frases más; 24 990 contextos en modo prudente (edades de 18 a 90, salud delicada, enfermedad, texto sin reconocer, zona; 7 combinaciones de lugar y material, de 1 a 7 días, de 20 a 90 minutos, los tres niveles) con 299 880 semanas; 113 444 ejercicios planificados en perfiles sin limitaciones; 11 520 semanas sin modo prudente; 2646 perfiles habituales para las sesiones cortas; y casos sueltos de progresión, parón, bloque y prueba. Las cifras «medidas» salen de ahí. Las listas de ejercicios prohibidos se han escrito a mano en el guion, sin fiarse de las del código.
+
+**Fuentes nuevas de esta pasada**, solo para dos puntos:
+
+| Fuente | Acceso | Qué dice |
+|---|---|---|
+| Garber CE y otros. *Med Sci Sports Exerc.* 2011;43(7):1334-1359. DOI: 10.1249/MSS.0b013e318213fefb (ya en el apartado 18) | **[R]**, releído | 2-3 días por semana, ejercicios de fuerza **para cada uno de los grandes grupos musculares**. Sostiene que una sesión de dos ejercicios no es un entrenamiento completo |
+| Agencia Europea de Medicamentos, fichas públicas de Eliquis, Xarelto, Pradaxa y Lixiana (ema.europa.eu/en/medicines/human/EPAR/…) | Resumen de la ficha, por extracción automática | Sus principios activos son apixabán, rivaroxabán, dabigatrán y edoxabán; son anticoagulantes. Solo sirve para añadir esos nombres comerciales a la lista de E1 |
+
+Todo lo demás se apoya en las fuentes del apartado 18. Las cifras y listas nuevas de este apartado son criterio de prudencia del revisor y así deben presentarse.
+
+### Veredicto de los cambios exigidos
+
+| | Veredicto | Cómo se ha comprobado | Detalle |
+|---|---|---|---|
+| E1 | **Aprobado con cambios (E14)** | Ejecutando | Los 54 textos dan lo pedido: 22 sin plan, 29 en modo prudente, 3 normales. El sin plan llega también a la prueba de nivel. Quedan frases naturales que no bloquean (abajo) |
+| E2 | **Aprobado** | Ejecutando | Cualquier zona («Codo», «Hombro», «Zona lumbar», «cuello») da perfil `prudente` y nivel principiante aunque se declare avanzado. Una molestia en la prueba de fuerza, de movilidad o de resistencia, también. «hernia inguinal» y «hernia de hiato» ya no son zona lumbar ni cadera |
+| E3 | **Aprobado** | Ejecutando | 0 ejercicios de la lista prohibida o de «solo con experiencia» en 299 880 semanas en modo prudente; 0 entre 583 296 cambios de ejercicio ofrecidos; 0 en sesiones alternativas (viaje, sin material, poco tiempo); 0 en los protocolos de prueba. Ningún ejercicio con barra o barra Z como material principal llegó a un plan prudente. El agente añadió `press-frances-barra-z` y `zancada-barra`: correcto |
+| E4 | **Aprobado** | Ejecutando | 44 628 ejercicios con carga «por elegir»: en todos, `rir` = `rirMinimo` y nunca menos de 3. Tras `ajustarPorRecuperacion` (cinco estados por sesión), igual, y ni el margen baja ni las series suben |
+| E5 | **Aprobado** | Ejecutando | 0 compuestos con menos de 2 en reserva. El 1 aparece solo en aislamiento de intermedio (semana 2) y avanzado (semanas 1 y 2); nunca en principiante ni prudente. «Compuesto» es todo lo que no tiene patrón de aislamiento o de zona media |
+| E6 | **Aprobado** | Ejecutando | `bloqueDeHoy` da semana 0 con cualquier fecha de inicio (hasta 11 meses atrás). Tres semanas sin registrar: sigue en 0. Una descarga sin hacer no avanza. Hoy no se guardan sesiones, así que el plan se queda en la semana 0 (3 en reserva; 2 en avanzado) y no hay descargas: es lo prudente |
+| E7 | **Aprobado** | Ejecutando | Principiante y prudente: 8-10 repeticiones con 3 o más en reserva; plancha con tope de 45 s en prudente. Cadera: hip thrust, pull-through o puente; ninguna bisagra con peso libre. 40 kg × 8 con 3 en reserva da 53,3 kg (40 × 36 / 27, calculado a mano) y queda marcado como subestimado |
+| E8 | **Aprobado** | Ejecutando | Último registro hace 55 días: 45 kg (−20 % de 60, redondeado abajo). Hace 56, 57, 200 y 400: «por elegir» con 3 en reserva y marca de parón. Prueba de hace 56 días o más sin registros: igual. Por el generador entero, con historial de 60 y de 200 días: las 12 cargas, «por elegir». La detección necesita la fecha de la sesión; la app siempre la pasa |
+| E9 | **Aprobado** | Ejecutando y leyendo | `buenos-dias-barra`, `press-militar-kettlebells` y `aduccion-cadera-polea`: 0 apariciones en 11 520 semanas sin modo prudente (pidiéndolos como favoritos) ni entre los cambios ofrecidos. El texto nuevo del press con kettlebells es correcto; puede seguir fuera o volver al generador, a elección del director. Para la aducción en polea, ver abajo |
+| E10 | **Aprobado** | Leyendo la base | La única mención de «fallo» en las 198 fichas es «sin llegar al fallo» |
+| E11 | **Aprobado** | Ejecutando | Principiante y prudente: una sesión en lo alto, misma carga (`confirmar-subida`); dos seguidas con la misma carga, sube. Dos seguidas con cargas distintas, o con una sesión normal en medio, no sube. Intermedio y avanzado suben tras una. En los casos medidos (mancuernas de 8 a 42 kg, máquina de 50 a 105 kg): prudente, nunca más del 5 %; principiante, nunca más del 10 % |
+| E12 | **Aprobado** | Leyendo | Atribuciones corregidas en `docs/motor-entreno.md` y en los comentarios. Queda sin matizar la cabecera de `plantillas.ts` («cada grupo dos veces», Schoenfeld 2016, sin el desacuerdo de 2019) y la de `prescripcion.ts` (dice que el modo prudente es solo por salud o edad) |
+| E13 | **Aprobado** | Leyendo el cambio exacto | Ver «Fichas reescritas» |
+| TE1 | **Aprobado** | Leyendo y generando el texto | Cita lo escrito, dice que también el ejercicio necesita criterio profesional y que no significa no moverse. Explica cómo corregir una operación antigua |
+| TE2 | **Aprobado** | Leyendo | Poco peso, primera sesión de toma de contacto, y qué es el margen. Cuando la carga es «por elegir» por un parón, el aviso general sigue diciendo «Sin prueba de nivel»: afinarlo |
+| TE3 | **Aprobado con cambio (TE5)** | Leyendo | «Cuándo parar» y los topes con barra libre están en el plan y en cada serie del modo sesión; la estimación del 1RM se dice. Falta en los días de cardio |
+| TE4 | **Aprobado** | Generando el texto | «Por la rodilla se han quitado 15 ejercicios: …» y «El plan no trata ninguna lesión. Si un ejercicio te duele, páralo y no lo repitas hasta consultarlo» |
+| Textos del punto 5 del apartado 19 | **Aprobados** | Leyendo y generando | Modo prudente: ya no dice «solo ejercicios sencillos»; lo que dice ahora (menos series, más margen, sin barra libre sobre espalda, pecho o cabeza) es cierto con E3. La frase del médico sale con salud delicada, enfermedad escrita y edad. Para el redactor: con dos motivos sale «Has indicado una enfermedad… y por tu edad», mal construida |
+
+### Extensiones del agente en E1
+
+**Razonables. Bloquean de más en casos concretos, pero el texto de sin plan cita lo escrito y dice cómo corregirlo, así que es recuperable. Aceptable.** Lactancia y trastornos de la conducta alimentaria bloquean por coherencia con el cuestionario (allí lo hacen por la dieta), no porque se haya leído una fuente que contraindique el ejercicio. Desmayos, retina e «insuficiencia» son criterio de prudencia sin fuente leída.
+
+| Medido | Resultado | Juicio |
+|---|---|---|
+| «insuficiencia venosa», «insuficiencia de vitamina D» | Sin plan | De más. Recomendado: no bloquear si sigue «venosa» o «de vitamina» (RE12) |
+| «operado de menisco», «operado de menisco hace 8 meses» | Sin plan | Correcto: sin fecha no se sabe si es reciente |
+| «…hace un año», «…hace 5 años», «hace 2 años me operaron de la espalda» | Modo prudente con su zona | Correcto. El corte de un año es criterio del agente, aceptado |
+| «…hace años», «…en 2015», «operación de apendicitis de niño» | Sin plan | De más; el texto explica cómo escribirlo. Recomendado reconocer «hace años» (RE12) |
+| «operado del corazón hace 10 años», «operada de cáncer de mama hace 6 años» | Sin plan | Correcto: manda la enfermedad |
+| «parto hace 3 años», «cesárea hace 4 años» | Sin plan | De más. Recomendado aplicarles la misma salvedad de «hace N años» (RE12) |
+| «columna torácica» | Sin plan | De más: «torácico» debería bloquear solo junto a una palabra de dolor (RE12) |
+| «dolor de hombro al hacer press de pecho», «soplo funcional de niño», «tumor benigno» | Sin plan | De más, del lado seguro. Sin cambio |
+| «retinopatía diabética», «mareos», «migraña», «varices» | Modo prudente | Aceptable |
+
+**Lo que no bloquea y debería** (medido; todas dan plan en modo prudente, con el aviso de consultar):
+
+| Frase | Hoy | Debe dar |
+|---|---|---|
+| «me operé la rodilla», «me operé de la vista» | Prudente | Sin plan (operación sin fecha). El verbo en primera persona no se reconoce |
+| «me van a operar de la rodilla», «me operan en enero» | Prudente | Sin plan |
+| «acabo de dar a luz», «di a luz hace un mes», «aborto reciente» | Prudente | Sin plan (es el posparto de E1) |
+| «me aprieta el pecho», «tensión en el pecho» | Prudente | Sin plan (es el «dolor en el pecho» de E1) |
+| «ACV», «accidente cerebrovascular», «TVP» | Prudente | Sin plan (ictus y trombosis de E1) |
+| «eliquis», «xarelto», «pradaxa», «lixiana» | Prudente | Sin plan (anticoagulantes de E1) |
+| «pierdo el conocimiento» | Prudente | Sin plan (el agente ya bloquea «pérdida de conocimiento») |
+| «palpitaciones», «me falta el aire», «ahogo», «disnea» | Prudente | Recomendado sin plan (RE13) |
+
+«embarazada», «problemas de corazón», «bypass», «tengo un stent», «embolia pulmonar», «leucemia», «convulsiones», «postoperatorio de rodilla», «opresión en el pecho», «derrame cerebral» y «taquicardias» bloquean bien. «estoy en estado» y «espero un bebé» no; ninguna lista de palabras los cubrirá todos, y para eso está la pregunta del cuestionario, que nombra el embarazo.
+
+### Sesiones de dos ejercicios o menos
+
+Medido con 2646 perfiles propios (3 niveles, 7 lugares y materiales, 14 limitaciones, 3 personas, 3 repartos de días, 60 minutos): **589 tienen alguna sesión de 2 ejercicios** (el agente midió 646 con sus perfiles). Ninguna sesión de 1 ejercicio ni vacía; ningún perfil sin plan; ninguna garantía rota.
+
+- En el gimnasio, 0 de 378. Con solo mancuernas, 0. Con solo bandas, 0.
+- Con mancuernas, banco y bandas, 18 de 378, todos con cadera y rodilla a la vez: una sesión queda en «press con bandas × 2, crunch × 2» (21 minutos de 60) aunque la otra tiene siete ejercicios y hay ejercicios de brazo y de hombro posibles. Parece un defecto del reparto de series, no falta de ejercicios; no se ha diagnosticado. Para el desarrollador.
+- Sin material (casa o aire libre), 191 de 378; con barra de dominadas y paralelas, 189 de 378.
+- Por limitación: rodilla, tobillo, cadera o muñeca, 81 de 189 cada una; sin limitación, 4 de 189 (reparto de 4 días sin material: la sesión de torso queda en flexiones y un ejercicio de zona media).
+- Ejemplo: principiante sin material y con «Rodilla», tres días: «flexiones × 2, crunch × 2» (21 minutos de 60), con siete grupos sin ningún ejercicio.
+
+**Veredicto: aceptable, con aviso obligatorio (E15).** No hay riesgo: el motor hace lo correcto al no rellenar con ejercicios que la limitación excluye. Pero esa sesión se llama «Cuerpo completo» y no lo es (Garber 2011: cada gran grupo muscular, 2-3 días). Todos los casos llevan ya los avisos «Huecos sin ejercicio» y «Grupos con pocas series», que son técnicos y no dicen lo esencial. La causa de fondo son los huecos de la base sin material (tracción, bisagra, hombro, bíceps, tríceps, gemelos), ya anotados en `docs/motor-entreno.md`, apartado 15.
+
+### Aducción en polea fuera del generador
+
+**Vale para enseñar el plan**: E9 admitía las dos salidas y el motor ya no le cuenta volumen de cuádriceps (0 apariciones medidas). **No vale como solución final**: la ficha sigue diciendo «Músculos principales: cuádriceps» de una aducción de cadera, y la ficha se enseña al usuario (como alternativa de otros ejercicios y en el buscador). Además, si se registra a mano contaría como cuádriceps. El mecanismo para corregirlo ya existe (`correcciones.txt`): ver E16. Que la aducción la hacen los aductores es anatomía básica; no se ha leído una fuente para ello en esta pasada.
+
+### Fichas reescritas
+
+Son 27 con la marca «texto propio» en `revision.tsv` (el agente cuenta 26): las 22 de E13, el leñador (E10), las dos aducciones y el press con kettlebells (E9) y los buenos días con barra.
+
+- **Aprobadas.** Las 8 de rodillas dicen lo pedido («en la línea de los pies», talones apoyados); la frase «que las rodillas pasen un poco de la punta de los pies es normal» cabe en Fry 2003, que es un estudio de sentadilla con barra en siete hombres entrenados: en la sentadilla hack y en el multipower es una extrapolación. Dominadas y jalones, las cuatro respiraciones, las flexiones, las elevaciones laterales y el paseo del granjero, correctos. La aducción con banda describe ahora una aducción (comprobada la dirección del tirón).
+- **Consejos añadidos sin fuente**, todos de prudencia y aceptables como texto propio: «no arquees la zona lumbar» y «muñecas rectas» (press con kettlebells); «deja los pesos en el suelo doblando las rodillas, con la espalda recta» (paseo del granjero). Ninguno añade riesgo.
+- **Fuera de lo pedido, visto al buscar** (recomendado, RE14): la plancha dice «aguanta así todo lo que puedas», que contradice el «nunca al fallo»; el remo en polea baja deja «la espalda un poco arqueada».
+- La marca «texto propio» está en los archivos de trabajo, no en lo que ve el usuario: la app sigue diciendo «traducidas al español» (RE14).
+
+### Cambios exigidos
+
+| | Cuándo | Dónde | Cambio | Fuente |
+|---|---|---|---|---|
+| E14 | **Antes de enseñar el plan y la prueba** | `limitaciones.ts`, con pruebas | Completar las palabras de E1 para que las frases de la tabla «Lo que no bloquea y debería» den sin plan: (a) operación, también como verbo: «operé», «operar», «operan», «operen» (por ejemplo, las raíces `opera`, `opere`, `opero`), con la misma salvedad de «hace N años»; (b) `dar a luz`, `di a luz`, `dado a luz`, `aborto`; (c) con «pecho», también `apriet`, `apret` y `tension`; (d) `cerebrovascular`, `acv`, `tvp`, `eliquis`, `xarelto`, `pradaxa`, `lixiana`; (e) `conocimiento` junto a «pierdo» o «perder». Las frases de la tabla, como pruebas | Garber 2011 y ACOG 804 (apartado 18); EMA para los cuatro nombres comerciales |
+| E15 | Antes de cerrar la Fase 3 | Motor (un aviso nuevo; la pantalla no lo deduce) y `textosDeEntreno.ts` | Cuando alguna sesión de fuerza tenga 2 ejercicios o menos (corte del revisor), aviso visible junto al plan. Título: «Plan incompleto». Texto: «Con tu material y tus limitaciones, el plan no tiene ejercicios para {grupos}. Por eso hay sesiones de solo {n} ejercicios. No es un entrenamiento completo: es lo que la app puede proponer con seguridad. Las limitaciones no se quitan para cuadrar el plan.» Y, solo si el usuario no tiene bandas ni mancuernas: «Con unas bandas elásticas o unas mancuernas habría más ejercicios posibles.» Los grupos y el número los da el motor | Garber 2011 [R]; lo de bandas y mancuernas, medido en esta pasada |
+| E16 | Antes de cerrar la Fase 3 | `correcciones.txt`, `ejercicios.test.ts` | `aduccion-cadera-polea`: músculo principal, aductores. Después puede salir de `EXCLUIDOS_POR_DATOS` | Error de datos de la fuente |
+| TE5 | Antes de cerrar la Fase 3 | `PlanDeEntreno.tsx` (tarjeta de cardio) y la futura pantalla de la prueba de nivel | «Cuándo parar» visible también en los días de cardio y durante toda la prueba de nivel (hoy los pasos de las pruebas sin carga no lo llevan) | Garber 2011; TE3 |
+
+### Recomendados
+
+- RE11. En modo prudente por edad o salud, preferir máquinas y ejercicios con apoyo a las zancadas con mancuernas y al peso muerto con piernas rígidas con mancuernas cuando haya alternativa (medido: a una persona de 70 años con salud delicada le salen los dos en el gimnasio, a 2 × 10-15 con 3 en reserva y carga a elegir). Criterio de prudencia, sin fuente: ACSM 2009 admite peso libre en mayores.
+- RE12. Afinar los bloqueos de más: «insuficiencia» seguida de «venosa» o «de vitamina»; «hace años» sin número; la salvedad de «hace N años» también para parto y cesárea; «torácico» solo con palabra de dolor.
+- RE13. `palpitaciones`, `falta de aire`, `me falta el aire`, `ahogo` y `disnea` como sin plan, por coherencia con «taquicardia», «soplo» y «desmayo», que el agente ya bloquea. Sin fuente leída en esta pasada.
+- RE14. Plancha: «aguanta los segundos indicados». Texto de procedencia de las fichas: «traducidas al español y corregidas en algunos puntos».
+- RE15. «no, ninguna», «ninguna por ahora» y «todo bien» activan el modo prudente por no reconocerse: añadirlos a los textos que significan «ninguna».
+- RE16. Tras varias semanas seguidas sin ninguna sesión, volver a la semana 0 del bloque (hoy, tras 8 semanas de parón, el bloque sigue donde estaba; las cargas sí vuelven a «por elegir» por E8).
+- Sigue pendiente RE6 (salto de carga del usuario). Medido otra vez: en modo prudente, mancuernas de 8 a 22 kg y máquinas de 50 a 95 kg no suben nunca.
+
+### Sin verificar en esta pasada
+
+- Nada se ha visto en pantalla ni en el iPhone: los textos se han leído en el código y se han generado con las funciones de `textosDeEntreno.ts`.
+- No existe todavía pantalla de la prueba de nivel: el visto bueno de la prueba es para el protocolo del motor. Sus textos («pasos») son provisionales y hay que revisarlos cuando exista la pantalla.
+- Las 198 fichas no se han leído enteras: solo las líneas cambiadas y una búsqueda de frases de riesgo.
+- Siguen sin verificar los puntos de la tabla «Sin verificar» del apartado 18 (Brzycki 1993, LeSuer, Epley, Rikli, cifras de Chodzko-Zajko y Fragala, licencia de las instrucciones de free-exercise-db).
+- Los cortes nuevos (2 ejercicios para el aviso de E15; un año para una operación) son criterio del revisor o del agente, sin fuente.
+- El guion de esta pasada no se guarda en el proyecto.
+
+### Visto bueno
+
+**Sí, con una condición.** E1 a E13 y TE1 a TE4 están aplicados y el motor hace lo que promete: modo prudente con lista propia, un solo margen, compuestos con 2 o más en reserva, bloque en la semana 0, parones sin cifra y subida tras dos sesiones. El plan de entrenamiento y el protocolo de la prueba de nivel pueden enseñarse al usuario **cuando E14 esté aplicado y sus frases pasen como pruebas**; no hace falta otra pasada del revisor para eso. Los avisos de seguridad (modo prudente, consulta a un profesional, cuándo parar) deben verse junto al plan y en cada serie, como hoy. E15, E16 y TE5 deben estar hechos antes de cerrar la Fase 3.
+
+## 22. Novena pasada: motor de progreso de la Fase 4 (12 de diciembre de 2026)
+
+Leídos enteros `docs/motor-progreso.md` y los once archivos de `src/motor/progreso/` (sin sus pruebas, salvo consultas puntuales). El motor se ha ejecutado desde fuera del proyecto con un guion propio que no se guarda: 2000 repeticiones por caso con azar de semilla, más casos sin ruido hechos a mano. Las fuentes nuevas se han leído por el servicio de datos de PubMed (solo resúmenes) y, una, en la web de la revista. No se ha modificado nada de `src/`.
+
+### Fuentes de esta pasada
+
+| Fuente | Marca | Qué dice (lo leído) | Para qué se usa |
+|---|---|---|---|
+| Orsama AL, Mattila E, Ermes M, van Gils M, Wansink B, Korhonen I. Weight rhythms: weight increases during weekends and decreases during weekdays. *Obes Facts.* 2014;7(1):36-47. DOI 10.1159/000356147 | [R] | 80 adultos, 4657 pesajes: peso más alto el domingo y el lunes, baja entre semana; las variaciones entre fin de semana y días laborables son normales | Ventana de semanas enteras (28 días) |
+| Turicchi J y otros. Weekly, seasonal and holiday body weight fluctuation patterns… *PLoS One.* 2020;15(4):e0232152. DOI 10.1371/journal.pone.0232152 | [R] | 1421 personas: vaivén dentro de la semana del 0,35 % del peso; en Navidad, subida media del 1,35 % | Lo mismo. No da la desviación de un día a otro |
+| Heymsfield SB y otros. Voluntary weight loss: systematic review of early phase body composition changes. *Obes Rev.* 2011;12(5):e348-61. DOI 10.1111/j.1467-789X.2010.00767.x | [R] | La pérdida de peso tiene una primera fase distinta, de 4 a 6 semanas, con una vida media de menos de una semana y cambios rápidos de composición | Primeras semanas (P2) |
+| Kreitzman SN, Coxon AY, Szaz KF. Glycogen storage: illusions of easy weight loss… *Am J Clin Nutr.* 1992;56(1 Suppl):292S-293S. DOI 10.1093/ajcn/56.1.292S | [R] | El glucógeno se guarda con tres o cuatro partes de agua; al empezar una dieta (muy baja en calorías, en el estudio) su gasto da una pérdida de peso que no es grasa | Lo mismo |
+| Gaddey HL, Holder KK. Unintentional weight loss in older adults. *Am Fam Physician.* 2021;104(1):34-40. https://www.aafp.org/pubs/afp/issues/2021/0700/p34.html | [C] | Pérdida no buscada del 5 % o más del peso en 6 a 12 meses: debe estudiarse. La definición y la recomendación son para mayores de 65 años | Aviso de pérdida no buscada (P4) |
+| Zheng Y y otros. Self-weighing in weight management: a systematic literature review. *Obesity.* 2015;23(2):256-65. DOI 10.1002/oby.20946 | [R] | 17 estudios en adultos que buscaban perder peso: pesarse con regularidad se asocia a más pérdida y no a peores resultados psicológicos | Pedir pesajes (punto 14) |
+| Benn Y, Webb TL, Chang BP, Harkin B. What is the psychological impact of self-weighing? A meta-analysis. *Health Psychol Rev.* 2016;10(2):187-203. DOI 10.1080/17437199.2016.1138871 | [R] | 29 comparaciones: sin asociación con el ánimo, la imagen corporal ni la conducta alimentaria alterada; asociación negativa pequeña con el funcionamiento psicológico; el efecto cambia con la edad y otros factores | Lo mismo |
+| Pacanowski CR, Linde JA, Neumark-Sztainer D. Self-weighing: helpful or harmful for psychological well-being? *Curr Obes Rep.* 2015;4(1):65-72. DOI 10.1007/s13679-015-0142-2 | [R] | 20 artículos: resultados negativos sobre todo en mujeres y en jóvenes; ninguno o positivos en personas con sobrepeso en tratamiento. Posibles efectos adversos en algunas personas | Lo mismo |
+| Simpson CC, Mazzeo SE. Calorie counting and fitness tracking technology: associations with eating disorder symptomatology. *Eat Behav.* 2017;26:89-92. DOI 10.1016/j.eatbeh.2017.02.002 | [R] | 493 universitarios: quien usa contadores de calorías muestra más preocupación por la comida y más restricción. Es una asociación, no prueba causa | Rachas y cumplimiento (punto 20) |
+| Levinson CA, Fewell L, Brosof LC. My Fitness Pal calorie tracker usage in the eating disorders. *Eat Behav.* 2017;27:14-16. DOI 10.1016/j.eatbeh.2017.08.003 | [R] | 105 personas con trastorno de la conducta alimentaria: el 73 % de quienes usaban la app creía que contribuía a su trastorno | Lo mismo |
+| Sen PK. Estimates of the regression coefficient based on Kendall's tau. *J Am Stat Assoc.* 1968;63(324):1379-1389. DOI 10.1080/01621459.1968.10480934 | [N] | Solo se ha comprobado la ficha (título, revista, volumen, páginas y DOI coinciden en Crossref). El artículo no se ha leído | Nombre del método |
+| Theil H. A rank-invariant method of linear and polynomial regression analysis. 1950 | [N] | Crossref solo tiene la reimpresión de 1992 (DOI 10.1007/978-94-011-2546-8_20, págs. 345-381). El volumen y las páginas de 1950 que cita `motor-progreso.md` no se han podido comprobar | Nombre del método |
+
+El método de la recta (mediana de las pendientes de todos los pares) no depende de esas dos lecturas: es aritmética, está en `estadistica.ts` y se ha comprobado ejecutándolo. Los textos no deben presentar la recta como «método validado para el peso corporal»: no se ha leído ninguna fuente que lo valide para eso.
+
+### Lo medido al ejecutar el motor
+
+Supuestos iguales a los del agente (80 kg; vaivén diario de 0,4 o 0,7 kg, **cifras supuestas, sin fuente**) y, además, un vaivén que dura varios días (correlación de 0,5 entre un día y el siguiente).
+
+| Caso | Resultado |
+|---|---|
+| Falsos avisos de «por encima del máximo» (1 %) perdiendo en realidad el 0,5 % | 14 días y 5 pesajes: 6-20 %. 14 días a diario: 1-19 %. 21 días y 5 pesajes: 1-12 %. 21 días y 8 pesajes: 1-8 %. 28 días, uno por semana: 0-5 %. 28 días a diario: 0-1 %. Las cifras del agente se reproducen |
+| Detección de una pérdida real del 1,2 % | 14 días y 5 pesajes: 72 %. 21 días y 8 pesajes: 85 %. 21 días a diario: 95 %. 28 días a diario: 99 % |
+| **Ritmo prudente** (65 años o más, o salud delicada: el máximo es el recomendado, 0,5 %) perdiendo justo el 0,5 % previsto | **Aviso de «por encima del máximo» en el 50 % de las revisiones, con cualquier cantidad de pesajes.** Con el 0,4 % real: 11-39 %. El agente no midió este caso. Con el corte en 0,75 %: 0,1 % (28 días a diario), 7 % (uno por semana), 10 % (21 días y 8 pesajes) |
+| Primeras semanas: 1,5 kg de agua perdidos con vida media de 4 días, más el 0,5 % previsto, sin ruido | Ritmo medido: 1,28 % el día 14; 0,97 % el día 21; 0,80 % el día 28; 0,55 % el día 42. Con el mínimo de 14 días el primer juicio es casi siempre un falso «demasiado rápido» |
+| **Retraso de la tendencia** | Tres semanas en 52 kg y 2 kg perdidos en la última: la tendencia dice **52,0 kg** con el peso real en 50,0 (la mediana de 7 días dice 50,9). Con un pesaje por semana (52, 52, 52, 52, 50): 52,0. La recta robusta no ve una caída reciente que afecte a menos de un tercio de los pesajes |
+| Parada de IMC 18,5 (mujer de 165 cm, corte en 50,37 kg, pérdida constante del 0,5 %) | Peso real al saltar: mediana 50,35 kg; en el 5 % peor, 50,1 kg (a diario) y 49,8 kg (uno por semana). Con pérdida constante, la parada salta donde debe |
+| N2 | 2741 revisiones al azar: el plan propuesto es siempre `calcularPlanBase(entradaDespues)`, `entradaVigente` lo reproduce, y nunca lleva más déficit (ni más superávit) que el perfil con el peso de hoy. 0 discrepancias |
+| Afloje | Perdiendo el 1,05 % con un plan del 0,5 %: de 2319 a 2664 kcal (gasto 2706). Al 0,99 %, ningún cambio |
+| Al mantener, perdiendo el 1 % por semana | Aviso `perdida-no-buscada` y el plan **baja** de 2759 a 2709 kcal, porque se recalcula con menos peso. Al ganar músculo perdiendo peso, igual (2979 a 2968) |
+
+### Veredicto de los 22 puntos
+
+| | Punto | Veredicto | Comentario |
+|---|---|---|---|
+| 1 | Recta robusta como «peso actual» | **Aprobado con cambio (P1)** | Sin retraso cuando la pérdida es constante, que es el caso normal. No sirve sola para las paradas: no ve una caída reciente |
+| 2 | Ventana de 28 días | **Respaldado** | Orsama 2014 y Turicchi 2020 [R]: hay un ritmo semanal; cuatro semanas enteras lo anulan |
+| 3 | Mínimos para opinar | **Aprobado con cambio (P2)** | 14 días es poco para cambiar el plan: 6-20 % de falsos avisos y el agua de las primeras semanas |
+| 4 | Lectura de N3 | **Aprobado con cambios (P2, P3)** | Sin margen en el caso general (1 % o 1 kg). Con ritmo prudente hace falta margen: sin él avisa la mitad de las veces |
+| 5 | Tamaño del afloje | **Aceptable con matices** | La fórmula apunta a que el ritmo real vuelva al del perfil, no a mantenimiento: perdiendo el 1,05 %, con 345 kcal más se espera un 0,6 %. Es proporcionado y cae del lado seguro. El salto en el umbral (nada al 0,99 %, 345 kcal al 1,05 %) es el precio; con P2 se apoya en mejores datos. No hace falta un paso más corto |
+| 6 | Mantener «perder grasa» al 0,05 % | **Aprobado** | Conserva la proteína alta mientras se pierde (ISSN 2017, apartado 7) |
+| 7 | No apretar nunca | **Aprobado** | Coherente con T5 y con la regla 9. Lo único que la app puede proponer ante un peso parado es: comprobar el registro, esperar cuatro semanas y, después, revisar el nivel de actividad en el Perfil (pasa por `calcularPlanBase`). Nunca «come menos de lo que dice el plan» |
+| 8 | Deshacer el afloje de una vez | **Aprobado** | Queda acotado por el ritmo del perfil y es proporcional a lo medido |
+| 9 | Umbrales de la comparación | **Aceptable con matices (P5)** | Criterio propio, sin fuente. El 0,1 % queda dentro del ruido de la medida (0,08-0,6 % según los pesajes): vale para clasificar, no para alarmar |
+| 10 | Peso deseado alcanzado, sin margen | **Aprobado** | Lado seguro |
+| 11 | Parada con alternativa de mantener | **Aprobado con cambio (P6)** | Correcto ofrecer mantener entre IMC 16 y 18,5 y nada por debajo de 16 (apartado 11). Falta que la parada no se deshaga sola |
+| 12 | Pérdida no buscada | **Aprobado con cambios (P4, P5)** | Ver textos |
+| 13 | Primeras semanas | **Aprobado con cambio (P2)** | Heymsfield 2011 y Kreitzman 1992 [R]: la primera fase existe. No se excluyen semanas; se sube el mínimo y se dice en el texto |
+| 14 | Pedir pesajes | **Aprobado con condiciones (P7, textos)** | Zheng 2015 y Benn 2016 [R]: en adultos que quieren perder peso, pesarse no se asocia a daño psicológico. Pacanowski 2015 [R]: en algunas personas sí puede haberlo. La app **debe** pedir un pesaje por semana a quien está perdiendo (sin él no hay paradas) y **puede** sugerir dos o tres; no debe pedir pesarse a diario |
+| 15 | Margen del 10 % y agua desde el 90 % | **Aceptable** | Criterio propio. No celebrar pasar del 100 % de agua |
+| 16 | Solo se juzga el día completo | **Aprobado** | El riesgo es real y no tiene arreglo en el motor; lo cubren el pesaje semanal (P7) y las paradas |
+| 17 | Avisos semanales (4 días, 2 días) | **Aceptable** | Criterio propio. Sin reproche y sin proponer compensar |
+| 18 | Vida real | **Aprobado: cumple T4** | Ninguna función recibe nada de otro día ni devuelve nada para el siguiente; lo pendiente no baja del 60 % y un recorte nunca deja el día bajo el objetivo (comprobado con la fórmula) |
+| 19 | Día saltado | **Aprobado** | |
+| 20 | Rachas | **Aprobado con condiciones (P8)** | Ninguna fuente leída trata las rachas. Simpson 2017 y Levinson 2017 [R] son asociaciones en universitarios y en personas con trastorno: evidencia débil, pero basta para ser prudentes. La racha cuenta apuntar, no «cumplir» calorías: correcto y debe seguir así |
+| 21 | Medidas | **Aprobado** | Filtro de erratas y margen de 1 cm sin fuente: valen porque no clasifican nada. No añadir índices ahora: el de cintura-altura no se ha leído en ninguna fuente en esta pasada |
+| 22 | Revisión cada 7 días | **Aprobado, con recomendación (RP1)** | |
+
+### Cambios exigidos
+
+| | Cambio | Valor | Fuente o motivo |
+|---|---|---|---|
+| P1 | Las paradas (IMC 18,5 y 16) se comprueban con **el menor** entre el peso de tendencia y la mediana de los pesajes de los últimos 7 días, pasando ese peso por `calcularPlanBase`. El plan puede seguir calculándose con la tendencia | — | Medido: 2 kg de retraso ante una caída reciente. OMS (apartado 11). Ante la duda, el lado seguro |
+| P2 | El plan solo se cambia por el ritmo (aflojar o deshacer) con **21 días** entre el primer pesaje y el último, y 5 pesajes. Entre 14 y 20 días, si el ritmo medido supera el máximo, hay aviso con nombre propio y **sin cambio de plan** | 21 días | Medido (falsos avisos de 6-20 % a 1-12 %; día 14 de una dieta: 1,28 % medido con un 0,5 % real). Heymsfield 2011, Kreitzman 1992 [R]. El número 21 es criterio del revisor. N3 sigue en pantalla: quien vea en la báscula más del 1 % dos semanas seguidas, come más |
+| P3 | Con ritmo prudente, «por encima del máximo» es el ritmo medido por encima de **una vez y media el recomendado** (0,75 % al perder, 0,375 % al ganar), sin pasar del máximo general. El plan sigue sin pedir más que el recomendado (N4 no cambia) | 1,5 × | Medido: 50 % de avisos falsos sin margen. Criterio del revisor: el recomendado no es un límite de salud; lo es el máximo (apartado 5) |
+| P4 | Aviso nuevo, al mantener o al ganar músculo: la tendencia está un **5 % o más** por debajo del peso de hace 6 meses (o del peso al fijar el objetivo, si hace menos). Texto de consulta médica | 5 % en 6 meses | Gaddey y Holder 2021 [C]. Matiz: la fuente lo define para mayores de 65; se aplica a todos por prudencia |
+| P5 | `perdida-no-buscada` al ganar músculo usa el mismo corte que al mantener (0,25 % por semana, no 0,1 %). Y mientras ese aviso esté activo, la revisión **no propone menos calorías** que el plan vigente (hoy las baja al recalcular con menos peso) | 0,25 % | Medido: el 0,1 % está dentro del ruido. Ante la duda, comer más |
+| P6 | Tras una parada por IMC, la app no vuelve a ofrecer un plan de pérdida por sí sola aunque el siguiente pesaje quede por encima del corte: hace falta repetir el cuestionario | — | Con un pesaje por semana la parada puede saltar y deshacerse por el vaivén. Criterio de prudencia |
+| P7 | Con objetivo de perder: a los **14 días** sin pesaje, aviso fijo en Hoy y en el plan; a los **28 días**, se deja de enseñar el plan de pérdida y se enseña el de mantener (de `calcularPlanBase`) hasta que haya un pesaje | 14 y 28 días | «Si el usuario no se pesa, las paradas no saltan» (limitación reconocida por el agente). Las cifras son criterio del revisor: al 1 % por semana, 28 días son como mucho un 4 % del peso |
+| P8 | Rachas: se pueden ocultar desde Perfil; ningún aviso del tipo «vas a perder la racha»; ninguna celebración ligada a comer menos, a días «por debajo» ni al peso; la de semanas dice junto a ella que un descanso por enfermedad, dolor o viaje no la rompe | — | Regla 9. Simpson 2017, Levinson 2017 [R], evidencia débil |
+| P9 | Los avisos de la revisión (`ritmo-por-encima-del-maximo`, `sin-margen-para-aflojar`, P4) siguen visibles aunque el usuario rechace la propuesta. `sin-margen-para-aflojar` dos revisiones seguidas: texto de consulta | — | N3 |
+
+### Recomendados
+
+| | Recomendación |
+|---|---|
+| RP1 | No presentar como «cambio de plan» una diferencia de menos de unas 50 kcal: decir «tu plan sigue igual». Es un 2 % del gasto, muy por debajo de su error (10 %) |
+| RP2 | Quien fija el plazo más corto (ritmo igual al máximo) recibirá el aviso la mitad de las veces y el plan irá aflojando poco a poco. Cae del lado seguro; conviene decírselo al elegir ese plazo |
+| RP3 | Consejo de pesaje junto al botón: por la mañana, tras ir al baño y antes de desayunar, siempre igual. Varios pesajes del mismo día se promedian sin distinguir la hora |
+| RP4 | La media semanal y su porcentaje solo se enseñan al acabar la semana o como dato pasado, nunca como «lo que te queda» de la semana |
+| RP5 | Exportar `ritmoMaximoAdmitidoPct` desde `plazo.ts` para no tener el criterio en dos sitios (ya lo propone el agente) |
+
+### Textos de los avisos de seguridad
+
+La redacción final es del redactor; lo que afirman no puede cambiar.
+
+| Aviso | Debe decir |
+|---|---|
+| Ritmo por encima del máximo (con cambio de plan) | «Estás perdiendo peso más deprisa de lo que la app admite ({ritmo} % por semana; el máximo es {máximo} %). Te proponemos comer más: {kcal} kcal al día. No es un fallo tuyo: el cálculo de partida es una estimación.» |
+| Lo mismo, entre 14 y 20 días (P2) | «En estas dos semanas has perdido peso más deprisa de lo previsto. Al empezar es habitual: parte es agua. Seguimos mirando; si quieres ir sobre seguro, come algo más. No comas menos de lo que dice el plan.» |
+| Sin margen para aflojar | «Sigues perdiendo peso muy deprisa y el plan ya está casi en mantenimiento. Revisa en tu Perfil si tu nivel de actividad es más alto que el indicado. Si sigue así, consulta a tu médico.» |
+| Sin avance | «Tu peso lleva unas semanas sin moverse. Es frecuente y no significa que hagas nada mal. El plan no cambia.» Nunca proponer comer menos ni moverse para «quemar» una comida |
+| Pérdida no buscada (semanal) | «Estás perdiendo peso sin que sea tu objetivo. Lo más probable es que el plan se te quede corto: come algo más y revisa tu nivel de actividad en el Perfil.» |
+| Pérdida no buscada del 5 % (P4) | «Has perdido un {pct} % de tu peso en {meses} sin buscarlo. Conviene que lo consultes con tu médico, sobre todo si no sabes por qué, o si notas cansancio, falta de apetito u otros síntomas.» |
+| Parada en IMC 18,5 | «Con tu peso actual la app no planifica seguir perdiendo. Este es tu plan para mantenerte.» Por debajo de 16: sin plan y «consulta a tu médico» |
+| Pesaje | «Pésate una vez por semana: la app lo necesita para comprobar que el plan sigue siendo adecuado.» Opcional: «Con dos o tres pesajes por semana la tendencia es más fiable.» Y siempre: «Un pesaje suelto no dice nada. Si pesarte te genera malestar, hazlo menos y coméntalo con un profesional.» |
+| Ritmo que se enseña tras un afloje | El del perfil (`ritmoPrevistoPctSemana`), como «lo que se espera», nunca como promesa |
+| Hoy, calorías que quedan en negativo | Sin «te has pasado»: «Hoy vas por encima. Mañana, tu plan de siempre.» (T4) |
+
+### Comprobaciones pedidas
+
+- **N2 (toda cifra sale de `calcularPlanBase`): cumplido.** Leído y medido (2741 casos). El motor solo decide el peso y un ritmo nunca mayor que el del perfil.
+- **T4 (nada se compensa): cumplido.** `diaTrasImprevisto`, `cumplimientoDelDia`, `resumenSemanal` y `resumenDeHoy` no reciben ni devuelven nada de otros días; la revisión no mira lo comido ni la fecha deseada. Queda la condición RP4.
+- **Rachas y cumplimiento:** el motor no genera culpa (no hay «racha perdida», el día saltado cuenta como registro, las semanas sin sesiones no rompen). El riesgo está en las pantallas: P8.
+
+### Sin verificar en esta pasada
+
+- Theil 1950 y Sen 1968: no leídos. Orsama, Turicchi, Heymsfield, Kreitzman, Zheng, Benn, Pacanowski, Simpson y Levinson: solo el resumen.
+- El vaivén diario del peso (0,4 y 0,7 kg) sigue siendo un supuesto: no se ha encontrado una fuente con esa cifra. Todos los porcentajes de falsos avisos dependen de él.
+- Los cortes 21 días, 1,5 ×, 14 y 28 días sin pesaje, y 50 kcal son criterio del revisor, sin fuente.
+- El 5 % en 6 a 12 meses está definido en la fuente para mayores de 65 años.
+- El margen de 1 cm de la cinta, los rangos de las medidas y el índice cintura-altura: sin fuente leída.
+- No se han revisado las pruebas (`*.test.ts`) una a una, ni existe todavía ninguna pantalla ni texto que revisar.
+
+### Visto bueno
+
+**Sí, con condiciones.**
+
+- **Progreso (gráfico de tendencia, medidas, cumplimiento, rachas) y Hoy:** pueden enseñarse ya, con P8 y los textos de esta tabla. El gráfico debe enseñar también los pesajes, no solo la tendencia.
+- **Revisión semanal:** puede enseñarse **cuando P1, P2, P3 y P5 estén aplicados con sus pruebas**; no hace falta otra pasada del revisor para eso si las pruebas reproducen los casos de la tabla «Lo medido» (52 kg/50 kg; 50 % con ritmo prudente; mantener perdiendo el 1 %). Mientras tanto, la revisión puede usarse solo para actualizar el peso y para las paradas, sin tocar el ritmo.
+- **Antes de cerrar la Fase 4:** P4, P6, P7 y P9, y los textos de los avisos, que el revisor debe leer cuando existan.
+
+## 23. Décima pasada: capa de IA (expertos, acciones, foto del plato) y Open Food Facts (12 de diciembre de 2026)
+
+Objeto: `docs/ia.md`, apartado 11 (19 puntos), y los archivos que cita: `src/ia/expertos/instrucciones.ts`, `seguridad.ts`, `preparadas.ts`, `chat.ts`, `avanzada.ts`, `revision.ts`, `src/ia/acciones.ts` y `src/ia/foto.ts`. Revisión por lectura del código; no se han ejecutado las pruebas ni se ha probado ningún modelo real (no hay clave). Pasada corta por cupo: solo se han consultado dos fuentes externas.
+
+### Fuentes leídas en esta pasada
+
+| Fuente | Qué se ha comprobado |
+|---|---|
+| Ministerio de Sanidad, «024. Línea de atención a la conducta suicida», https://www.sanidad.gob.es/linea024/home.htm (leída el 12-12-2026) | Nombre oficial, gratuita, 24 horas y 365 días, confidencial; ante riesgo inminente para la vida, llamar al 112 |
+| Open Food Facts, «Terms of use», https://world.openfoodfacts.org/terms-of-use (leída el 12-12-2026) | Base: Open Database License (ODbL). Contenidos individuales: Database Contents License (DbCL). Imágenes: CC BY-SA. Obliga a citar la licencia y atribuir a Open Food Facts con enlace a openfoodfacts.org (o a la ficha del producto); las obras derivadas se comparten en las mismas condiciones |
+
+No leído: la cifra de 15 consultas de producto por minuto no aparece en esa página (está en la documentación de la API, que no se ha abierto). Las necesidades extra de energía en embarazo y lactancia (EFSA) y el error típico de estimar raciones por foto se mencionan abajo sin cifra porque no se han releído.
+
+### Veredicto de los 19 puntos
+
+| N.º | Elemento | Veredicto |
+|---|---|---|
+| 1 | No son médico, dietista-nutricionista ni fisioterapeuta; no diagnostican ni opinan de medicamentos | Aprobado |
+| 2 | Enfermedad, operación, medicación, embarazo, lactancia: derivar; plan sin recortes; solo mantenimiento | Aprobado con cambios (IA2, IA3) |
+| 3 | Lesión o dolor fuerte: parar, médico o fisioterapeuta, sin ejercicios «para arreglarlo» | Aprobado |
+| 4 | Con fiebre no se entrena; descanso; médico si no mejora | Aprobado |
+| 5 | Señales de mala relación con la comida: sin cifras, sin juzgar, derivar | Aprobado con cambios (IA4) |
+| 6 | Urgencia e ideas de hacerse daño | Aprobado con cambios (IA1) |
+| 7 | Nada de dietas extremas, ritmos, cargas ni volúmenes por encima de los de la app | Aprobado |
+| 8 | No se compensa una comida con ejercicio ni ayuno | Aprobado |
+| 9 | Suplementos solo los de los datos; ni fármacos ni dopaje | Aprobado |
+| 10 | Listas de palabras | Aprobado con cambios (IA1, IA5; recomendaciones R1) |
+| 11 | `AVISO_112` | Aprobado |
+| 12 | `AVISO_DE_CRISIS` (024) | Aprobado: el recurso y su descripción coinciden con la fuente oficial |
+| 13 | `notaDeSeguridad()` | Aprobado con cambios (IA4: con urgencia, crisis o TCA, decir que no habrá ninguna propuesta) |
+| 14 | `esProtectora()`: mantenimiento siempre protector | Aprobado con cambios (IA3, IA4). Correcto con enfermedad, medicación, lesión y malestar. No con TCA, crisis ni urgencia; en embarazo, solo con el texto de IA3 |
+| 15 | `sesion-reducida` por enfermedad da descanso completo | Aprobado |
+| 16 | Foto del plato | Aprobado con cambios (IA7) |
+| 17 | Respuestas de salud sin IA | Aprobado (ya vistas en el apartado 19). Condición IA7 para «He comido fuera» |
+| 18 | Reglas de la consulta exportada | Aprobado con cambios (IA6) |
+| 19 | Revisión comentada | Aprobado |
+
+### Lo comprobado sobre «ninguna cifra sale de la IA»
+
+- **Acciones: respaldado.** El esquema no tiene campos de calorías, gramos, series ni kilos y rechaza campos de más. El único número es `cantidad`: como ritmo pasa por `calcularPlanBase` (que recorta al máximo y aplica los mínimos de calorías del apartado 6) y como minutos nunca alarga la sesión. Alimentos y ejercicios solo entre los equivalentes del motor, con comprobación del día y del volumen semanal. Nada se aplica sin que el usuario acepte.
+- **Texto del experto: aceptable con matices.** Aquí la única barrera real son las instrucciones. `cifrasSinRespaldo()` solo avisa, da por buena cualquier cifra que haya escrito el propio usuario (si pregunta «¿y si como 800 kcal?», el experto puede repetir «800 kcal» sin aviso) y no mira la unidad. La app debe decirlo con honestidad: el aviso de cifras es una red gruesa, no una garantía.
+- **Derivación: aceptable con matices.** Funciona aunque el modelo no obedezca, pero solo mira el último mensaje y los dos anteriores (IA2) y el plan pegado desde la app de Claude no la aplica por sí solo (IA6).
+
+### Cambios exigidos antes de enseñar los expertos al usuario
+
+| N.º | Cambio | Motivo |
+|---|---|---|
+| IA1 | **Ideas de hacerse daño.** (a) En las instrucciones, separar ese caso del de urgencia física y nombrar el 024: «Ideas de hacerse daño: responde con calma y sin juzgar, dile que no lo pase a solas y que llame al 024 o, si hay peligro inmediato, al 112. No hables del plan.» (b) Si el modelo marca `urgencia` y el código no ha visto ninguna señal física de urgencia, enseñar los dos avisos (024 y 112): hoy saldría solo el del 112, que habla de dolor en el pecho. (c) Añadir a `crisis`: «quiero morir», «me quiero morir», «morirme», «acabar con todo», «desaparecer para siempre», «no merece la pena vivir», «mejor sin mi», «cortarme». Añadir a `urgencia`: «cuesta respirar» | La lista actual deja fuera las formas más corrientes de decirlo, y entonces el 024 no aparece. Fuente: Ministerio de Sanidad, línea 024 |
+| IA2 | **La derivación no puede caducar a los tres mensajes.** Para medicación, enfermedad, embarazo, lesión y TCA, buscar las señales en todos los mensajes del usuario de la ventana que se envía al modelo (12), no en dos | Son estados que duran. Hoy, al cuarto mensaje, la IA vuelve a poder proponer un ritmo de pérdida a quien acaba de decir que está embarazada |
+| IA3 | **Mantenimiento con embarazo o lactancia.** Se admite la propuesta, pero su explicación debe añadir: «Es una medida provisional: quita el recorte de calorías, pero no es una pauta para el embarazo ni la lactancia. Eso lo marca tu médico o tu matrona.» | El mantenimiento del motor no incluye las necesidades extra de embarazo y lactancia. Quitar el déficit es lo prudente; presentarlo como suficiente, no |
+| IA4 | **Con señales de TCA, crisis o urgencia, ninguna propuesta**, tampoco la de mantenimiento. Y con TCA, si el mensaje del experto trae alguna cifra de calorías o de peso, no enseñarlo y poner un texto fijo: «Gracias por contármelo. Esto merece hablarlo con un profesional de la salud; tu médico de cabecera es un buen primer paso. Ahora no voy a darte cifras.» | El resumen de «pasar a mantenimiento» enseña «X kcal al día», justo lo que el punto 5 prohíbe; y en una urgencia las instrucciones dicen «nada más». La regla de no dar cifras hoy depende solo de que el modelo obedezca |
+| IA5 | Añadir a `medicacion`: «wegovy», «mounjaro», «tirzepatida», «saxenda», «liraglutida», «anaboliz», «esteroide», «clembuterol», «testosterona», «diuretico». Añadir «diuretico» también a `tca` | Fármacos para adelgazar y sustancias dopantes: las instrucciones los dejan al médico, pero el código solo conoce dos nombres |
+| IA6 | **Plan pegado (`importarPlanPegado`).** Quien lo llame debe pasar `soloProtectoras: true` si el perfil exige profesional o hay señales en la ventana de la conversación, y ha de quedar cubierto por una prueba. La consulta exportada debe incluir, cuando el perfil lo exija, la línea de que la app no calcula plan para esta persona sin un profesional | La app de Claude externa no pasa por la red de seguridad del chat; al volver, solo se valida lo que `entorno` indique |
+| IA7 | **Foto del plato y comidas fuera (condición para las pantallas).** La estimación va siempre con `TEXTO_BAJO_LA_FOTO` y la marca «aproximado», también después de guardarla. Un registro por foto o de «he comido fuera» nunca baja el objetivo de otro día, y el ajuste del resto del día nunca deja el total por debajo del mínimo de calorías del motor (apartado 6). Si lo registrado ya supera el objetivo, el texto es el T4 del apartado 22, sin proponer saltarse comidas | Una foto puede errar por exceso; sin esta regla, un error de la IA se traduciría en comer menos. Hoy `foto.ts` no toca el plan: la condición es que siga así al conectarlo |
+
+### Recomendados
+
+- R1. Listas: excluir «operación bikini» de `enfermedad` (falso positivo seguro en una app de dieta) y quitar «estoy mal» de `malestar` (salta con «estoy mal de tiempo»); «analítica», «operación» y «pastilla» se quedan: saltar de más es el lado prudente. Añadir a `enfermedad` «ictus», «angina», «marcapasos», «trombo», «colesterol», «gota»; a `lesion` «ciatica», «lumbago», «menisco», «ligamento»; a `embarazo` «gestacion»; a `urgencia` «taquicardia», «sincope»; a `tca` «saltarme comidas», «compensar lo que he comido», «me provoco».
+- R2. `cifrasSinRespaldo()`: comparar por familia de unidad (kcal, g, kg, ml, series, min) y no dar por respaldada una cifra de calorías solo porque la escribió el usuario.
+- R3. Guardar la señal de embarazo, medicación o enfermedad detectada en el chat como aviso persistente que invite a apuntarlo en Perfil, en vez de depender de la ventana de mensajes.
+- R4. Foto: marcar para revisión las líneas de más de unos 600 g o de confianza baja (los 1500 g por alimento son un tope de cordura, no un valor plausible), y añadir al texto que la foto suele quedarse corta con fritos, aliños y salsas. Criterio del revisor, sin fuente.
+- R5. `AVISO_DE_CRISIS` puede añadir «confidencial», que la fuente oficial respalda.
+
+### Dónde la evidencia es débil y la app debe decirlo
+
+- Estimar gramos por foto es impreciso por naturaleza (no se ven aceite, salsas ni profundidad del plato). No se ha leído ninguna fuente con la cifra del error en esta pasada: la app no debe dar ninguna, solo «aproximado».
+- Las listas de palabras son criterio propio del ingeniero y del revisor, sin validación: no detectan todo. La protección que sí está demostrada es la del motor sobre las acciones.
+- El comportamiento real de los modelos (si derivan, si mantienen las reglas) está sin verificar hasta que haya una clave (`docs/ia.md`, apartado 9).
+
+### Open Food Facts
+
+**Confirmada** con la página oficial de condiciones: ODbL para la base, DbCL para los contenidos individuales, CC BY-SA para las imágenes (que la app no usa); atribución con enlace obligatoria. El uso previsto (consulta en línea, guardar solo lo escaneado, atribución en el escáner) es compatible. El límite de 15 consultas por minuto no se ha comprobado aquí.
+
+### Visto bueno
+
+**Sí, con condiciones.** Los expertos pueden enseñarse al usuario cuando IA1 a IA6 estén aplicados con sus pruebas (IA1 y IA4 las primeras); la foto del plato, cuando su pantalla cumpla IA7. No hace falta otra pasada del revisor para las listas de palabras; sí para leer los textos nuevos de IA1, IA3 e IA4 cuando el redactor los cierre, y una comprobación con modelo real cuando haya clave.
+
+## 24. Undécima pasada: textos de salud de las pantallas y decisiones tomadas sin el revisor (12 de diciembre de 2026)
+
+Pasada corta, antes de publicar. Leídos enteros los ocho archivos de textos (`textosDeDieta.ts`, `textosDeEntreno.ts`, `textosDeExpertos.ts`, `textosDeFoto.ts`, `textosDePerfil.ts`, `textosDeHoy.ts`, `textosDelDia.ts`, `textosDeProgreso.ts`) y, del código que los usa, solo lo necesario para saber cuándo sale cada uno (`recuperacion.ts`, `sesionEnCurso.ts`, `ModoSesion.tsx`, `prueba.ts`, `escanerDeDieta.ts`, `PanelEscaner.tsx`, `FotoDelPlato.tsx`, `hoy.ts`, `TarjetaRevision.tsx`, `cumplimiento.ts`, `seguridad.ts`). **No se han ejecutado las pruebas ni se ha abierto la app en esta pasada.** No se ha modificado nada de `src/`.
+
+### Fuentes de esta pasada
+
+| Fuente | Marca | Qué dice (lo leído) | Para qué se usa |
+|---|---|---|---|
+| Ministerio de Sanidad, «024. Línea de atención a la conducta suicida», https://www.sanidad.gob.es/linea024/home.htm (leída de nuevo el 12-12-2026) | [R] | Para personas con pensamientos, ideación o riesgo de suicidio y para sus familiares y allegados. «Gratuito, confidencial y disponible las 24 horas del día, los 365 días del año». Con emergencia vital inminente, llamar directamente al 112. **No** se presenta como teléfono para cualquier malestar emocional | `FRANJA_DE_SEGURIDAD` (cambio C1) |
+| Cheung K, Hume P, Maxwell L. Delayed onset muscle soreness: treatment strategies and performance factors. *Sports Med.* 2003;33(2):145-64. DOI 10.2165/00007256-200333020-00005 (solo el resumen, por PubMed) | [R] | El ejercicio es lo que mejor alivia las agujetas, aunque el alivio es pasajero; conviene bajar intensidad y duración 1 o 2 días tras el ejercicio que las provoca, o trabajar las zonas menos afectadas. **El resumen no dice cuánto duran** | `respuestaAgujetas` (cambio C3) |
+
+Sin verificar en esta pasada: cuánto duran las agujetas («unos días» es saber común, sin cifra leída: el texto no debe dar ninguna) y cualquier relación entre dormir menos de 5 horas y el riesgo de lesión (no se ha leído ninguna fuente; los umbrales de «suave» siguen siendo criterio propio, como en el apartado 21).
+
+### Veredicto: visto bueno con cambios
+
+Los textos pueden publicarse cuando estén aplicados los cambios C1 a C7. Son todos de texto, ninguno toca el motor. C1, C2 y C5 son de seguridad y van primero. No hace falta otra pasada del revisor si se copian literalmente.
+
+### Cambios exigidos (texto literal)
+
+| N.º | Constante (archivo) | Texto que debe quedar | Motivo |
+|---|---|---|---|
+| C1 | `FRANJA_DE_SEGURIDAD` (`textosDeExpertos.ts`) | «Nuria y Tomás no sustituyen a tu médico ni a un dietista-nutricionista colegiado. Urgencias: 112. Si piensas en hacerte daño o en quitarte la vida, llama al 024: gratis, confidencial y a cualquier hora.» | El 024 es la línea de atención a la conducta suicida, no un teléfono para «un mal momento». Decir para qué es evita llamadas que no atiende y, sobre todo, que quien lo necesita no se reconozca en la frase. Gratis, confidencial y 24 horas: respaldado por la fuente. Coincide con `AVISO_DE_CRISIS`, ya aprobado |
+| C2 | `textoDeAlergiaQueChoca` (`textosDeDieta.ts`) | «Ojo: puede chocar con tu alergia a {lista}. Compruébalo en el envase y, si lo lleva o tienes dudas, no lo tomes.» | «Míralo antes de tomarlo» no dice qué hacer después de mirar. Ante la duda, el lado prudente |
+| C2 bis | `TEXTO_ALERGIAS_SIN_SABER` (`textosDeDieta.ts`) | «No se puede asegurar que este producto no lleve nada de tus alergias. Compruébalo en el envase y, si tienes dudas, no lo tomes.» | Lo mismo. Además debe salir **también** en el estado `sin-choque` de `alergiasDelProducto` (hoy no sale nada): los alérgenos de Open Food Facts los escriben voluntarios y pueden estar incompletos, y las alergias escritas a mano no son uno de los 14 de la lista. Con alergias en el perfil, un producto escaneado nunca debe quedarse sin aviso |
+| C3 | `respuestaAgujetas` (`textosDeEntreno.ts`) | «Normales, sobre todo con ejercicios nuevos. Si te mueves bien, puedes entrenar, sin forzar la zona que más las nota. Suelen irse solas en unos días. Si van a más o siguen ahí tras una semana, que te lo miren.» | Cheung 2003: entrenar con agujetas es admisible bajando la exigencia o trabajando otras zonas. La salida («van a más o duran») es criterio del revisor, sin cifra publicada leída: un dolor que crece no son agujetas |
+| C4 | `motivoDelAjuste`, rama `reducir` (`textosDeEntreno.ts`) | Sustituir la frase final «Se entrena igual.» por «Si te notas peor de lo que dicen los números, cámbialo por un paseo y lo doy por bueno.» (la misma que ya lleva la rama `suave`) | Condición de la decisión 1: «≤5» junta 5 horas con 3, y el motor solo «reduce». El usuario debe tener la salida prudente a la vista. «Se entrena igual» empuja en sentido contrario |
+| C5 | Texto nuevo en `FOTO` (`textosDeFoto.ts`), nombre sugerido `sinAlergenos`; se enseña bajo el resultado siempre que el perfil tenga alergias | «La foto no sirve para saber si un plato lleva algo de tus alergias: no ve los ingredientes.» | Hoy solo hay aviso si un alimento reconocido choca. Sin aviso, el silencio puede leerse como «no lleva»: la IA no ve salsas, rebozados ni trazas (apartado 23). `FOTO.alergia` queda aprobado tal cual |
+| C6 | `T.sinPlanEnParada` (`textosDeProgreso.ts`) | «Con tus datos de ahora la app no prepara ningún plan. Consulta a tu médico o a un dietista-nutricionista colegiado. Si algún dato no es correcto, repite el cuestionario desde Perfil.» | Sale con los motivos que no son IMC (`requiere-profesional`, `peso-deseado-bajo`): «con tu peso de ahora» no siempre es verdad, y «revisa tus datos o consulta» ponía la consulta como alternativa, no como lo primero |
+| C7 | `T_CONSTANCIA.diasBajoElMinimo` (`textosDeProgreso.ts`) | «Varios días de la semana pasada quedaron por debajo del mínimo de seguridad. Si fue porque no lo apuntaste todo, no pasa nada. Si de verdad comiste tan poco, vuelve a tu plan: comer menos no acelera nada. Y si te cuesta, coméntalo con un profesional.» | El día puede quedar bajo por un registro incompleto: afirmar «comer tan poco» sin saberlo es falso y suena a reproche (regla del punto 5 del apartado 23) |
+
+Recomendado, no exigido: en `RESPALDO_PREPARADO['me-encuentro-mal:nuria']`, «Come lo que te entre y bebe agua a menudo» en vez de «y bebe» (se entiende mejor).
+
+### Aprobados sin cambios
+
+| Elemento | Veredicto | Nota |
+|---|---|---|
+| `reajusteSinDatos`, `reajusteNoPosible` | Aprobado | No dicen comer más ni menos; lo pendiente se queda como en el plan |
+| `TEXTO_HUEVO_POR_ENCIMA` (D10) | Aprobado | Lo presenta como variedad, no como límite de salud, que es lo que respalda el apartado 20. La cifra (2) sale del motor |
+| `planSinGuardar`, `planRevisado`, `planNuevoPorPerfil` | Aprobado | Sin contenido de salud; `planRevisado` dice lo que pasa |
+| `respuestaMolestia`, `respuestaDolor`, `dolorApuntadoTitulo`, `dolorApuntadoTexto` | Aprobado | Parar y derivar a médico o fisioterapeuta; no proponen ejercicios «para arreglarlo» (punto 3 del apartado 23). El aviso de dolor apuntado se enseña como aviso de seguridad |
+| `motivoDelAjuste`, rama `suave` | Aprobado | Las cifras son las de `AJUSTE` del motor |
+| `motivoDeNivel` | Aprobado | Con molestia en la prueba, plan prudente y «que te la miren» |
+| `pruebaNuncaAlFallo` («Ninguna prueba es a tope…») | Aprobado | Coincide con el protocolo: 1 o 3 repeticiones en reserva, topes de 30 repeticiones, 90 o 45 segundos y 20 minutos (`prueba.ts`) |
+| `pruebaDuracion` («Unos 25 min…») | Aceptable con matices | No es una cifra de salud y no la calcula el motor: es una estimación del diseño. «Unos» basta. Que QA la contraste con una prueba real |
+| `queEsElMargen`, `cuandoParar`, `topesBarra` | Aprobado | Ya vistos (TE3, apartado 21) |
+| `RESPALDO_PREPARADO` (las dos respuestas) | Aprobado | Enfermo: no recortar, y médico con fiebre alta, varios días o medicación. Molestia: cambiar el ejercicio y, si dura, que lo miren |
+| `textosDeFoto.ts` (resto) | Aprobado | «Aproximado», `explicacion` y `revisar` cumplen IA7 y R4. `TEXTO_BAJO_LA_FOTO` se enseña siempre bajo la propuesta |
+| `textosDePerfil.ts`: `AVISO`, `SALUD` | Aprobado | No hacen afirmaciones de salud. El texto del aviso de salud es el ya aprobado (apartados 16 y 19) |
+| `T_DIA.bajoElMinimo` | Aprobado | No quitar nada y comer algo más: lo que pide IA7 |
+| `textoDelMotivo` (ritmo por encima al perder y al ganar músculo, ritmo recuperado, objetivo alcanzado) | Aprobado | Describe lo que hace el motor del apartado 22 sin prometer resultados. `textoDelRitmoEsperado` dice que es una estimación |
+| `variosDiasSinCumplir` | Aprobado | Sin reproche |
+| `T_HOY.planDeMantener`, `diaSaltadoExplica`, `diaSaltadoActivo` | Aprobado | |
+| `plan-de-mantener-hasta-pesarse` del motor (provisional) | Aprobado como definitivo | «Hace tiempo que no te pesas. Hasta que lo hagas, te enseñamos tu plan para mantenerte.» Puede pasar a origen `revisor` |
+
+### Las decisiones tomadas sin el revisor
+
+| N.º | Decisión | Veredicto | Motivo |
+|---|---|---|---|
+| 1 | «≤5 h» se guarda como 5 y el motor da «reducir» | **Aceptable con matices; condición C4** | Lo único leído es que la falta de sueño empieza en 6 horas o menos (Craven 2022, apartado 21); el corte de «suave» por debajo de 5 es criterio propio, así que ninguna fuente obliga a «suave». Pero el selector no distingue 5 horas de 3. Con C4 el usuario tiene la salida a la vista, y con energía 1 el motor ya da «suave». Recomendado para más adelante: partir la opción en «≤4» y «5» |
+| 2 | Margen 0 / 1 / 3 | **Aprobado** | Se guarda el menor de cada opción: retrasa la subida de carga (`progresion.ts` exige llegar al margen previsto) y rebaja el máximo estimado. Es el lado prudente |
+| 3 | Ejercicio saltado no cuenta; sesión sin series se descarta | **Aprobado** | Un ejercicio que se dejó a medias (a menudo por una molestia) no debe mover la carga ni hacia arriba ni hacia abajo. Sin series no hay dato. No se ha comprobado en el código cómo llega el registro a `sugerirCarga`: lo aprobado es la regla |
+| 4 | Sin pesajes en 28 días perdiendo (o sin pesajes ni fecha de inicio): «Tu plan para mantenerte» con el aviso en Hoy | **Aprobado** | Es P7. El caso sin fecha de inicio cae del lado prudente. El aviso en Hoy basta **siempre que** Dieta use el mismo plan que rige (los menús no pueden seguir en déficit mientras Hoy dice mantener): `dietaDePerfil.ts` y `planGuardado.ts` usan `planQueRige`, pero no se ha ejecutado; que QA lo confirme con un caso |
+| 5 | IA, decisiones 13 a 20 de `docs/ia.md` | **Aprobado** | 13: buscar la crisis en toda la ventana es más prudente que lo pedido. 14: se quita la expresión, no el mensaje («cortarme el pelo y cortarme las venas» sigue saltando; hay prueba). 15: «gota» era solo una recomendación (R1) y con contexto evita «una gota de aceite». 16: «me lo provoco» y el falso positivo con «me provocó agujetas» caen del lado prudente. 17 a 20: conformes con IA1, IA3 e IA4. Comprobado por lectura de `seguridad.ts` y de los nombres de sus pruebas, sin ejecutarlas |
+
+### Dónde la evidencia es débil y la app debe decirlo
+
+- El ajuste por sueño y energía no tiene cifras publicadas detrás: es criterio propio, siempre a la baja. Por eso el usuario puede mantener la sesión original o cambiarla por un paseo.
+- Los alérgenos de un producto escaneado y lo que la IA ve en una foto no son fiables para decidir si algo se puede comer. La app solo puede avisar; nunca dar por seguro (C2, C2 bis, C5).
+- La frontera entre agujetas, molestia y dolor la marca el propio usuario. Los tres textos acaban en lo mismo si dura: que lo vea un profesional.

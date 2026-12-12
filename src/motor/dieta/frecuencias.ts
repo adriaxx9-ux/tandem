@@ -4,13 +4,30 @@
  *
  * A diferencia de las reglas de variedad de generador.ts (criterio propio, que ceden antes
  * que dejar al usuario sin plan), los límites «duros» de aquí no se relajan nunca: si no
- * caben, ese alimento no se propone. Fuentes y cifras en docs/referencias.md, apartado 17.
+ * caben, ese alimento no se propone. Los «blandos» ceden, pero solo hasta su techo, que
+ * tampoco se relaja. Fuentes y cifras en docs/referencias.md, apartados 17 y 20.
  */
 import type { GrupoDeProteina } from './fichas';
 import type { Componente, Contexto, DiaDeDieta } from './tipos';
 
 /** Días seguidos que cuentan para un límite: cualquier tramo de 7 días del plan. */
 export const DIAS_DE_LA_VENTANA = 7;
+
+/**
+ * R3. Platos de huevo recomendados, como mucho, en 7 días seguidos. Blando: cede si no queda
+ * otra proteína para el hueco. No es un límite de salud demostrado (la AESAN admite hasta 4
+ * huevos por semana; docs/referencias.md, apartado 17).
+ */
+export const PLATOS_DE_HUEVO_RECOMENDADOS_EN_7_DIAS = 2;
+
+/**
+ * D10. Techo del huevo como plato: como mucho 7 platos en 7 días seguidos (uno al día de
+ * media). No cede nunca: si con él no hay plan, no hay plan («faltan alimentos»), porque un
+ * menú de 14 platos de huevo por semana es una dieta extrema (regla 9 de CLAUDE.md). Es una
+ * cifra de prudencia del revisor científico, sin fuente de daño leída: no debe presentarse
+ * como límite de salud demostrado (docs/referencias.md, apartado 20, D10).
+ */
+export const MAXIMO_DE_PLATOS_DE_HUEVO_EN_7_DIAS = 7;
 
 export type ClaveDeLimite = 'carne-roja' | 'fiambre-y-ahumado' | 'atun-y-bonito' | 'huevo-de-plato';
 
@@ -29,6 +46,11 @@ export interface LimiteDeFrecuencia {
    * que quede otra opción para ese hueco, pero cede antes que dejar al usuario sin plan.
    */
   blando?: boolean;
+  /**
+   * Solo en los blandos: veces que no se superan nunca en 7 días seguidos, aunque `maxVeces`
+   * haya cedido. Sin techo, un límite blando cede sin fin.
+   */
+  techoVeces?: number;
 }
 
 export const LIMITES_DE_FRECUENCIA: readonly LimiteDeFrecuencia[] = [
@@ -38,9 +60,24 @@ export const LIMITES_DE_FRECUENCIA: readonly LimiteDeFrecuencia[] = [
   { clave: 'fiambre-y-ahumado', prefijos: ['pavo-fiambre', 'jamon-cocido', 'salmon-ahumado'], maxVeces: 1 },
   // R4. Atún y bonito (mercurio), entre plato y complemento: cifra de prudencia del revisor, sin fuente leída.
   { clave: 'atun-y-bonito', prefijos: ['atun-', 'bonito-'], maxVeces: 3 },
-  // R3. Huevo como plato: la AESAN admite hasta 4 huevos por semana; no es un límite de salud demostrado.
-  { clave: 'huevo-de-plato', prefijos: ['huevo-crudo'], contextos: ['principal'], maxVeces: 2, blando: true },
+  // R3 y D10. Huevo como plato: 2 veces recomendadas (blando) y 7 como techo que no cede.
+  {
+    clave: 'huevo-de-plato',
+    prefijos: ['huevo-crudo'],
+    contextos: ['principal'],
+    maxVeces: PLATOS_DE_HUEVO_RECOMENDADOS_EN_7_DIAS,
+    blando: true,
+    techoVeces: MAXIMO_DE_PLATOS_DE_HUEVO_EN_7_DIAS,
+  },
 ];
+
+/**
+ * Veces que un límite no deja superar nunca en 7 días seguidos: `maxVeces` en los duros y
+ * el techo en los blandos (sin techo, ninguna).
+ */
+export function vecesQueNoCeden(limite: LimiteDeFrecuencia): number {
+  return limite.blando ? (limite.techoVeces ?? Number.POSITIVE_INFINITY) : limite.maxVeces;
+}
 
 export function cuentaPara(limite: LimiteDeFrecuencia, c: Pick<Componente, 'alimentoId' | 'contexto'>): boolean {
   return (
@@ -80,7 +117,8 @@ const EPSILON = 1e-6;
 /**
  * Tramos de 7 días seguidos que se salen de algún límite, en una lista de días con índices
  * consecutivos o no (se agrupan por su `indice`). Con `soloAlrededorDe`, solo los tramos
- * que contienen ese día. Los blandos solo se miran si se pide.
+ * que contienen ese día. De los blandos se mira siempre su techo (D10); lo recomendado, que
+ * puede ceder, solo si se pide con `incluirBlandos`.
  */
 export function problemasDeFrecuencia(
   dias: readonly DiaDeDieta[],
@@ -101,10 +139,10 @@ export function problemasDeFrecuencia(
     const tramo: DiaDeDieta[] = [];
     for (let i = inicio; i < inicio + DIAS_DE_LA_VENTANA; i++) tramo.push(...(porIndice.get(i) ?? []));
     for (const limite of LIMITES_DE_FRECUENCIA) {
-      if (limite.blando && !opciones.incluirBlandos) continue;
       const uso = usoEnDias(limite, tramo);
-      if (uso.veces > limite.maxVeces) {
-        problemas.push(`días ${inicio + 1}-${inicio + DIAS_DE_LA_VENTANA}: ${limite.clave} ${uso.veces} veces (máximo ${limite.maxVeces})`);
+      const maxVeces = limite.blando && !opciones.incluirBlandos ? vecesQueNoCeden(limite) : limite.maxVeces;
+      if (uso.veces > maxVeces) {
+        problemas.push(`días ${inicio + 1}-${inicio + DIAS_DE_LA_VENTANA}: ${limite.clave} ${uso.veces} veces (máximo ${maxVeces})`);
       }
       if (limite.maxGramos !== undefined && uso.gramos > limite.maxGramos + EPSILON) {
         problemas.push(`días ${inicio + 1}-${inicio + DIAS_DE_LA_VENTANA}: ${limite.clave} ${uso.gramos} g (máximo ${limite.maxGramos} g)`);

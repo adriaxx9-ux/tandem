@@ -14,6 +14,7 @@ export {
   protocoloDePrueba,
   valorarPrueba,
   CANDIDATOS_DE_PRUEBA,
+  CUANDO_PARAR_EN_LA_PRUEBA,
   MOVILIDAD,
   PRUEBAS_DE_MOVILIDAD,
   type ProtocoloDePrueba,

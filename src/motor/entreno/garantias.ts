@@ -8,6 +8,7 @@ import { prescribir, rangosDelContexto } from './generador';
 import { EXCLUIDOS_POR_DATOS, EXCLUIDOS_POR_RIESGO, PROHIBIDOS_EN_PRUDENTE, SOLO_CON_EXPERIENCIA } from './limitaciones';
 import {
   DIAS_DE_FUERZA_MAXIMOS,
+  EJERCICIOS_DE_SESION_INCOMPLETA,
   RIR_CARGA_PROVISIONAL,
   RIR_MINIMO_COMPUESTO,
   SEMANA_DE_DESCARGA,
@@ -16,7 +17,7 @@ import {
 } from './prescripcion';
 import { minutosDeSesion } from './tiempos';
 import { volumenDe } from './volumen';
-import { GRUPOS, GRUPOS_CON_OBJETIVO, type SemanaDeEntreno } from './tipos';
+import { GRUPOS, GRUPOS_CON_OBJETIVO, MUSCULOS_DE_GRUPO, type SemanaDeEntreno } from './tipos';
 
 const EPSILON = 1e-6;
 /** Nunca se programa una serie al fallo. */
@@ -95,6 +96,41 @@ export function problemasDeLaSemana(ctx: ContextoDeEntreno, semana: SemanaDeEntr
       const avisado = semana.avisos.some((a) => a.tipo === 'volumen-bajo' && a.grupo === g);
       if (volumen[g] < rangos[g].min - EPSILON && !avisado) problemas.push(`${g}: ${volumen[g]} series por debajo del mínimo sin aviso`);
     }
+  }
+  problemas.push(...problemasDePlanIncompleto(ctx, semana));
+  return problemas;
+}
+
+/**
+ * E15 del revisor: si alguna sesión de fuerza tiene `EJERCICIOS_DE_SESION_INCOMPLETA` ejercicios
+ * o menos, la semana lleva el aviso de plan incompleto, y lo que dice el aviso es cierto: el
+ * número de ejercicios es el de la sesión más corta, ningún grupo que nombra tiene un ejercicio
+ * en la semana y la marca de bandas y mancuernas cuadra con el material.
+ */
+function problemasDePlanIncompleto(ctx: ContextoDeEntreno, semana: SemanaDeEntreno): string[] {
+  const problemas: string[] = [];
+  const fuerza = semana.sesiones.filter((s) => s.tipo !== 'cardio' && s.tipo !== 'descanso');
+  const menor = Math.min(...fuerza.map((s) => s.ejercicios.length));
+  const avisos = semana.avisos.filter((a) => a.tipo === 'plan-incompleto');
+  const hayCortas = fuerza.length > 0 && menor <= EJERCICIOS_DE_SESION_INCOMPLETA;
+  if (avisos.length > 1) problemas.push('aviso de plan incompleto repetido');
+  const aviso = avisos[0];
+  if (!hayCortas) {
+    if (aviso !== undefined) problemas.push('aviso de plan incompleto sin ninguna sesión corta');
+    return problemas;
+  }
+  if (aviso === undefined) {
+    problemas.push(`hay sesiones de fuerza de ${menor} ejercicios sin el aviso de plan incompleto`);
+    return problemas;
+  }
+  if (aviso.ejercicios !== menor) problemas.push(`plan incompleto: dice ${aviso.ejercicios} ejercicios y la sesión más corta tiene ${menor}`);
+  const sinBandasNiMancuernas = !ctx.material.includes('bandas') && !ctx.material.includes('mancuernas');
+  if (aviso.sinBandasNiMancuernas !== sinBandasNiMancuernas) problemas.push('plan incompleto: la marca de bandas y mancuernas no cuadra con el material');
+  for (const g of aviso.grupos) {
+    const conEjercicio = fuerza.some((s) =>
+      s.ejercicios.some((e) => ctx.porId.get(e.ejercicioId)?.musculosPrincipales.some((m) => MUSCULOS_DE_GRUPO[g].includes(m)) ?? false),
+    );
+    if (!GRUPOS_CON_OBJETIVO.includes(g) || conEjercicio) problemas.push(`plan incompleto: ${g} sí tiene ejercicio en la semana`);
   }
   return problemas;
 }

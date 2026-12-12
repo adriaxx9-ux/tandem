@@ -1,0 +1,119 @@
+/* Secciones de Perfil: IA, Salud, borrar, apariencia y aviso. Solo tokens de tokens.css. */
+
+.ajustes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-16);
+  margin-block-start: var(--esp-12);
+}
+
+.ajustes__grupo,
+.ajustes__textos,
+.ajustes__formulario,
+.ajustes__acciones {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-8);
+  min-inline-size: 0;
+}
+
+.ajustes__opciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-8);
+}
+
+.ajustes__fila {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--esp-8);
+}
+
+.ajustes__rotulo {
+  font: var(--tipo-secundario);
+  color: var(--color-texto-2);
+}
+
+.ajustes__valor {
+  font: var(--tipo-secundario-fuerte);
+  color: var(--color-texto);
+  overflow-wrap: anywhere;
+}
+
+.ajustes__nota,
+.ajustes__recomendacion {
+  font: var(--tipo-secundario);
+  color: var(--color-texto-2);
+}
+
+.ajustes__recomendacion {
+  padding: var(--esp-12);
+  border-radius: var(--radio-m);
+  background: var(--color-neutro-tenue);
+  color: var(--color-texto);
+}
+
+.ajustes__problema {
+  padding: var(--esp-12);
+  border-radius: var(--radio-m);
+  background: var(--color-peligro-tenue);
+  font: var(--tipo-secundario);
+  color: var(--color-texto);
+}
+
+.ajustes__correcto {
+  font: var(--tipo-secundario-fuerte);
+  color: var(--color-texto);
+}
+
+/* Guía desplegable: el resumen es un objetivo táctil de 44 px. */
+.ajustes__guia {
+  border-radius: var(--radio-m);
+  background: var(--color-superficie-2);
+}
+
+.ajustes__guia-titulo {
+  display: flex;
+  align-items: center;
+  min-block-size: var(--toque-min);
+  padding-inline: var(--esp-12);
+  font: var(--tipo-secundario-fuerte);
+  color: var(--color-texto);
+  cursor: pointer;
+}
+
+.ajustes__guia-titulo:focus-visible {
+  outline: var(--grosor-contorno) solid var(--color-foco);
+  outline-offset: var(--grosor-contorno);
+}
+
+.ajustes__pasos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-8);
+  margin: 0;
+  padding-block: 0 var(--esp-12);
+  padding-inline: calc(var(--esp-12) + var(--esp-16)) var(--esp-12);
+  font: var(--tipo-secundario);
+  color: var(--color-texto);
+  overflow-wrap: anywhere;
+}
+
+/* Hojas de confirmación y lectura de Perfil. */
+.ajustes__hoja {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-12);
+}
+
+.ajustes__hoja-texto {
+  font: var(--tipo-cuerpo);
+  color: var(--color-texto-2);
+}
+
+.ajustes__hoja-detalle {
+  font: var(--tipo-secundario);
+  color: var(--color-texto-2);
+}

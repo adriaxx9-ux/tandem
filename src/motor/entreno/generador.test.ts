@@ -4,15 +4,17 @@ import { crearCatalogo } from '../../datos/ejercicios/base';
 import { crearAzar } from '../dieta/azar';
 import { prepararEntreno, type ContextoDeEntreno } from './contexto';
 import { problemasDeLaSemana } from './garantias';
-import { elegirDiasDeFuerza, generarSemana } from './generador';
+import { CON_ALTERNATIVA_GUIADA_EN_PRUDENTE, elegirDiasDeFuerza, generarSemana } from './generador';
 import { PROHIBIDOS_EN_PRUDENTE, SOLO_CON_EXPERIENCIA, afectaA, interpretarLimitaciones } from './limitaciones';
 import { interpretarMaterial, sePuedeHacer } from './material';
-import { DIAS_DE_FUERZA_MAXIMOS, TOPE_DE_SUBIDA, VOLUMEN_SEMANAL } from './prescripcion';
+import { HUECOS } from './plantillas';
+import { DIAS_DE_FUERZA_MAXIMOS, EJERCICIOS_DE_SESION_INCOMPLETA, TOPE_DE_SUBIDA, VOLUMEN_SEMANAL } from './prescripcion';
 import { minutosDeSesion } from './tiempos';
 import {
   DIAS,
   GRUPOS,
   type Dia,
+  type GrupoMuscular,
   type Lugar,
   type Nivel,
   type PersonaDeEntreno,
@@ -230,6 +232,238 @@ describe('garantías en muchos perfiles y semillas', () => {
         for (const ses of s.sesiones) if (ses.tipo !== 'cardio') expect(ses.ejercicios.length, ses.dia).toBeGreaterThan(0);
       }
     }
+  });
+});
+
+/* --- Perfiles habituales, todos (no al azar): los que midió el revisor en su segunda pasada --- */
+
+const SITIOS_HABITUALES: { nombre: string; lugar: Lugar; material: string[] }[] = [
+  { nombre: 'gimnasio', lugar: 'gimnasio', material: [] },
+  { nombre: 'mancuernas', lugar: 'casa', material: ['mancuernas'] },
+  { nombre: 'bandas', lugar: 'casa', material: ['bandas elásticas'] },
+  { nombre: 'mancuernas, banco y bandas', lugar: 'casa', material: ['mancuernas', 'banco', 'bandas elásticas'] },
+  { nombre: 'casa sin material', lugar: 'casa', material: [] },
+  { nombre: 'aire libre sin material', lugar: 'aire-libre', material: [] },
+  { nombre: 'dominadas y paralelas', lugar: 'aire-libre', material: ['barra de dominadas', 'paralelas'] },
+];
+/** Con estos sitios no hay excusa de material: ninguna sesión puede quedarse en 2 ejercicios. */
+const SITIOS_CON_MATERIAL_SUFICIENTE: readonly string[] = ['gimnasio', 'mancuernas', 'bandas', 'mancuernas, banco y bandas'];
+const LIMITACIONES_HABITUALES: string[][] = [
+  [],
+  ['Rodilla'],
+  ['Tobillo'],
+  ['Cadera'],
+  ['Zona lumbar'],
+  ['Hombro'],
+  ['Codo'],
+  ['Muñeca'],
+  ['Cuello'],
+  ['Cadera', 'Rodilla'],
+  ['Rodilla', 'Tobillo'],
+  ['Hombro', 'Codo'],
+  ['Zona lumbar', 'Cuello'],
+  ['Muñeca', 'Hombro'],
+];
+const PERSONAS_HABITUALES: PersonaDeEntreno[] = [
+  { edad: 30, pesoKg: 75, saludDelicada: false, requiereProfesional: false },
+  { edad: 50, pesoKg: 85, saludDelicada: true, requiereProfesional: false },
+  { edad: 70, pesoKg: 70, saludDelicada: false, requiereProfesional: false },
+];
+const REPARTOS_HABITUALES: Dia[][] = [
+  ['lun', 'jue'],
+  ['lun', 'mie', 'vie'],
+  ['lun', 'mar', 'jue', 'vie'],
+];
+
+const esDeFuerza = (s: SemanaDeEntreno['sesiones'][number]): boolean => s.tipo !== 'cardio' && s.tipo !== 'descanso';
+const sesionMasCorta = (s: SemanaDeEntreno): number => Math.min(...s.sesiones.filter(esDeFuerza).map((x) => x.ejercicios.length));
+const planIncompleto = (s: SemanaDeEntreno) => s.avisos.filter((a) => a.tipo === 'plan-incompleto');
+
+describe('plan incompleto (E15) y reparto con huecos vacíos (punto 9 del revisor)', () => {
+  it('en los perfiles variados: hay aviso si y solo si alguna sesión de fuerza tiene 2 ejercicios o menos, y dice cuántos', () => {
+    let conAviso = 0;
+    let sinAviso = 0;
+    for (const caso of CASOS) {
+      const r = prepararEntreno({ catalogo, ...caso });
+      if (!r.ok) continue;
+      for (const bloque of [0, 1, 2, 3]) {
+        const s = semana(r.contexto, 3, bloque);
+        const avisos = planIncompleto(s);
+        const menor = sesionMasCorta(s);
+        if (menor <= EJERCICIOS_DE_SESION_INCOMPLETA) {
+          conAviso++;
+          expect(avisos.length).toBe(1);
+          expect(avisos[0]).toMatchObject({ ejercicios: menor });
+        } else {
+          sinAviso++;
+          expect(avisos).toEqual([]);
+        }
+      }
+    }
+    expect(conAviso).toBeGreaterThan(10);
+    expect(sinAviso).toBeGreaterThan(100);
+  });
+
+  it('el aviso nombra los grupos sin ningún ejercicio y si faltan bandas y mancuernas', () => {
+    const ctx = contexto({ lugar: 'casa', material: [], limitaciones: ['rodilla'] });
+    const s = semana(ctx);
+    const aviso = planIncompleto(s)[0];
+    if (aviso?.tipo !== 'plan-incompleto') throw new Error('sin aviso de plan incompleto');
+    expect(aviso.ejercicios).toBe(sesionMasCorta(s));
+    expect(aviso.ejercicios).toBeLessThanOrEqual(EJERCICIOS_DE_SESION_INCOMPLETA);
+    expect(aviso.sinBandasNiMancuernas).toBe(true);
+    expect(aviso.grupos.length).toBeGreaterThan(0);
+    for (const g of aviso.grupos) {
+      // Ningún ejercicio de la semana tiene ese grupo como principal: sus series son, como mucho, de secundario.
+      expect(Number.isInteger(s.volumen[g] * 2), g).toBe(true);
+      expect(s.avisos.some((a) => a.tipo === 'volumen-bajo' && a.grupo === g) || s.rangos[g].min === 0, g).toBe(true);
+    }
+    // Con bandas la marca cambia; con el gimnasio entero no hay aviso.
+    const conBandas = contexto({ lugar: 'casa', material: ['bandas elásticas'], limitaciones: ['rodilla'] });
+    for (const a of planIncompleto(semana(conBandas))) if (a.tipo === 'plan-incompleto') expect(a.sinBandasNiMancuernas).toBe(false);
+    expect(planIncompleto(semana(contexto()))).toEqual([]);
+  });
+
+  it('si las sesiones quedan cortas por los minutos, el aviso no nombra grupos aunque falten ejercicios para alguno', () => {
+    // En 15 minutos solo cabe un ejercicio, también en el gimnasio: la causa es el tiempo.
+    for (const preferencias of [{}, { lugar: 'casa' as const, material: [], limitaciones: ['rodilla'] }]) {
+      const ctx = contexto({ ...preferencias, minutosPorSesion: 15 });
+      const s = semana(ctx);
+      expect(problemasDeLaSemana(ctx, s)).toEqual([]);
+      expect(planIncompleto(s)).toEqual([expect.objectContaining({ grupos: [], ejercicios: sesionMasCorta(s) })]);
+      expect(sesionMasCorta(s)).toBeLessThanOrEqual(EJERCICIOS_DE_SESION_INCOMPLETA);
+    }
+  });
+
+  it('el comprobador detecta una semana corta sin aviso, un aviso de más y un aviso que no dice la verdad', () => {
+    const ctx = contexto({ lugar: 'casa', material: [], limitaciones: ['rodilla'] });
+    const corta = semana(ctx);
+    expect(problemasDeLaSemana(ctx, corta)).toEqual([]);
+    const aviso = planIncompleto(corta)[0];
+    if (aviso?.tipo !== 'plan-incompleto') throw new Error('sin aviso de plan incompleto');
+    const sinEl = corta.avisos.filter((a) => a.tipo !== 'plan-incompleto');
+    expect(problemasDeLaSemana(ctx, { ...corta, avisos: sinEl }).join(' ')).toMatch(/sin el aviso de plan incompleto/);
+    expect(problemasDeLaSemana(ctx, { ...corta, avisos: [...sinEl, { ...aviso, ejercicios: aviso.ejercicios + 1 }] }).join(' ')).toMatch(/plan incompleto: dice/);
+    expect(problemasDeLaSemana(ctx, { ...corta, avisos: [...sinEl, { ...aviso, sinBandasNiMancuernas: false }] }).join(' ')).toMatch(/bandas y mancuernas/);
+    expect(problemasDeLaSemana(ctx, { ...corta, avisos: [...sinEl, { ...aviso, grupos: [...aviso.grupos, 'pecho'] }] }).join(' ')).toMatch(/pecho sí tiene ejercicio/);
+    const gimnasio = contexto();
+    const completa = semana(gimnasio);
+    expect(problemasDeLaSemana(gimnasio, { ...completa, avisos: [...completa.avisos, aviso] }).join(' ')).toMatch(/sin ninguna sesión corta/);
+  });
+
+  it('mancuernas, banco y bandas con cadera y rodilla limitadas: ninguna sesión de 2 ejercicios, y la sesión B lleva brazos y hombros', () => {
+    // El caso del punto 9: antes, la sesión B se quedaba en press y plancha (21 minutos) porque
+    // sus huecos de brazos y hombros se abrían según su puesto en la plantilla, detrás de los
+    // de las sesiones A, que ya habían llevado esos grupos a su objetivo.
+    for (const experiencia of NIVELES_) {
+      for (const persona of PERSONAS_HABITUALES) {
+        const ctx = contexto({ experiencia, lugar: 'casa', material: ['mancuernas', 'banco', 'bandas elásticas'], limitaciones: ['Cadera', 'Rodilla'] }, persona);
+        for (const semilla of [20260105, 3, 17]) {
+          const s = semana(ctx, semilla);
+          expect(problemasDeLaSemana(ctx, s)).toEqual([]);
+          expect(sesionMasCorta(s), `${experiencia} ${persona.edad} ${semilla}`).toBeGreaterThan(EJERCICIOS_DE_SESION_INCOMPLETA);
+          expect(planIncompleto(s)).toEqual([]);
+          const b = s.sesiones.find((x) => x.variante === 'B');
+          if (b === undefined) throw new Error('sin sesión B');
+          const grupos = new Set(b.ejercicios.map((e) => HUECOS[e.hueco]?.grupo));
+          expect(['hombros', 'triceps', 'biceps'].some((g) => grupos.has(g as GrupoMuscular)), `${experiencia} ${persona.edad} ${semilla}`).toBe(true);
+        }
+      }
+    }
+  });
+
+  it('2646 perfiles habituales: con gimnasio, mancuernas o bandas ninguna sesión se queda en 2 ejercicios; las cortas son por falta de material y llevan aviso', () => {
+    let total = 0;
+    let cortos = 0;
+    const sitiosConCortos = new Set<string>();
+    for (const experiencia of NIVELES_) {
+      for (const sitio of SITIOS_HABITUALES) {
+        for (const limitaciones of LIMITACIONES_HABITUALES) {
+          for (const persona of PERSONAS_HABITUALES) {
+            for (const dias of REPARTOS_HABITUALES) {
+              total++;
+              const etiqueta = `${experiencia}, ${sitio.nombre}, ${limitaciones.join('+')}, ${persona.edad}, ${dias.join(',')}`;
+              const ctx = contexto({ experiencia, dias, lugar: sitio.lugar, material: sitio.material, limitaciones }, persona);
+              const s = semana(ctx, 20260105);
+              expect(problemasDeLaSemana(ctx, s), etiqueta).toEqual([]);
+              const menor = sesionMasCorta(s);
+              expect(menor, etiqueta).toBeGreaterThan(0);
+              if (menor > EJERCICIOS_DE_SESION_INCOMPLETA) continue;
+              cortos++;
+              sitiosConCortos.add(sitio.nombre);
+              expect(SITIOS_CON_MATERIAL_SUFICIENTE, etiqueta).not.toContain(sitio.nombre);
+              const aviso = planIncompleto(s)[0];
+              expect(aviso, etiqueta).toMatchObject({ ejercicios: menor, sinBandasNiMancuernas: true });
+              // A 60 minutos lo que falta son ejercicios, no tiempo: el aviso nombra los grupos.
+              if (aviso?.tipo === 'plan-incompleto') expect(aviso.grupos.length, etiqueta).toBeGreaterThan(0);
+            }
+          }
+        }
+      }
+    }
+    expect(total).toBe(2646);
+    // Medido el 12 de diciembre de 2026: 571 (589 antes de arreglar el reparto). No se fija la
+    // cifra exacta para que añadir ejercicios a la base no rompa la prueba; solo puede bajar.
+    expect(cortos).toBeGreaterThan(0);
+    expect(cortos).toBeLessThanOrEqual(571);
+    expect([...sitiosConCortos].sort()).toEqual(['aire libre sin material', 'casa sin material', 'dominadas y paralelas']);
+  });
+});
+
+describe('modo prudente: máquinas y poleas antes que zancadas y peso muerto con mancuernas (RE11)', () => {
+  const idsDe = (s: SemanaDeEntreno): string[] => s.sesiones.flatMap((x) => x.ejercicios.map((e) => e.ejercicioId));
+  const SEMILLAS = Array.from({ length: 25 }, (_, i) => i + 1);
+
+  it('en el gimnasio, en modo prudente, no sale ninguno de los dos, y el plan cumple las garantías', () => {
+    const prudentes: [Partial<PreferenciasDeEntreno>, Partial<PersonaDeEntreno>][] = [
+      [{}, { edad: 70, saludDelicada: true }],
+      [{}, { edad: 70 }],
+      [{}, { saludDelicada: true }],
+      [{ limitaciones: ['algo raro'] }, {}],
+      [{ limitaciones: ['hombro'] }, {}],
+    ];
+    for (const [preferencias, persona] of prudentes) {
+      for (const experiencia of NIVELES_) {
+        for (const dias of REPARTOS_HABITUALES) {
+          const ctx = contexto({ ...preferencias, experiencia, dias }, persona);
+          expect(ctx.prudente).toBe(true);
+          for (const semilla of SEMILLAS) {
+            const s = semana(ctx, semilla, semilla % 4);
+            expect(problemasDeLaSemana(ctx, s)).toEqual([]);
+            for (const id of CON_ALTERNATIVA_GUIADA_EN_PRUDENTE) expect(idsDe(s), `${experiencia} ${dias.join(',')} ${semilla}`).not.toContain(id);
+            // El cambio no deja ejercicios repetidos ni sesiones más cortas.
+            for (const ses of s.sesiones) expect(new Set(ses.ejercicios.map((e) => e.ejercicioId)).size).toBe(ses.ejercicios.length);
+            expect(sesionMasCorta(s)).toBeGreaterThan(EJERCICIOS_DE_SESION_INCOMPLETA);
+          }
+        }
+      }
+    }
+  });
+
+  it('con la semana anterior se conserva el ejercicio guiado elegido', () => {
+    const ctx = contexto({}, { edad: 70, saludDelicada: true });
+    const primera = semana(ctx, 5, 0);
+    const segunda = semana(ctx, 99, 1, { anterior: primera });
+    expect(idsDe(segunda)).toEqual(idsDe(primera));
+  });
+
+  it('sin modo prudente, o sin máquinas ni poleas, no cambia nada: los dos siguen pudiendo salir', () => {
+    const vistosEn = (ctx: ContextoDeEntreno): Set<string> => {
+      const vistos = new Set<string>();
+      for (const semilla of SEMILLAS) {
+        const s = semana(ctx, semilla);
+        expect(problemasDeLaSemana(ctx, s)).toEqual([]);
+        for (const id of idsDe(s)) if (CON_ALTERNATIVA_GUIADA_EN_PRUDENTE.includes(id)) vistos.add(id);
+      }
+      return vistos;
+    };
+    // Gimnasio sin modo prudente.
+    expect(contexto().prudente).toBe(false);
+    expect(vistosEn(contexto()).size).toBeGreaterThan(0);
+    // Modo prudente en casa con mancuernas: no hay alternativa guiada.
+    const enCasa = contexto({ lugar: 'casa', material: ['mancuernas', 'banco'] }, { edad: 70 });
+    expect(enCasa.prudente).toBe(true);
+    expect(vistosEn(enCasa).size).toBeGreaterThan(0);
   });
 });
 

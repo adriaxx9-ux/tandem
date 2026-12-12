@@ -2,16 +2,29 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { cargarCatalogo, type CatalogoDeAlimentos } from '../../datos/alimentos/base';
 import type { Perfil } from '../../datos/perfil';
 import { PERFIL_DE_PRUEBA } from '../../datos/perfilDePrueba';
-import { problemasDelDia, problemasDelPlan } from '../../motor/dieta';
+import {
+  MAXIMO_DE_PLATOS_DE_HUEVO_EN_7_DIAS,
+  PLATOS_DE_HUEVO_RECOMENDADOS_EN_7_DIAS,
+  problemasDeFrecuencia,
+  problemasDelDia,
+  problemasDelPlan,
+  sustituirAlimento,
+  type DiaDeDieta,
+} from '../../motor/dieta';
 import {
   DIAS_DEL_PLAN,
+  LIMITES_DEL_PLAN_ENSENADO,
   LUNES_DE_REFERENCIA,
+  SE_ENSENAN_LIMITES_BLANDOS_CEDIDOS,
+  aguaDelDia,
   bloqueDeHoy,
   claveDeAlergia,
   diasDelPlan,
   dietaDePerfil,
   leerHueco,
+  limitesBlandosCedidos,
   otraComida,
+  reparosDelPlan,
   semillaDelBloque,
 } from './dietaDePerfil';
 
@@ -151,6 +164,122 @@ describe('sin plan', () => {
     const dos = dietaDePerfil(conComida({ alergias: ['LTP', 'látex'] }), HOY, catalogo, { alergiasConfirmadas: new Set([claveDeAlergia('LTP')]) });
     expect(dos).toEqual({ ok: false, causa: 'alergias-sin-reconocer', textos: ['látex'] });
   });
+
+  it('«polen», «polvo» y «nada» bloquean el plan como «LTP»: un trozo de palabra no las da por reconocidas (R8)', () => {
+    for (const texto of ['polen', 'polvo', 'nada', 'alergia al polen']) {
+      expect(dietaDePerfil(conComida({ alergias: [texto] }), HOY, catalogo), texto).toEqual({
+        ok: false,
+        causa: 'alergias-sin-reconocer',
+        textos: [texto],
+      });
+    }
+    // En una frase, solo bloquea la parte sin reconocer.
+    expect(dietaDePerfil(conComida({ alergias: ['kiwi y polen'] }), HOY, catalogo)).toEqual({
+      ok: false,
+      causa: 'alergias-sin-reconocer',
+      textos: ['polen'],
+    });
+    // Confirmado que no es un alimento, hay plan; y la polenta sigue fuera de los menús (quitar de más no hace daño).
+    const confirmada = dietaDePerfil(conComida({ alergias: ['polen'] }), HOY, catalogo, { alergiasConfirmadas: new Set([claveDeAlergia('polen')]) });
+    if (!confirmada.ok) throw new Error(`Sin plan: ${JSON.stringify(confirmada)}`);
+    expect(confirmada.alergias.confirmadas).toEqual(['polen']);
+    expect(confirmada.contexto.despensa.permitido(catalogo.porId('polenta-seca')!)).toBe(false);
+  });
+});
+
+describe('huevo como plato: condición del visto bueno y techo (docs/referencias.md, apartado 20, D10)', () => {
+  const huevosDePlato = (dias: readonly DiaDeDieta[]) =>
+    dias.map((d) => d.comidas.flatMap((c) => c.componentes).filter((c) => c.alimentoId === 'huevo-crudo' && c.contexto === 'principal').length);
+  /** El máximo de platos de huevo en 7 días seguidos, contado aquí, sin el motor. */
+  const maximoEn7 = (dias: readonly DiaDeDieta[]) => {
+    const porDia = huevosDePlato(dias);
+    return Math.max(...porDia.map((_, i) => porDia.slice(Math.max(0, i - 6), i + 1).reduce((s, n) => s + n, 0)));
+  };
+
+  it('quien solo tiene el huevo como proteína de plato no recibe menú: faltan alimentos', () => {
+    const soloHuevo: Partial<Perfil['comida']>[] = [
+      { dieta: 'vegetariana', noGustan: ['legumbres'] },
+      { dieta: 'vegetariana', alergias: ['legumbres'] },
+    ];
+    for (const comida of soloHuevo) {
+      const dieta = dietaDePerfil(conComida({ alergias: [], noGustan: [], ...comida }), HOY, catalogo);
+      if (dieta.ok || dieta.causa !== 'dieta') throw new Error(`Se esperaba sin dieta: ${JSON.stringify(dieta).slice(0, 200)}`);
+      expect(dieta.motivo).toBe('variedad-insuficiente');
+      expect(dieta.culpables).toEqual([]);
+      expect(dieta.hueco).toBeUndefined();
+    }
+  });
+
+  it('el plan del perfil de prueba no pasa de 2 platos de huevo en 7 días y se puede enseñar', () => {
+    const dieta = dietaDePerfil(PERFIL_DE_PRUEBA, HOY, catalogo);
+    if (!dieta.ok) throw new Error('Sin plan');
+    const dias = diasDelPlan(dieta.plan);
+    expect(maximoEn7(dias)).toBeLessThanOrEqual(2);
+    expect(reparosDelPlan(dieta.contexto, dias)).toBeNull();
+  });
+
+  it('un plan válido con 3 platos de huevo en 7 días se enseña, con el aviso de que el huevo sale más de lo recomendado', () => {
+    const dieta = dietaDePerfil(PERFIL_DE_PRUEBA, HOY, catalogo);
+    if (!dieta.ok) throw new Error('Sin plan');
+    // Se cambia por huevo la proteína de la comida o de la cena en días de la primera semana, con el
+    // motor y dejando ceder los límites blandos (como si el generador hubiera tenido que ceder), hasta juntar 3.
+    let dias = diasDelPlan(dieta.plan);
+    for (const d of dias.slice(0, 7)) {
+      if (maximoEn7(dias.slice(0, 7)) >= 3) break;
+      for (const [m, comida] of d.comidas.entries()) {
+        const c = comida.componentes.findIndex((x) => x.papel === 'proteina' && x.contexto === 'principal' && x.alimentoId !== 'huevo-crudo');
+        if (c < 0) continue;
+        const r = sustituirAlimento(dieta.contexto, d, { comida: m, componente: c, alimentoId: 'huevo-crudo' }, dias, { blandosCeden: true });
+        if (!r.ok) continue;
+        dias = dias.map((x) => (x.indice === d.indice ? r.dia : x));
+        break;
+      }
+    }
+    expect(maximoEn7(dias.slice(0, 7))).toBe(3);
+    // Pasa todas las garantías del motor (el techo es 7)…
+    expect(problemasDelPlan(dieta.contexto, dias)).toEqual([]);
+    // …y, con el aviso en pantalla (SE_ENSENAN_LIMITES_BLANDOS_CEDIDOS), se enseña: no es poca variedad.
+    expect(SE_ENSENAN_LIMITES_BLANDOS_CEDIDOS).toBe(true);
+    expect(reparosDelPlan(dieta.contexto, dias)).toBeNull();
+    expect(problemasDeFrecuencia(dias, LIMITES_DEL_PLAN_ENSENADO)).toEqual([]);
+    // El aviso D10 sale porque el límite blando ha cedido.
+    const cedidos = limitesBlandosCedidos(dias);
+    expect(cedidos.length).toBeGreaterThan(0);
+    for (const problema of cedidos) expect(problema).toContain('huevo-de-plato 3 veces (máximo 2)');
+    // El plan de partida no lo necesita.
+    expect(limitesBlandosCedidos(diasDelPlan(dieta.plan))).toEqual([]);
+  });
+
+  it('un plan que rompe una garantía del motor se señala como fallo, antes que la variedad', () => {
+    const dieta = dietaDePerfil(PERFIL_DE_PRUEBA, HOY, catalogo);
+    if (!dieta.ok) throw new Error('Sin plan');
+    const dias = diasDelPlan(dieta.plan);
+    const sinFruta = dias.map((d, i) => (i === 0 ? { ...d, comidas: d.comidas.map((c) => ({ ...c, componentes: c.componentes.filter((x) => x.papel !== 'fruta') })) } : d));
+    expect(reparosDelPlan(dieta.contexto, sinFruta)?.fallo).toBe('garantias');
+  });
+
+  it('pedir otra comida nunca pasa del techo de 7 platos de huevo, y si pasa de 2 lo dice el aviso D10', { timeout: 120_000 }, () => {
+    const dieta = dietaDePerfil(PERFIL_DE_PRUEBA, HOY, catalogo);
+    if (!dieta.ok) throw new Error('Sin plan');
+    const dias = diasDelPlan(dieta.plan);
+    let cambios = 0;
+    for (const d of dias) {
+      for (const [m, comida] of d.comidas.entries()) {
+        if (comida.momento !== 'comida' && comida.momento !== 'cena') continue;
+        for (let intento = 1; intento <= 4; intento++) {
+          const r = otraComida(dieta.contexto, dias, { dia: d.indice, comida: m }, dieta.plan.semilla, intento);
+          if (!r.ok) continue;
+          cambios++;
+          const nuevos = dias.map((x) => (x.indice === d.indice ? r.dia : x));
+          const maximo = maximoEn7(nuevos);
+          expect(maximo, `día ${d.indice}, comida ${m}, intento ${intento}`).toBeLessThanOrEqual(MAXIMO_DE_PLATOS_DE_HUEVO_EN_7_DIAS);
+          expect(limitesBlandosCedidos(nuevos).length > 0).toBe(maximo > PLATOS_DE_HUEVO_RECOMENDADOS_EN_7_DIAS);
+          expect(reparosDelPlan(dieta.contexto, nuevos)).toBeNull();
+        }
+      }
+    }
+    expect(cambios).toBeGreaterThan(100);
+  });
 });
 
 describe('alergias en el plan (D3)', () => {
@@ -197,5 +326,26 @@ describe('lectura del detalle del motor', () => {
     expect(leerHueco('otra cosa')).toBeUndefined();
     expect(leerHueco(undefined)).toBeUndefined();
     expect(leerHueco('cena: sin alimentos permitidos para queso (ligero)')).toBeUndefined();
+  });
+});
+
+describe('agua del día', () => {
+  const agua = { descansoMl: 2600, conEntrenoMl: 3100, diasDeEntreno: ['lun', 'mie', 'vie'] as const };
+
+  it('los días de entreno del perfil toca el objetivo con sesión; los demás, el de descanso', () => {
+    // El 28 de noviembre de 2026 es sábado; el 30, lunes; el 2 de diciembre, miércoles.
+    expect(aguaDelDia(agua, '2026-11-28')).toBe(2600);
+    expect(aguaDelDia(agua, '2026-11-30')).toBe(3100);
+    expect(aguaDelDia(agua, '2026-12-01')).toBe(2600);
+    expect(aguaDelDia(agua, '2026-12-02')).toBe(3100);
+    expect(aguaDelDia(agua, '2026-12-06')).toBe(2600);
+  });
+
+  it('las cifras de agua vienen del plan base del perfil', () => {
+    const dieta = dietaDePerfil(PERFIL_DE_PRUEBA, HOY, catalogo);
+    if (!dieta.ok) throw new Error('Sin plan');
+    expect(dieta.agua.descansoMl).toBeGreaterThan(0);
+    expect(dieta.agua.conEntrenoMl).toBeGreaterThanOrEqual(dieta.agua.descansoMl);
+    expect(dieta.agua.diasDeEntreno).toEqual(PERFIL_DE_PRUEBA.entreno.dias);
   });
 });

@@ -2,10 +2,19 @@
  * Textos de las pantallas de Dieta. Escritos por el frontend con la voz de
  * 04-voz-y-expertos.md: PENDIENTES de que los revise el redactor (y los que hablan de salud,
  * el revisor científico). Van juntos aquí para que se puedan revisar de una vez.
- * Los marcados T1 a T5 y D1/D3 responden a docs/referencias.md, apartado 17.
+ * Los marcados T1 a T5 y D1/D3 responden a docs/referencias.md, apartado 17; D10 y R8, al
+ * apartado 20; S4, al apartado 19.
  */
 import type { Dieta } from '../../datos/alimentos/tipos';
-import type { AlimentosQuitados, AvisoDeReajuste, Momento, MotivoSinDieta, Papel } from '../../motor/dieta';
+import {
+  MAXIMO_DE_PLATOS_DE_HUEVO_EN_7_DIAS,
+  PLATOS_DE_HUEVO_RECOMENDADOS_EN_7_DIAS,
+  type AlimentosQuitados,
+  type AvisoDeReajuste,
+  type Momento,
+  type MotivoSinDieta,
+  type Papel,
+} from '../../motor/dieta';
 import type { MotivoSinPlan } from '../../motor/plan';
 import type { Culpable, Hueco } from './dietaDePerfil';
 
@@ -59,8 +68,6 @@ export const TEXTOS = {
   cambiarComida: 'Cambiar comida',
   cambiarAlimento: 'Cambiar alimento',
   cambiada: 'Cambiada',
-  notaEnMemoria:
-    'En esta versión los cambios no se guardan: al cerrar o recargar la app vuelve el plan de partida.',
   compraTitulo: 'Lista de la compra',
   compraNota:
     'Los gramos son de la parte que se come, en crudo, en seco o escurrido. Compra algo más por la piel, los huesos o lo que se tira al limpiar.',
@@ -99,6 +106,149 @@ export const TEXTOS = {
   avisoCambioNoValido: 'Ese cambio no pasa las comprobaciones. No se ha aplicado',
 } as const;
 
+/*
+ * --- NUEVO (registro del día, agua, escáner y plan guardado) ---
+ * Todo lo de este bloque es nuevo y está PENDIENTE del redactor. Los marcados «SALUD» hablan
+ * de alergias o de cuánto comer: PENDIENTES también del revisor científico. Interfaz
+ * impersonal; las notas de Nuria, en primera persona y con tuteo (04-voz-y-expertos.md).
+ */
+export const TEXTOS_DEL_REGISTRO = {
+  // Resumen del día
+  quedanHoy: 'Quedan hoy',
+  quedaron: 'Quedaron',
+  porEncima: 'Por encima',
+  comido: 'Comido',
+  aproximado: 'Aproximado',
+  // Tarjeta de comida
+  pendiente: 'Pendiente',
+  hecha: 'Hecha',
+  conCambios: 'Con cambios',
+  fueraDelPlan: 'Fuera del plan',
+  saltada: 'Saltada',
+  reajustada: 'Reajustada',
+  editar: 'Editar',
+  // Botón fijo y hoja de registro
+  registrarComida: 'Registrar comida',
+  queComida: '¿Qué comida es?',
+  fueraDeLasComidas: 'Fuera de las comidas',
+  comoEnElPlan: 'Como en el plan',
+  partirDelPlan: 'Partir del plan',
+  laHeSaltado: 'La he saltado',
+  buscarAlimento: 'Buscar alimento',
+  escanearCodigo: 'Escanear código',
+  fotoDelPlato: 'Foto del plato',
+  buscarRotulo: 'Alimento',
+  buscarAyuda: 'Escribe su nombre. Salen primero los que ya escaneaste.',
+  sinResultados: 'No encuentro ese alimento. Prueba con otra palabra o escanea el envase.',
+  escaneado: 'Escaneado',
+  gramos: 'Gramos',
+  gramosAyuda: 'De la parte que se come',
+  anadir: 'Añadir',
+  estaComida: 'Esta comida',
+  bandejaVacia: 'Aún no has añadido nada.',
+  quitar: 'Quitar',
+  guardarComida: 'Guardar comida',
+  borrarRegistro: 'Borrar registro',
+  confirmarBorrado: '¿Borrar este registro? No se puede deshacer.',
+  borrar: 'Borrar',
+  cancelar: 'Cancelar',
+  yaRegistrada: 'Ya está registrada. Puedes corregirla o borrarla.',
+  extrasTitulo: 'Fuera de las comidas',
+  diaFuturo: 'Lo que comas este día se podrá registrar cuando llegue.',
+  vacioTitulo: 'Hoy no has registrado nada',
+  vacioTexto: 'Marca una comida del plan o añade lo que hayas tomado.',
+  // Errores de cantidad
+  errorGramos: {
+    vacia: 'Escribe los gramos. Por ejemplo, 150.',
+    'no-es-cifra': 'Solo cifras, con coma para los decimales.',
+    'fuera-de-rango': 'Tiene que ser más de 0 y hasta 3000 g. Repásalo.',
+  },
+  // Avisos breves (hasta 50 caracteres, sin punto final)
+  avisoRegistrada: 'Comida registrada',
+  avisoBorrada: 'Registro borrado',
+  avisoAgua: 'Agua añadida',
+  avisoNoGuardado: 'No se ha podido guardar. Prueba otra vez',
+  avisoCambioNoGuardado: 'El cambio no se ha guardado. Prueba otra vez',
+  // Agua
+  aguaTitulo: 'Agua',
+  aguaVaso: '+1 vaso · 250 ml',
+  aguaOtra: 'Otra cantidad',
+  aguaRotulo: 'Mililitros',
+  aguaAyuda: 'Un vaso son unos 250 ml; una botella pequeña, 500 ml',
+  aguaAnadir: 'Añadir agua',
+  aguaErrores: {
+    vacia: 'Escribe los mililitros. Por ejemplo, 330.',
+    'no-es-cifra': 'Solo cifras enteras, sin decimales.',
+    'fuera-de-rango': 'Tiene que ser de 1 a 3000 ml. Repásalo.',
+  },
+  aguaConEntreno: 'Día de entreno: el objetivo sube',
+  // Escáner (lo demás, en TEXTOS_DE_ESCANER de src/escaner)
+  escanerTitulo: 'Escanear código',
+  leerOtro: 'Leer otro código',
+  anadirAMano: 'Añadir a mano',
+  datosDelEnvase: 'Datos del envase, por 100 g',
+  nombreDelProducto: 'Nombre',
+  kcalPor100: 'Calorías (kcal)',
+  proteinaPor100: 'Proteína (g)',
+  grasaPor100: 'Grasa (g)',
+  carbohidratosPor100: 'Carbohidratos (g)',
+  errorEtiqueta: {
+    vacio: 'Falta este dato. Cópialo del envase.',
+    'no-es-cifra': 'Solo cifras, con coma para los decimales.',
+    'fuera-de-rango': 'Esa cifra no puede ser por 100 g. Repásala.',
+    'macros-de-mas': 'Proteína, grasa y carbohidratos suman más de 100 g. Repásalos.',
+  },
+  guardarProducto: 'Guardar producto',
+  productoNoGuardado: 'No se ha podido guardar el producto. Prueba otra vez.',
+  // Foto del plato
+  fotoAproximada: 'Lo que sale de la foto es aproximado: revisa los gramos antes de guardar.',
+  // Reajuste (nota de Nuria)
+  reajustePregunta: 'Lo que has registrado se aparta del plan. ¿Reajusto lo que queda del día?',
+  reajustar: 'Reajustar',
+  dejarloAsi: 'Dejarlo así',
+  // SALUD: sin reajuste, no se dice nada de comer más o menos.
+  reajusteSinDatos:
+    'Con productos escaneados o escritos a mano aún no sé reajustar el resto del día. Lo que queda se mantiene como estaba en el plan.',
+  reajusteNoPosible: 'Hoy no he podido reajustar lo que queda. Se mantiene como estaba en el plan.',
+  // Plan guardado
+  planNuevoPorPerfil: 'Tu perfil ha cambiado: el plan de estas cuatro semanas es nuevo.',
+  // NUEVO (para el redactor): el objetivo cambia por una revisión semanal aceptada (motivo
+  // 'plan-revisado' de planGuardado.ts). Redacción dada por el director de proyecto.
+  planRevisado: 'Tu objetivo diario ha cambiado con la revisión semanal. El menú se ha rehecho desde hoy.',
+  planSinGuardar:
+    'El plan no se ha podido guardar en el iPhone. Se enseña igual; si vuelve a pasar, mira si queda espacio libre.',
+  cambiosSinAplicar: 'Algún cambio que hiciste ya no encaja con el plan y no se enseña.',
+} as const;
+
+/** NUEVO. Etiqueta accesible del botón «Hecha» de una comida. */
+export function etiquetaDeHecha(momento: Momento): string {
+  return `Marcar ${MOMENTO_EN_FRASE[momento]} como hecha`;
+}
+
+/** NUEVO. Comida a la que va lo registrado, para el título de la bandeja. */
+export function nombreDelDestino(momento: Momento | null): string {
+  return momento === null ? TEXTOS_DEL_REGISTRO.fueraDeLasComidas : NOMBRE_DEL_MOMENTO[momento];
+}
+
+/**
+ * NUEVO. SALUD. Aviso cuando un alimento o producto choca con las alergias del perfil.
+ * Coincide por alérgeno declarado, por el nombre o por una palabra de grupo (como al quitar de los menús).
+ */
+export function textoDeAlergiaQueChoca(alergias: readonly string[]): string {
+  return `Ojo: puede chocar con tu alergia a ${lista(alergias.map(nombreAlergia))}. Compruébalo en el envase y, si lo lleva o tienes dudas, no lo tomes.`;
+}
+
+/** NUEVO. SALUD. El producto no dice qué alérgenos lleva y el perfil tiene alergias. */
+export const TEXTO_ALERGIAS_SIN_SABER =
+  'No se puede asegurar que este producto no lleve nada de tus alergias. Compruébalo en el envase y, si tienes dudas, no lo tomes.';
+
+/**
+ * NUEVO. D10 (docs/referencias.md, apartado 20): el huevo como plato sale más de lo
+ * recomendado (entre 3 y 7 veces en 7 días). Las cifras salen del motor. Nota impersonal. No se
+ * presenta como límite de salud: es variedad. PENDIENTE del revisor científico.
+ */
+export const TEXTO_HUEVO_POR_ENCIMA = `Para que el menú cuadre con tus alergias, tu tipo de alimentación y lo que no te gusta, estos días el huevo sale como plato más de ${PLATOS_DE_HUEVO_RECOMENDADOS_EN_7_DIAS} veces en una semana. No había más variedad. Si prefieres menos, cambia alguno de esos platos cuando haya otra opción.`;
+
 /* --- D1: alergias escritas que no coinciden con ningún alimento --- */
 
 export function textoAlergiasSinReconocer(textos: readonly string[]): TextoSinDieta {
@@ -109,7 +259,8 @@ export function textoAlergiasSinReconocer(textos: readonly string[]): TextoSinDi
     parrafos: [
       `Ningún alimento de la app coincide con ${cuales}, de tus alergias. ${escrito} nada del plan.`,
       'Para no arriesgar, no se enseñan menús hasta aclararlo. Si está mal escrito, corrígelo en el cuestionario.',
-      'Si no es un alimento (por ejemplo, un medicamento), confírmalo. Si es una alergia que afecta a varios alimentos, como LTP, látex o anisakis, la app no sabe cuáles quitar: pregunta a tu alergólogo antes de seguir un menú.',
+      // R8: el polen se trata como LTP o látex. «Puede afectar», porque no siempre afecta a alimentos.
+      'Si no es un alimento (por ejemplo, un medicamento), confírmalo. Si es una alergia que puede afectar a varios alimentos, como LTP, polen, látex o anisakis, la app no sabe cuáles quitar: pregunta a tu alergólogo antes de seguir un menú.',
     ],
   };
 }
@@ -161,6 +312,24 @@ export const TEXTO_PLAN_NO_VALIDO: TextoSinDieta = {
   ],
 };
 
+/** Cierre común de los dos textos de «faltan alimentos» por poca variedad (D10). */
+const QUE_HACER_SIN_VARIEDAD =
+  'Si algo no es correcto, repite el cuestionario. Quitar algo de lo que no te gusta puede bastar. Las alergias no se quitan para cuadrar el plan.';
+
+/**
+ * D10, condición del visto bueno: hay plan, pero solo repitiendo el huevo como plato más de lo
+ * recomendado, y no se enseña. Las cifras salen del motor. No se presenta como límite de salud:
+ * ninguna fuente leída lo respalda (docs/referencias.md, apartado 20).
+ */
+export const TEXTO_PLAN_POCO_VARIADO: TextoSinDieta = {
+  titulo: 'Faltan alimentos para un menú variado',
+  parrafos: [
+    `Con tus alergias, tu tipo de alimentación y lo que no te gusta, el menú solo sale repitiendo mucho algún alimento: por ejemplo, huevo como plato más de ${PLATOS_DE_HUEVO_RECOMENDADOS_EN_7_DIAS} veces en una semana.`,
+    'Por ahora la app no enseña un menú tan repetido.',
+    QUE_HACER_SIN_VARIEDAD,
+  ],
+};
+
 /** Línea de apoyo bajo el título (04, 4.1): «Plan de diciembre · semana 2». */
 export function lineaDeApoyo(mes: string, semana: number): string {
   return `Plan de ${mes} · semana ${semana}`;
@@ -178,22 +347,27 @@ export interface TextoSinDieta {
   parrafos: string[];
 }
 
+/**
+ * Por qué no hay plan base. Los dos avisos de peso bajo llevan la misma redacción que el
+ * cuestionario y la pantalla del plan (S4 de 05-revision-de-textos.md, aprobado en
+ * docs/referencias.md, apartado 19); textosDeDieta.test.ts comprueba que siguen iguales. En los
+ * otros dos, la primera frase es la del plan y la segunda dice lo que pasa en esta pantalla.
+ */
 const SIN_PLAN_BASE: Record<MotivoSinPlan, string> = {
   'requiere-profesional':
     'Has indicado una situación en la que la dieta debe pautarla un profesional. Por eso la app no prepara menús.',
   'peso-muy-bajo': 'Tu peso es muy bajo para tu altura. En esta situación la app no prepara menús.',
-  'perder-con-peso-bajo': 'Tu peso ya es bajo para tu altura. En ese caso la app no planifica una pérdida de peso.',
-  'peso-deseado-bajo': 'El peso al que quieres llegar es bajo para tu altura. La app no planifica una pérdida hacia ese peso.',
+  'perder-con-peso-bajo': 'Tu peso actual ya es bajo para tu altura. En ese caso la app no planifica una pérdida de peso.',
+  'peso-deseado-bajo': 'El peso deseado es bajo para tu altura. La app no planifica una pérdida de peso hasta ahí.',
 };
 
+/** Título y cierre del «sin plan base»: los mismos que en la pantalla del plan (S5). */
+export const TITULO_SIN_PLAN_BASE = 'Esto debe verlo un profesional';
+export const CIERRE_SIN_PLAN_BASE =
+  'Habla con tu médico o con un dietista-nutricionista colegiado. Si algún dato no es correcto, repite el cuestionario desde Perfil.';
+
 export function textoSinPlanBase(motivo: MotivoSinPlan): TextoSinDieta {
-  return {
-    titulo: 'Esto debe verlo un profesional',
-    parrafos: [
-      SIN_PLAN_BASE[motivo],
-      'Habla con tu médico o con un dietista-nutricionista colegiado. Si algún dato no es correcto, repite el cuestionario desde Perfil.',
-    ],
-  };
+  return { titulo: TITULO_SIN_PLAN_BASE, parrafos: [SIN_PLAN_BASE[motivo], CIERRE_SIN_PLAN_BASE] };
 }
 
 export const TEXTO_DATOS_FUERA_DE_RANGO: TextoSinDieta = {
@@ -262,6 +436,16 @@ export function textoSinDieta(
         queFalta,
         ...(causa ? [causa] : []),
         'Si algo no es correcto, repite el cuestionario. Las alergias no se quitan para cuadrar el plan.',
+      ],
+    };
+  }
+  if (motivo === 'variedad-insuficiente') {
+    // D10: con el techo del huevo (o con otro límite de cada 7 días) no se llena la semana.
+    return {
+      titulo: 'Faltan alimentos para tu dieta',
+      parrafos: [
+        `Con tus alergias, tu tipo de alimentación y lo que no te gusta, quedan muy pocos alimentos distintos para alguna comida. Para llenar la semana, alguno tendría que repetirse más de lo que la app admite: por ejemplo, más de ${MAXIMO_DE_PLATOS_DE_HUEVO_EN_7_DIAS} platos de huevo en una semana.`,
+        QUE_HACER_SIN_VARIEDAD,
       ],
     };
   }

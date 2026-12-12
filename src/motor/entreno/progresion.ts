@@ -15,6 +15,7 @@ import {
   RIR_CARGA_PROVISIONAL,
   SEMANA_DE_DESCARGA,
   SEMANAS_POR_BLOQUE,
+  SEMANAS_SIN_SESION_PARA_REINICIAR,
   SUBIDA_SEGUNDOS,
   TOPE_DE_SUBIDA,
   type PerfilDeCarga,
@@ -203,11 +204,21 @@ export function siguienteSemanaDelBloque(actual: number, cumplimiento: { previst
  * a la más reciente. Sin semanas (la primera vez que se enseña el plan) o sin sesiones
  * registradas, es la semana 0 (E6). `bloques` cuenta los bloques terminados (para cambiar de
  * semilla al empezar uno nuevo).
+ *
+ * RE16: tras `SEMANAS_SIN_SESION_PARA_REINICIAR` semanas seguidas sin ninguna sesión, el bloque
+ * vuelve a la semana 0 (con los mismos ejercicios: `bloques` no cambia). Para que cuente, quien
+ * llama debe pasar también las semanas en que no se abrió la app, con `hechas: 0`.
  */
 export function semanaDelBloqueSegunLoHecho(semanas: readonly { previstas: number; hechas: number }[]): { semanaDelBloque: number; bloques: number } {
   let semana = 0;
   let bloques = 0;
+  let sinSesion = 0;
   for (const s of semanas) {
+    sinSesion = Number.isFinite(s.hechas) && s.hechas > 0 ? 0 : sinSesion + 1;
+    if (sinSesion >= SEMANAS_SIN_SESION_PARA_REINICIAR) {
+      semana = 0;
+      continue;
+    }
     const r = siguienteSemanaDelBloque(semana, s);
     if (r.nuevoBloque) bloques++;
     semana = r.semanaDelBloque;

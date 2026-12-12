@@ -428,3 +428,264 @@
   color: var(--color-texto-2);
   overflow-wrap: anywhere;
 }
+
+/* --- Marca de registro en la tira de la semana: forma además de color --- */
+
+.dieta-tira__marca {
+  inline-size: var(--punto-s);
+  block-size: var(--punto-s);
+  border-radius: var(--radio-pildora);
+}
+
+/* Todo registrado: punto lleno. */
+.dieta-tira__dia[data-registro="completo"] .dieta-tira__marca {
+  background: currentColor;
+}
+
+/* Registrado en parte: solo el contorno. */
+.dieta-tira__dia[data-registro="parcial"] .dieta-tira__marca {
+  box-shadow: inset 0 0 0 var(--grosor-contorno) currentColor;
+}
+
+.dieta-tira__dia:not([aria-pressed="true"]) .dieta-tira__marca {
+  color: var(--color-nutricion-trazo);
+}
+
+/* --- Resumen: etiqueta «Aproximado» --- */
+
+.dieta-resumen__aproximado {
+  align-self: flex-end;
+}
+
+/* --- Comida: acciones y filas sin cambio --- */
+
+.dieta-comida__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-8);
+  margin-block-start: var(--esp-8);
+}
+
+.dieta-alimento--fijo {
+  cursor: default;
+}
+
+.dieta-alimento--fijo::after {
+  display: none;
+}
+
+/* --- Nota de experto (02-interfaz.md, 6.19) --- */
+
+.dieta-nota-experto {
+  display: flex;
+  gap: var(--esp-12);
+  padding: var(--esp-16);
+  border-radius: var(--radio-l);
+  background: var(--color-superficie-1);
+  box-shadow: inset 0 0 0 var(--grosor-filete) var(--color-borde);
+}
+
+.dieta-nota-experto__filete {
+  flex: none;
+  inline-size: var(--esp-4);
+  border-radius: var(--radio-pildora);
+  background: var(--dom-trazo);
+}
+
+.dieta-nota-experto__cuerpo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-8);
+  min-inline-size: 0;
+}
+
+.dieta-nota-experto__cabecera {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-8);
+  font: var(--tipo-nota-fuerte);
+  color: var(--color-texto-2);
+}
+
+.dieta-nota-experto__texto {
+  font: var(--tipo-cuerpo);
+  color: var(--color-texto);
+}
+
+.dieta-nota-experto__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-8);
+}
+
+/* --- Agua --- */
+
+.dieta-agua .tarjeta__contenido {
+  gap: var(--esp-12);
+}
+
+.dieta-agua__cabecera {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-8);
+}
+
+.dieta-agua__icono {
+  color: var(--color-cuerpo-trazo);
+}
+
+.dieta-agua__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--esp-8);
+}
+
+.dieta-agua__otra {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-8);
+}
+
+/* --- Botón fijo «Registrar comida» (01-identidad-y-flujos.md, 6.2) --- */
+
+.dieta-registrar {
+  position: sticky;
+  inset-block-end: calc(var(--barra-total) + var(--esp-16));
+  z-index: var(--capa-fija);
+}
+
+/* El aviso con «Deshacer» sube por encima del botón fijo (02-interfaz.md, 6.21). */
+body:has(.dieta-registrar) .aviso-capa--abajo {
+  inset-block-end: calc(var(--barra-total) + var(--esp-32) + var(--alto-control-m) + var(--esp-8));
+}
+
+/* --- Hoja «Registrar comida» --- */
+
+.dieta-registro__destinos,
+.dieta-registro__plan,
+.dieta-registro__buscar,
+.dieta-registro__bandeja,
+.dieta-registro__elegido,
+.dieta-registro__corregir,
+.dieta-registro__borrar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-8);
+  min-inline-size: 0;
+}
+
+.dieta-registro__chips,
+.dieta-registro__modos,
+.dieta-registro__fila-botones,
+.dieta-gramos__raciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-8);
+}
+
+.dieta-registro__plan {
+  padding: var(--esp-16);
+  border-radius: var(--radio-l);
+  background: var(--color-superficie-3);
+}
+
+.dieta-registro__plan-texto {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--esp-8);
+  font: var(--tipo-cuerpo-fuerte);
+  color: var(--color-texto);
+}
+
+.dieta-registro__bandeja {
+  padding-block-start: var(--esp-8);
+  border-block-start: var(--grosor-filete) solid var(--color-borde);
+}
+
+.dieta-registro__fila,
+.dieta-registro__extra {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-8);
+  min-block-size: var(--fila-alto-min);
+}
+
+.dieta-registro__fila .dieta-alimento {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+
+.dieta-registro__alerta {
+  flex: none;
+  color: var(--color-peligro-trazo);
+}
+
+/* --- Gramos --- */
+
+.dieta-gramos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-8);
+}
+
+.dieta-gramos__fila {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--esp-12);
+}
+
+.dieta-gramos__fila > :first-child {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+
+.dieta-gramos__kcal {
+  flex: none;
+  padding-block-start: var(--esp-32);
+}
+
+/* --- Escáner en la hoja --- */
+
+.dieta-escaner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-12);
+  min-inline-size: 0;
+}
+
+.dieta-escaner__ficha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--esp-8);
+}
+
+.dieta-escaner__nombre {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.dieta-escaner__kcal {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-8);
+}
+
+.dieta-escaner__atribucion {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-4);
+  font: var(--tipo-nota);
+  color: var(--color-texto-2);
+}
+
+.dieta-escaner__formulario {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-8);
+}

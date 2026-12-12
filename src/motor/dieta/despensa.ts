@@ -10,7 +10,7 @@
  */
 import { TODAS_LAS_FICHAS, type Coste, type Cocina, type Ficha } from './fichas';
 import type { Hueco, PlantillaDeComida } from './plantillas';
-import { coincide, coincideTrozo, trozos, type OpcionesDeCoincidencia } from './texto';
+import { coincide, coincideTrozo, reconoceTrozo, trozos } from './texto';
 import type { AlimentoDelMotor, CatalogoDelMotor, Contexto, Papel, PreferenciasDeComida, SinDieta } from './tipos';
 
 /** Lo que pesa al elegir un alimento que figura en "me gusta", frente a 1 de los demás. */
@@ -62,7 +62,8 @@ export interface Despensa {
    * Textos del usuario que no coinciden con ningún alimento de la base. Cada texto se parte
    * antes por comas, «y» y «o» (`trozos` en texto.ts) y se devuelve cada trozo que no se
    * reconoce: en «pescado y anisakis», solo «anisakis». En las alergias esto bloquea el plan
-   * hasta que el usuario lo corrija o lo confirme (docs/referencias.md, 17, D1).
+   * hasta que el usuario lo corrija o lo confirme (docs/referencias.md, 17, D1), y para darlas
+   * por reconocidas se exige la palabra entera: «polen» no vale por «polenta» (apartado 20, R8).
    */
   readonly sinCoincidencia: { alergias: string[]; noGustan: string[]; gustan: string[] };
   /**
@@ -142,10 +143,13 @@ export function crearDespensa(catalogo: CatalogoDelMotor, preferencias: Preferen
     }
   }
 
-  const sinCoincidencia = (textos: readonly string[], opciones: OpcionesDeCoincidencia = {}): string[] =>
+  const sinCoincidencia = (
+    textos: readonly string[],
+    seReconoce: (alimento: AlimentoDelMotor, trozo: string) => boolean = coincideTrozo,
+  ): string[] =>
     // Cada trozo debe reconocerse por sí solo: en «pescado y anisakis», reconocer «pescado»
     // no basta para dar por buena la frase entera.
-    textos.flatMap((texto) => trozos(texto).filter((t) => !catalogo.alimentos.some((a) => coincideTrozo(a, t, opciones))));
+    textos.flatMap((texto) => trozos(texto).filter((t) => !catalogo.alimentos.some((a) => seReconoce(a, t))));
 
   const idsDeLosMenus = [...new Set(TODAS_LAS_FICHAS.map((f) => f.id))];
   const quitadosPorAlergia = preferencias.alergias.map((alergia): AlimentosQuitados => ({
@@ -173,7 +177,9 @@ export function crearDespensa(catalogo: CatalogoDelMotor, preferencias: Preferen
     },
     ficha: (alimentoId, papel, contexto) => porFicha.get(`${alimentoId}|${clave(papel, contexto)}`),
     sinCoincidencia: {
-      alergias: sinCoincidencia(preferencias.alergias, COMO_ALERGIA),
+      // R8: una alergia solo se da por reconocida con la palabra entera. Para excluir sigue
+      // valiendo el trozo de palabra (`coincide`), que quita de más.
+      alergias: sinCoincidencia(preferencias.alergias, (a, t) => reconoceTrozo(a, t, COMO_ALERGIA)),
       noGustan: sinCoincidencia(preferencias.noGustan),
       gustan: sinCoincidencia(preferencias.gustan),
     },

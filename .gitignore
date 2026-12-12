@@ -16,3 +16,6 @@ datos-crudos/
 *.copia.json
 copias/
 .claude/settings.local.json
+
+# Caché de Vitest
+.vitest/

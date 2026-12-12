@@ -3,8 +3,9 @@
  * (RIR), descansos, series por ejercicio y días de fuerza. Cada valor lleva su fuente o la
  * marca de criterio propio en docs/motor-entreno.md, apartados 6 a 8.
  *
- * "Perfil de carga" es el nivel efectivo, o `prudente` con salud delicada, a partir de 65 años
- * o con limitaciones de salud o sin reconocer.
+ * "Perfil de carga" es el nivel efectivo, o `prudente` con salud delicada, a partir de 65 años,
+ * con cualquier limitación (una zona, una palabra de salud o un texto sin reconocer) o con una
+ * molestia en la prueba de nivel (E2 del revisor).
  */
 import { GRUPOS, GRUPOS_CON_OBJETIVO, type GrupoMuscular, type Nivel, type RangoDeVolumen } from './tipos';
 
@@ -58,6 +59,12 @@ export const SERIES_MAXIMAS_POR_EJERCICIO: Readonly<Record<PerfilDeCarga, number
 
 /** Ejercicios de fuerza por sesión, como mucho. Criterio propio. */
 export const EJERCICIOS_MAXIMOS_POR_SESION = 8;
+/**
+ * Con estos ejercicios o menos, una sesión de fuerza no es un entrenamiento completo y el plan
+ * lo avisa («Plan incompleto», E15). Corte del revisor, sin fuente; Garber y otros (2011) piden
+ * ejercicios de fuerza para cada uno de los grandes grupos musculares.
+ */
+export const EJERCICIOS_DE_SESION_INCOMPLETA = 2;
 
 /**
  * Días de fuerza por semana según el nivel: ACSM (2009), principiantes 2-3, intermedios 3-4,
@@ -205,6 +212,12 @@ export const DIAS_PARA_RETOMAR: readonly { dias: number; factor: number }[] = [
  * Criterio del revisor: no hay fuente para parones largos.
  */
 export const DIAS_SIN_CIFRA = 56;
+/**
+ * Con estas semanas seguidas sin ninguna sesión registrada, el bloque vuelve a la semana 0
+ * (RE16 del revisor: «tras varias semanas»). Se usa el mismo corte que `DIAS_SIN_CIFRA` (56 días
+ * son 8 semanas): cuando las cargas vuelven a ser «por elegir», el bloque empieza de nuevo.
+ */
+export const SEMANAS_SIN_SESION_PARA_REINICIAR = Math.ceil(DIAS_SIN_CIFRA / 7);
 /** Si se hace menos de esta fracción de las sesiones de la semana, se repite la semana del bloque. Criterio propio. */
 export const CUMPLIMIENTO_MINIMO_PARA_AVANZAR = 0.5;
 
