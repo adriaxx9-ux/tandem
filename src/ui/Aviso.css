@@ -63,3 +63,10 @@
 .aviso--error .aviso__accion {
   color: var(--color-peligro-sobre);
 }
+
+/* Con una hoja inferior abierta, el aviso de abajo taparía sus controles (QA, 12 de diciembre): sube
+   arriba, por encima de la hoja. La especificidad gana también a la regla de Dieta del botón fijo. */
+body:has(.hoja[role="dialog"]) .aviso-capa.aviso-capa--abajo {
+  inset-block-end: auto;
+  inset-block-start: calc(var(--zona-arriba) + var(--esp-8));
+}

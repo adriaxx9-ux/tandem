@@ -17,6 +17,15 @@ export const VACIO: Readonly<Record<Experto, { titulo: string; texto: string }>>
   tomas: { titulo: 'Soy Tomás. Me ocupo de tus entrenos', texto: 'Dime qué necesitas o elige una de estas.' },
 };
 
+/**
+ * NUEVO (pendiente del redactor; QA, 12 de diciembre): sin chat libre (sin clave, sin conexión o sin cupo)
+ * no hay caja de texto, así que la bienvenida no invita a preguntar «lo que quieras».
+ */
+export const VACIO_SIN_IA: Readonly<Record<Experto, string>> = {
+  nuria: 'Empieza por una de estas.',
+  tomas: 'Elige una de estas.',
+};
+
 /** 04-voz-y-expertos.md, 4.3 (sin clave). */
 export const SIN_CLAVE = {
   titulo: 'Falta la clave de IA',

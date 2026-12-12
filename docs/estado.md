@@ -4,7 +4,7 @@ Documento vivo. Lo actualiza el director de proyecto al final de cada tramo de t
 
 Última actualización: 12 de diciembre de 2026, 14:40 (hora leída del reloj del PC).
 
-**Resumen al día (12 de diciembre):** publicadas las cinco pestañas con guardado en el dispositivo (Hoy, Dieta, Entreno, Progreso y Expertos), la foto del plato y los ajustes de IA, Apple Health, copia con fotos y borrado en Perfil. Motores y textos de salud con el visto bueno del revisor científico (apartados 20 a 24 de `docs/referencias.md`). QA: apta con reservas tras arreglar su bloqueante. Falta: la prueba del propietario en el iPhone (incluidas las 9 de `docs/ios.md`), una clave de IA para usar los expertos y la foto, el redactor para los textos marcados `NUEVO`, y las dos reservas menores de QA (avisos breves que tapan un momento la hoja abierta; Expertos sin clave dice «Pregúntame lo que quieras» sin caja de texto).
+**Resumen al día (12 de diciembre):** publicadas las cinco pestañas con guardado en el dispositivo (Hoy, Dieta, Entreno, Progreso y Expertos), la foto del plato y los ajustes de IA, Apple Health, copia con fotos y borrado en Perfil. Motores y textos de salud con el visto bueno del revisor científico (apartados 20 a 24 de `docs/referencias.md`). QA: apta con reservas tras arreglar su bloqueante. Falta: la prueba del propietario en el iPhone (incluidas las 9 de `docs/ios.md`), una clave de IA para usar los expertos y la foto, el redactor para los textos marcados `NUEVO`,. Las reservas menores de QA están arregladas.
 
 ## Sesión del 11 de diciembre (retomada a las 20:10, hora leída)
 
@@ -67,6 +67,8 @@ Lanzados hacia las 20:15, cada uno en sus carpetas:
 
 - 14:39 (hora leída). **PUBLICADO** (commits `85948fd` y `9e6663d`, GitHub Actions en verde: construir 1 min, publicar 10 s). Comprobado en https://adriaxx9-ux.github.io/tandem/: el service worker precarga Hoy, Dieta, Entreno, Progreso, Expertos y la foto del plato, y en Dieta no queda el texto de desarrollo. Antes de publicar: 41 de 41 pruebas de extremo a extremo, 1891 unitarias, tipos y compilación limpios.
   - **Para el propietario al abrir la versión nueva:** la base pasa de la versión 1 o 2 a la 3 sin perder el perfil (probado por QA con una base versión 1). Como tu perfil no tiene fecha de inicio ni pesajes, Hoy te enseñará el plan de mantener y te pedirá un primer pesaje: al apuntar tu peso (o repetir el cuestionario) vuelve el plan para perder grasa. Dieta y Entreno preparan sus planes la primera vez que los abres.
+
+- 15:00 (hora leída). Arregladas las dos reservas menores de QA: con una hoja inferior abierta, los avisos breves salen arriba y no tapan sus controles (`src/ui/Aviso.css`); sin chat libre, la bienvenida de Nuria y Tomás ya no invita a «preguntar lo que quieras» (texto nuevo `VACIO_SIN_IA`, pendiente del redactor). Tipos, 1891 unitarias, compilación y 41 de 41 de extremo a extremo: todo pasa. Publicado.
 
 Decisión de diseño: las claves de IA se guardan en la tabla `ajustes` con el prefijo `secreto.` y la copia de seguridad no las exporta.
 

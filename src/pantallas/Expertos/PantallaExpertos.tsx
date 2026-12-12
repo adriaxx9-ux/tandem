@@ -46,6 +46,7 @@ import {
   SIN_CLAVE,
   TEXTOS,
   VACIO,
+  VACIO_SIN_IA,
 } from './textosDeExpertos';
 import './Expertos.css';
 
@@ -515,7 +516,7 @@ export function PantallaExpertos({ perfil, expertoInicial = 'nuria', alAnadirCla
             <div className="expertos__vacio">
               <AvatarExperto experto={AVATAR[experto]} tamano="l" estado={estadoAvatar} decorativo />
               <p className="expertos__vacio-titulo">{VACIO[experto].titulo}</p>
-              <p className="expertos__vacio-texto">{VACIO[experto].texto}</p>
+              <p className="expertos__vacio-texto">{conIA ? VACIO[experto].texto : VACIO_SIN_IA[experto]}</p>
               {motivo === 'sin-clave' && (
                 <div className="expertos__sin-clave">
                   <p className="expertos__franja-titulo">{SIN_CLAVE.titulo}</p>
