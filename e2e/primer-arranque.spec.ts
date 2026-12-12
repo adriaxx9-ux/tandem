@@ -596,7 +596,7 @@ test.describe('vigencia del objetivo (revisor científico, apartado 19, F2 y F4)
     await entrarConCopia(page, conInicio);
     // Más de 28 días desde que se fijó el objetivo y sin pesajes: rige el plan de mantener hasta que se pese (P7).
     await expect(page.getByRole('heading', { name: 'Tu plan para mantenerte' })).toBeVisible();
-    await expect(page.getByText('Hace tiempo que no te pesas. Hasta que lo hagas, te enseñamos tu plan para mantenerte.')).toBeVisible();
+    await expect(page.getByText('Aún no tienes ningún pesaje en la app. Pésate para que podamos comprobar que tu plan para perder grasa va bien; hasta entonces, te enseñamos tu plan para mantenerte.')).toBeVisible();
     await expect(page.getByText(/El plazo que fijaste terminó/)).toHaveCount(0);
     await expect(page.getByText(/versión anterior de la app/)).toHaveCount(0);
 
@@ -617,9 +617,10 @@ test.describe('vigencia del objetivo (revisor científico, apartado 19, F2 y F4)
   test('F4: un perfil sin fecha de inicio recibe una invitación discreta a repetir el cuestionario', async ({ page }) => {
     await page.clock.setFixedTime(new Date('2027-01-10T10:00:00'));
     await entrarConCopia(page, PERFIL_DE_PRUEBA);
-    // Sin fecha de inicio ni pesajes, perdiendo, rige el plan de mantener hasta que se pese (P7).
+    // Sin fecha de inicio ni pesajes, perdiendo, rige el plan de mantener hasta que se pese (P7), con el texto
+    // de «aún no tienes ningún pesaje» (apartado 24, añadido); el aviso de pesaje va antes que la invitación F4.
     await expect(page.getByRole('heading', { name: 'Tu plan para mantenerte' })).toBeVisible();
-    await expect(page.getByText('Hace tiempo que no te pesas. Hasta que lo hagas, te enseñamos tu plan para mantenerte.')).toBeVisible();
+    await expect(page.getByText('Aún no tienes ningún pesaje en la app. Pésate para que podamos comprobar que tu plan para perder grasa va bien; hasta entonces, te enseñamos tu plan para mantenerte.')).toBeVisible();
     await expect(
       page.getByText('Tu perfil viene de una versión anterior de la app. Repite el cuestionario para que el plan parta de tu peso de hoy.'),
     ).toBeVisible();

@@ -31,15 +31,3 @@ export function AvisosDeEntreno({ avisos }: { avisos: readonly TextoDeAviso[] })
   );
 }
 
-/** Aviso fijo arriba: el motor de entrenamiento está pendiente de revisión científica. */
-export function AvisoDeRevision({ titulo, texto }: { titulo: string; texto: string }) {
-  return (
-    <div className="entreno-aviso" role="note" data-dominio="peligro">
-      <WarningIcon className="icono icono--s entreno-aviso__icono" weight="bold" aria-hidden="true" />
-      <div className="entreno-aviso__texto">
-        <strong>{titulo}</strong>
-        <span>{texto}</span>
-      </div>
-    </div>
-  );
-}

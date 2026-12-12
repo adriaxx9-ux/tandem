@@ -188,7 +188,8 @@ export function PantallaHoy({ perfil, hoy, alRepetirCuestionario, alIrA }: Panta
   const notas = notasDeHoy(plan.rige, resumen).filter((n) => n.id !== 'copia' || !copiaPospuesta(datos.recordarCopiaDesde, hoy));
   const hayNotaDeRepetir = notas.some((n) => n.accion === 'repetir');
   const titulo = tituloDelPlan(plan.rige, conAjuste);
-  const textoDePesaje = textoDelPesaje(resumen.pesaje.aviso);
+  const hayPesajes = datos.base.pesos.length > 0;
+  const textoDePesaje = textoDelPesaje(resumen.pesaje.aviso, hayPesajes);
   const ultimoPesaje = datos.base.pesajes.at(-1);
   const saltado = datos.vidaReal.find((v) => v.tipo === 'dia-saltado' && v.desde === hoy) ?? null;
   const puedeComerFuera = planes !== null && planes.dieta !== null && planes.pendientes.length > 0;
@@ -301,14 +302,29 @@ export function PantallaHoy({ perfil, hoy, alRepetirCuestionario, alIrA }: Panta
           </NotaDeAviso>
         ))}
 
-      {/* Solo en desarrollo hay planes de dieta y entrenamiento que enseñar; en la versión publicada se dice qué habrá. */}
+      {/* Con planes guardados, lo que toca hoy. El primer día aún no los hay: Dieta y Entreno los preparan al abrirse. */}
       {planes !== null && (planes.dieta !== null || planes.sesion !== undefined) ? (
         <Suspense fallback={null}>
           <TuDia planes={planes} resumen={resumen} alIrA={alIrA} />
         </Suspense>
       ) : (
         plan.resumen.ok && (
-          <EstadoVacio compacto icono={<SimboloTandem variante="monocromo" />} titulo={T_HOY.tuDiaTitulo} texto={T_HOY.tuDiaTexto} />
+          <EstadoVacio
+            compacto
+            icono={<SimboloTandem variante="monocromo" />}
+            titulo={T_HOY.tuDiaTitulo}
+            texto={T_HOY.tuDiaTexto}
+            accion={
+              <div className="hoy-botones">
+                <Boton variante="secundario" anchoCompleto onClick={() => alIrA('dieta')}>
+                  {T_HOY.verMiDieta}
+                </Boton>
+                <Boton variante="secundario" anchoCompleto onClick={() => alIrA('entreno')}>
+                  {T_HOY.verMiEntreno}
+                </Boton>
+              </div>
+            }
+          />
         )
       )}
 
@@ -316,7 +332,8 @@ export function PantallaHoy({ perfil, hoy, alRepetirCuestionario, alIrA }: Panta
         {ultimoPesaje !== undefined ? (
           <p className="hoy-texto hoy-texto--apoyo">{textoDeUltimoPesaje(ultimoPesaje.fecha, kg(ultimoPesaje.pesoKg))}</p>
         ) : (
-          <p className="hoy-texto hoy-texto--apoyo">{T_HOY.sinPesajes}</p>
+          // Sin ningún pesaje, el aviso de P7 ya lo dice: no se repite (apartado 24, añadido).
+          textoDePesaje === null && <p className="hoy-texto hoy-texto--apoyo">{T_HOY.sinPesajes}</p>
         )}
         {textoDePesaje !== null && (
           <NotaDeAviso>

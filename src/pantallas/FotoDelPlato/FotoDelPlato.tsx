@@ -13,7 +13,7 @@ import { alergiasQueChocan } from '../Dieta/registroDelDia';
 import type { PropsDeFotoDelPlato } from '../Dieta/fotoDelPlato';
 import { cargarAjustesDeIA, cargarIA, type ModuloDeIA } from '../Expertos/cargaDeIA';
 import { alimentosDeLaPropuesta, leerGramos } from './confirmar';
-import { FOTO, kcalAproximadas, proteinaAproximada } from './textosDeFoto';
+import { FOTO, avisoSinIAEnLaFoto, kcalAproximadas, proteinaAproximada } from './textosDeFoto';
 import './FotoDelPlato.css';
 
 /**
@@ -59,7 +59,7 @@ export function FotoDelPlato({ catalogo, alConfirmar, alCerrar, abierta = true, 
         const motivo = await modulo.motivoSinIA({ ajustes, hoy });
         if (!vigente) return;
         setIa({ modulo, ajustes });
-        if (motivo !== undefined) setPaso({ tipo: 'sin-ia', aviso: modulo.avisoSinIA(motivo, await modulo.estadoDeGasto(ajustes, hoy)) });
+        if (motivo !== undefined) setPaso({ tipo: 'sin-ia', aviso: avisoSinIAEnLaFoto(modulo.avisoSinIA(motivo, await modulo.estadoDeGasto(ajustes, hoy))) });
       },
       () => {
         if (vigente) setPaso({ tipo: 'error', texto: FOTO.noSePudo });
@@ -81,7 +81,7 @@ export function FotoDelPlato({ catalogo, alConfirmar, alCerrar, abierta = true, 
       const r = await modulo.estimarPlato({ ajustes, hoy }, imagen, catalogo);
       if (r.tipo === 'propuesta') setPaso({ tipo: 'propuesta', propuesta: r.propuesta });
       else if (r.tipo === 'no-reconocido') setPaso({ tipo: 'no-reconocido', texto: modulo.TEXTO_DE_FOTO_NO_RECONOCIDA });
-      else if (r.tipo === 'sin-ia') setPaso({ tipo: 'sin-ia', aviso: modulo.avisoSinIA(r.motivo, r.gasto) });
+      else if (r.tipo === 'sin-ia') setPaso({ tipo: 'sin-ia', aviso: avisoSinIAEnLaFoto(modulo.avisoSinIA(r.motivo, r.gasto)) });
       else {
         const activo = await modulo.proveedorActivo(ajustes);
         const aviso = modulo.textoDeError(r.error, activo?.proveedor);

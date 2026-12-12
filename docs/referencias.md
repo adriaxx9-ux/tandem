@@ -1192,3 +1192,15 @@ Recomendado, no exigido: en `RESPALDO_PREPARADO['me-encuentro-mal:nuria']`, «Co
 - El ajuste por sueño y energía no tiene cifras publicadas detrás: es criterio propio, siempre a la baja. Por eso el usuario puede mantener la sesión original o cambiarla por un paseo.
 - Los alérgenos de un producto escaneado y lo que la IA ve en una foto no son fiables para decidir si algo se puede comer. La app solo puede avisar; nunca dar por seguro (C2, C2 bis, C5).
 - La frontera entre agujetas, molestia y dolor la marca el propio usuario. Los tres textos acaban en lo mismo si dura: que lo vea un profesional.
+
+### Añadido: perfil sin fecha de inicio y sin ningún pesaje (consulta del director, 12 de diciembre de 2026)
+
+Caso visto por QA: perfil de la versión 1 sin `objetivo.fechaInicio`, objetivo de perder grasa y ningún pesaje. `estadoDelPesaje` (`salvaguardas.ts`) da `diasSinPesaje === null` y el aviso `plan-de-mantener-hasta-pesarse`. Leído el código de esa función; no se ha ejecutado.
+
+| Elemento | Veredicto | Motivo |
+|---|---|---|
+| Mantener la regla (sin ninguna fecha, plan de mantener) | **Aprobado** | Es P7 y el lado prudente: sin peso ni fecha, las paradas por IMC no pueden saltar. Un solo pesaje lo resuelve |
+| Texto nuevo, solo cuando no hay ningún pesaje, en lugar de «Hace tiempo que no te pesas…» | **Aprobado, literal** | «Aún no tienes ningún pesaje en la app. Pésate para que podamos comprobar que tu plan para perder grasa va bien; hasta entonces, te enseñamos tu plan para mantenerte.» Es verdad en ese caso (el otro no lo era), dice qué hacer y por qué, y no promete nada. Debe vivir junto a los demás textos de seguridad del motor de progreso, con origen `revisor`, no suelto en la pantalla |
+| Que la invitación F4 a repetir el cuestionario siga saliendo al lado | **Aprobado** | Las dos salidas son seguras: al pesarse hay dato real; al repetir el cuestionario, el peso declarado cuenta como pesaje del día en que se fija el objetivo y el reloj de 14 y 28 días de P7 empieza ahí. Condición: que el aviso de pesaje vaya primero o con el mismo peso visual, porque pesarse es lo más corto y lo que da el dato que la app necesita |
+
+Con «Aún no hay pesajes.» justo encima, el texto nuevo repite la idea: se puede quitar esa línea en este caso, a criterio del redactor. No es cuestión de salud.

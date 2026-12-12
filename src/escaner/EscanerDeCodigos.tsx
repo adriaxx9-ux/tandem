@@ -180,7 +180,7 @@ export function EscanerDeCodigos({ alLeer, alCerrar, enPausa = false, dominio = 
           <div className="escaner__fallo">
             <EstadoVacio
               compacto
-              icono={<CameraSlashIcon className="icono icono--m" />}
+              icono={<CameraSlashIcon className="icono icono--m" aria-hidden="true" />}
               titulo={fallo.titulo}
               texto={fallo.texto}
               accion={
@@ -215,7 +215,7 @@ export function EscanerDeCodigos({ alLeer, alCerrar, enPausa = false, dominio = 
           enterKeyHint="search"
           maxLength={20}
         />
-        <Boton type="submit" variante="secundario" dominio={dominio} icono={<BarcodeIcon className="icono icono--s" />} anchoCompleto>
+        <Boton type="submit" variante="secundario" dominio={dominio} icono={<BarcodeIcon className="icono icono--s" aria-hidden="true" />} anchoCompleto>
           {T.manual.boton}
         </Boton>
       </form>

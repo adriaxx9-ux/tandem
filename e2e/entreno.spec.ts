@@ -187,6 +187,10 @@ test.describe('Entreno', () => {
 
     const sesion = await empezarSesion(page);
     await sinDesplazamientoHorizontal(page, '.sesion__columna');
+    // Los controles de la serie caben enteros en la pantalla, sin desplazarse (QA, 12 de diciembre).
+    for (const nombre of ['Serie hecha', 'Tengo una molestia', 'Saltar ejercicio']) {
+      await expect(sesion.getByRole('button', { name: nombre })).toBeInViewport({ ratio: 1 });
+    }
     await sesion.getByRole('button', { name: 'Serie hecha' }).click();
     await expect(page.getByRole('button', { name: 'Saltar descanso' })).toBeVisible();
     await sinDesplazamientoHorizontal(page, '.sesion__columna');

@@ -118,10 +118,17 @@ export const TEXTOS_DE_SEGURIDAD = {
     origen: 'revisor',
     huecos: [],
   },
-  /** 28 días o más sin pesaje perdiendo: se enseña el plan de mantener (P7). Sin texto literal del revisor. */
+  /** 28 días o más sin pesaje perdiendo: se enseña el plan de mantener (P7). Aprobado como definitivo (apartado 24). */
   'plan-de-mantener-hasta-pesarse': {
     texto: 'Hace tiempo que no te pesas. Hasta que lo hagas, te enseñamos tu plan para mantenerte.',
-    origen: 'provisional',
+    origen: 'revisor',
+    huecos: [],
+  },
+  /** P7 cuando no hay ningún pesaje en la app (ni a mano ni de Salud). Literal del revisor (apartado 24, añadido). */
+  'plan-de-mantener-sin-pesajes': {
+    texto:
+      'Aún no tienes ningún pesaje en la app. Pésate para que podamos comprobar que tu plan para perder grasa va bien; hasta entonces, te enseñamos tu plan para mantenerte.',
+    origen: 'revisor',
     huecos: [],
   },
   /** Hoy: las calorías que quedan salen en negativo (T4). */
@@ -157,9 +164,10 @@ export function textoDeAvisoDeRevision(aviso: AvisoDeRevision): IdDeTexto {
   return aviso.id;
 }
 
-/** El texto de un aviso de pesaje (P7). */
-export function textoDeAvisoDePesaje(aviso: AvisoDePesaje): IdDeTexto {
-  return aviso === 'falta-pesaje' ? 'pesaje-semanal' : 'plan-de-mantener-hasta-pesarse';
+/** El texto de un aviso de pesaje (P7). Sin ningún pesaje en la app, el de «aún no tienes ningún pesaje». */
+export function textoDeAvisoDePesaje(aviso: AvisoDePesaje, hayPesajes = true): IdDeTexto {
+  if (aviso === 'falta-pesaje') return 'pesaje-semanal';
+  return hayPesajes ? 'plan-de-mantener-hasta-pesarse' : 'plan-de-mantener-sin-pesajes';
 }
 
 /** El texto de una parada por IMC; `null` en las demás paradas, que ya tienen texto en el Perfil. */

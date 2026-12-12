@@ -20,6 +20,9 @@ export const T_HOY = {
   // «Tu día, aquí» ya aprobado (05-revision-de-textos.md, cambio 19).
   tuDiaTitulo: 'Tu día, aquí',
   tuDiaTexto: 'Aquí verás lo que toca en cada momento: tus comidas, tu sesión y el agua.',
+  // NUEVO (pendiente del redactor): el primer día aún no hay planes guardados; se preparan al abrir cada pestaña.
+  verMiDieta: 'Ver mi dieta',
+  verMiEntreno: 'Ver mi entreno',
 
   peso: 'Peso',
   registrarPeso: 'Registrar peso', // 04

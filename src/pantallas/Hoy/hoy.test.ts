@@ -23,6 +23,8 @@ describe('Hoy', () => {
     expect(textoDelPesaje('falta-pesaje')).toBe(TEXTOS_DE_SEGURIDAD['pesaje-semanal'].texto);
     expect(textoDelPesaje('plan-de-mantener-hasta-pesarse')).toBe(TEXTOS_DE_SEGURIDAD['plan-de-mantener-hasta-pesarse'].texto);
     expect(textoDelPesaje(null)).toBeNull();
+    expect(textoDelPesaje('plan-de-mantener-hasta-pesarse', false)).toBe(TEXTOS_DE_SEGURIDAD['plan-de-mantener-sin-pesajes'].texto);
+    expect(textoDelPesaje('falta-pesaje', false)).toBe(TEXTOS_DE_SEGURIDAD['pesaje-semanal'].texto);
   });
 
   it('tras una parada por IMC avisa de que no se vuelve a planificar una pérdida (P6)', () => {

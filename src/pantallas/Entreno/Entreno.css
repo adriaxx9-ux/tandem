@@ -691,13 +691,20 @@
   color: var(--color-texto-2);
 }
 
-/* Tercio inferior: controles. */
+/* Tercio inferior: controles. Se quedan pegados abajo mientras el centro se desplaza, para que «Serie
+   hecha», «Tengo una molestia» y «Saltar ejercicio» estén siempre a mano en pantallas bajas (QA, 12 de
+   diciembre). El relleno inferior propio sustituye al de la columna: igual de alto pegado que al final. */
 .sesion__abajo {
+  position: sticky;
+  inset-block-end: 0;
   display: flex;
   flex-direction: column;
   gap: var(--esp-16);
   flex: none;
   margin-block-start: auto;
+  margin-block-end: calc(-1 * (var(--zona-abajo) + var(--esp-16)));
+  padding-block: var(--esp-12) calc(var(--zona-abajo) + var(--esp-16));
+  background: var(--color-fondo);
 }
 
 /* Paneles: calentamiento, lista, salir, fin. */

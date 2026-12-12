@@ -24,6 +24,12 @@ import type {
   SinPlan,
 } from './tipos';
 
+
+/** «una repetición en reserva» o «unas 2 en reserva»: concordancia del texto de parada. */
+function enReserva(rir: number): string {
+  return rir === 1 ? 'una repetición en reserva' : `unas ${rir} en reserva`;
+}
+
 export type PatronDePrueba = 'empuje' | 'traccion' | 'rodilla' | 'cadera' | 'nucleo';
 
 /**
@@ -148,7 +154,7 @@ function pruebaDeFuerza(patron: PatronDePrueba, e: EjercicioDelMotor, prudente: 
       pasos: [
         'Calienta con dos series ligeras de 10 y 5 repeticiones.',
         `Elige una carga con la que creas que puedes hacer entre ${serie.repeticionesMin} y ${serie.repeticionesMax} repeticiones con buena técnica.`,
-        `Haz las repeticiones y para cuando te queden unas ${serie.rirMinimo} en reserva o la técnica empiece a fallar. Nunca llegues al fallo.`,
+        `Haz las repeticiones y para cuando te queden ${enReserva(serie.rirMinimo)} o la técnica empiece a fallar. Nunca llegues al fallo.`,
         ...(e.material[0] === 'barra' ? ['Con barra libre, pon los topes de seguridad del soporte o pide a alguien que te ayude.'] : []),
         CUANDO_PARAR_EN_LA_PRUEBA,
         'Apunta los kilos, las repeticiones y cuántas más crees que podrías haber hecho. La app estima con eso tu repetición máxima: es una estimación, no una marca.',
@@ -167,7 +173,7 @@ function pruebaDeFuerza(patron: PatronDePrueba, e: EjercicioDelMotor, prudente: 
         ? ['Aguanta la postura con buena técnica.', `Para en cuanto la postura se deshaga, o a los ${topeSegundos} segundos. Apunta los segundos.`, CUANDO_PARAR_EN_LA_PRUEBA]
         : [
             'Haz repeticiones con buena técnica y a ritmo constante.',
-            `Para cuando te queden unas ${serie.rirMinimo} en reserva, la técnica falle o llegues a ${TOPE_REPETICIONES_PRUEBA}. Apunta cuántas.`,
+            `Para cuando te queden ${enReserva(serie.rirMinimo)}, la técnica falle o llegues a ${TOPE_REPETICIONES_PRUEBA}. Apunta cuántas.`,
             CUANDO_PARAR_EN_LA_PRUEBA,
           ],
     };

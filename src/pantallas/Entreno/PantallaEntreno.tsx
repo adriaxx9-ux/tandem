@@ -11,7 +11,7 @@ import { IndicadorGiratorio } from '../../ui/IndicadorGiratorio';
 import { Tarjeta } from '../../ui/Tarjeta';
 import { useFechaDeHoy } from '../../ui/useFechaDeHoy';
 import { AvisoCortoDeSalud } from '../Plan/AvisoDeSalud';
-import { AvisoDeRevision, AvisosDeEntreno } from './AvisosDeEntreno';
+import { AvisosDeEntreno } from './AvisosDeEntreno';
 import type { EntrenoDePerfil } from './entrenoDePerfil';
 import {
   cargarPlan,
@@ -195,7 +195,6 @@ export function PantallaEntreno({ perfil, alRepetirCuestionario }: PantallaEntre
 
   return (
     <div className="entreno">
-      <AvisoDeRevision titulo={TEXTOS.revisionTitulo} texto={TEXTOS.revisionTexto} />
       {estado.fase === 'cargando' && (
         <div className="entreno-carga" role="status">
           <IndicadorGiratorio />

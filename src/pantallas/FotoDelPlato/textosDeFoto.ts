@@ -58,3 +58,12 @@ export function proteinaAproximada(gramos: number): string {
   return `≈ ${formatearCifra(Math.round(gramos))} g de proteína`;
 }
 
+
+/**
+ * NUEVO (pendiente del redactor; QA, 12 de diciembre): el aviso «sin IA» de la capa de IA habla de las
+ * peticiones rápidas del chat, que en la foto no existen. Se quita esa frase y se dice qué se puede hacer aquí.
+ */
+export function avisoSinIAEnLaFoto(aviso: string): string {
+  const sinPeticiones = aviso.replace(/\s*(?:Funcionan las peticiones rápidas|Nuria y Tomás responden con las peticiones rápidas)\./u, '').trim();
+  return `${sinPeticiones} Puedes registrar el plato a mano.`;
+}

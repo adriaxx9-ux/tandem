@@ -79,17 +79,17 @@ El director de proyecto (la sesión principal) reparte el trabajo, integra y ver
 |---|---|---|
 | 0. Cimientos | Herramientas, GitHub, subagentes, app vacía publicada, sistema de diseño | Cerrada. Publicada en https://adriaxx9-ux.github.io/tandem/ (QA: apta con reservas). Probada por el propietario en su iPhone: instalación, animaciones, los dos temas, carga sin conexión y contraste de tarjetas, sin pegas |
 | 1. Motor y perfil | Fórmulas con pruebas y referencias, cuestionario, Perfil, copia de seguridad | Publicada, sin cerrar. Motor aprobado por el revisor científico en dos pasadas. Faltan: QA, validación de los textos nuevos por el redactor, comprobación de los textos de salud por el revisor y la prueba del propietario en el iPhone |
-| 2. Dieta | Alimentos, plan mensual, compra, cambios, registro, escáner, agua, foto del plato con IA mínima | Pendiente |
-| 3. Entrenamiento | Ejercicios con demostraciones, prueba de nivel, plan semanal, modo sesión | Pendiente |
-| 4. Hoy y Progreso | Pantalla Hoy, peso, medidas, fotos, gráficos, rachas, recálculo semanal, vida real, calendario | Pendiente |
-| 5. Expertos | Chat con memoria, validación, tope de gasto completo, sin conexión, consulta avanzada, revisiones | Pendiente |
-| 6. Salud y remate | Atajos de lectura y escritura, suplementos, accesibilidad, pulido | Pendiente |
+| 2. Dieta | Alimentos, plan mensual, compra, cambios, registro, escáner, agua, foto del plato con IA mínima | Publicada el 12 de diciembre, sin cerrar. Motor y textos de salud con el visto bueno del revisor (apartados 20 a 24); QA: apta con reservas. Faltan: el redactor (textos marcados `NUEVO`) y la prueba del propietario en el iPhone. Faltan también alimentos españoles |
+| 3. Entrenamiento | Ejercicios con demostraciones, prueba de nivel, plan semanal, modo sesión | Publicada el 12 de diciembre, sin cerrar. Motor y textos de salud con el visto bueno del revisor (apartados 20 a 24); QA: apta con reservas. Faltan: el redactor (textos marcados `NUEVO`) y la prueba del propietario en el iPhone. Faltan también las demostraciones de los ejercicios |
+| 4. Hoy y Progreso | Pantalla Hoy, peso, medidas, fotos, gráficos, rachas, recálculo semanal, vida real, calendario | Publicada el 12 de diciembre, sin cerrar. Motor y textos de salud con el visto bueno del revisor (apartados 20 a 24); QA: apta con reservas. Faltan: el redactor (textos marcados `NUEVO`) y la prueba del propietario en el iPhone |
+| 5. Expertos | Chat con memoria, validación, tope de gasto completo, sin conexión, consulta avanzada, revisiones | Publicada el 12 de diciembre, sin cerrar. Motor y textos de salud con el visto bueno del revisor (apartados 20 a 24); QA: apta con reservas. Faltan: el redactor (textos marcados `NUEVO`) y la prueba del propietario en el iPhone. Sin probar con una clave de IA real; proveedor por defecto pendiente del propietario |
+| 6. Salud y remate | Atajos de lectura y escritura, suplementos, accesibilidad, pulido | En curso: atajos de Salud hechos (guía en `docs/guia-atajos-salud.md`, 9 pruebas para el iPhone en `docs/ios.md`). Pendientes: suplementos, texto grande, accesibilidad y pulido |
 
 ## Comandos
 
 - `npm run dev` — servidor de desarrollo.
 - `npm test` — pruebas de fórmulas y lógica.
 - `npm run build` — compilar la versión publicable.
-- `npm run test:e2e` — pruebas de extremo a extremo con Playwright (WebKit, 440 × 956). No se ejecutan en GitHub: hay que lanzarlas aquí antes de publicar cambios de pantallas.
+- `npm run test:e2e` — pruebas de extremo a extremo con Playwright (WebKit, 440 × 956; 41 pruebas en `e2e/`, unos 6 minutos). Para lanzar varias tandas a la vez, cada una con una copia de `playwright.config.ts` en otro puerto. No se ejecutan en GitHub: hay que lanzarlas aquí antes de publicar cambios de pantallas.
 - `node herramientas/alimentos/generar.mjs` — regenera la base de alimentos a partir de `datos-crudos/` (fuera del repositorio).
 - En Windows PowerShell usar `npm.cmd` si la política de scripts bloquea `npm`.

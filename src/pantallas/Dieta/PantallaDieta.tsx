@@ -91,7 +91,6 @@ export function PantallaDieta({ perfil, alRepetirCuestionario, fotoDelPlato }: P
 
   return (
     <div className="dieta">
-      <AvisoDeRevision />
       {estado.fase === 'cargando' && (
         <div className="dieta-carga" role="status">
           <IndicadorGiratorio />
@@ -130,19 +129,6 @@ export function PantallaDieta({ perfil, alRepetirCuestionario, fotoDelPlato }: P
           <AvisoCortoDeSalud />
         </>
       )}
-    </div>
-  );
-}
-
-/** Aviso fijo arriba: el motor de dietas está pendiente de revisión científica. */
-function AvisoDeRevision() {
-  return (
-    <div className="dieta-revision" role="note" data-dominio="peligro">
-      <WarningIcon className="icono icono--s dieta-revision__icono" weight="bold" aria-hidden="true" />
-      <div className="dieta-revision__texto">
-        <strong>{TEXTOS.revisionTitulo}</strong>
-        <span>{TEXTOS.revisionTexto}</span>
-      </div>
     </div>
   );
 }

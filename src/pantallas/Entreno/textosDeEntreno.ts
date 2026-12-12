@@ -28,9 +28,6 @@ import { formatearCifra, formatearTiempo } from '../../ui/formato';
 import type { AvisosOrdenados, MotivoPrudente, PlanIncompleto, TextosSinReconocer } from './entrenoDePerfil';
 
 export const TEXTOS = {
-  revisionTitulo: 'Pendiente de revisión científica',
-  revisionTexto:
-    'Vista de desarrollo. Las sesiones salen de un motor que aún no ha aprobado el revisor científico. Esta pantalla no está en la versión publicada.',
   cargando: 'Preparando tu plan…',
   errorTitulo: 'Algo ha fallado',
   errorTexto: 'No se ha perdido nada. Inténtalo de nuevo.',

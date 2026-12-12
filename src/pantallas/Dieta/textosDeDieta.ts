@@ -55,9 +55,6 @@ const NOMBRE_DE_LA_DIETA: Readonly<Record<string, string>> & Record<Dieta, strin
 };
 
 export const TEXTOS = {
-  revisionTitulo: 'Pendiente de revisión científica',
-  revisionTexto:
-    'Vista de desarrollo. Los menús salen de un motor que aún no ha aprobado el revisor científico. Esta pantalla no está en la versión publicada.',
   cargando: 'Preparando tu dieta…',
   errorTitulo: 'Algo ha fallado',
   errorTexto: 'No se ha perdido nada. Inténtalo de nuevo.',

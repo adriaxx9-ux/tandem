@@ -21,8 +21,8 @@ export function tituloDelPlan(rige: Pick<PlanQueRige, 'estado'>, conAjuste: bool
 }
 
 /** El texto del aviso de pesaje (P7), literal del revisor o provisional del motor. */
-export function textoDelPesaje(aviso: AvisoDePesaje | null): string | null {
-  return aviso === null ? null : rellenarTexto(textoDeAvisoDePesaje(aviso));
+export function textoDelPesaje(aviso: AvisoDePesaje | null, hayPesajes = true): string | null {
+  return aviso === null ? null : rellenarTexto(textoDeAvisoDePesaje(aviso, hayPesajes));
 }
 
 export type AccionDeNota = 'repetir' | 'revision' | 'copia';

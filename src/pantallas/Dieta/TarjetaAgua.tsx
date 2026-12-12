@@ -13,6 +13,9 @@ import { TEXTOS_DEL_REGISTRO as R } from './textosDeDieta';
 /** Un vaso de agua, en mililitros (04-voz-y-expertos.md: «+1 vaso · 250 ml»). */
 export const ML_POR_VASO = 250;
 
+/** Decimales con que se escriben los litros de agua. */
+const DECIMALES_DE_LITROS = 2;
+
 /** Mililitros en litros, solo para escribirlos (la cifra la da el motor o la base). */
 function enLitros(ml: number): number {
   return ml / 1000;
@@ -39,8 +42,9 @@ export function TarjetaAgua({ registradoMl, objetivoMl, conEntreno, sePuedeRegis
   const [otra, setOtra] = useState(false);
   const [escrito, setEscrito] = useState('');
   const [error, setError] = useState<string | undefined>(undefined);
-  const litros = formatearCifra(enLitros(registradoMl), 1);
-  const objetivo = formatearCifra(enLitros(objetivoMl), 1);
+  // Dos decimales: un vaso (250 ml) se lee «0,25 L», no «0,3 L».
+  const litros = formatearCifra(enLitros(registradoMl), DECIMALES_DE_LITROS);
+  const objetivo = formatearCifra(enLitros(objetivoMl), DECIMALES_DE_LITROS);
 
   const enviar = (evento: FormEvent) => {
     evento.preventDefault();
@@ -66,7 +70,7 @@ export function TarjetaAgua({ registradoMl, objetivoMl, conEntreno, sePuedeRegis
         valor={enLitros(registradoMl)}
         objetivo={enLitros(objetivoMl)}
         unidad="L"
-        decimales={1}
+        decimales={DECIMALES_DE_LITROS}
         dominio="cuerpo"
         lectura={`Agua: ${litros} litros de ${objetivo}`}
       />

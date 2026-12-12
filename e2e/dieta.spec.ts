@@ -80,7 +80,7 @@ async function abrirEscanerFueraDeLasComidas(page: Page): Promise<void> {
 test('el plan se guarda: al recargar es el mismo, con su cambio, y se registra lo comido y el agua', async ({ page }) => {
   await guardarPerfil(page);
   await abrirDieta(page);
-  await expect(page.getByText('Pendiente de revisión científica')).toBeVisible();
+  await expect(page.getByText('Pendiente de revisión científica')).toHaveCount(0);
   await expect(page.getByText('Quedan hoy', { exact: true })).toBeVisible();
   expect(await contarPlanes(page)).toBe(1);
 
